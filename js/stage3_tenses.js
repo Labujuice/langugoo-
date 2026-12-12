@@ -6,6 +6,7 @@
       id: 'present_simple',
       nameZh: '現在簡單式',
       nameEn: 'Simple Present',
+      unlockTier: 450,
       unlocked: true,
       timeline: '⬅️ 過去 ───【 ★ 每天習慣 / 事實 】─── 未來 ➡️',
       formula: '主詞 + V / V-s + 受詞 + 時間詞',
@@ -24,6 +25,7 @@
       id: 'present_continuous',
       nameZh: '現在進行式',
       nameEn: 'Present Continuous',
+      unlockTier: 600,
       unlocked: true,
       timeline: '⬅️ 過去 ───【 🔵 此刻正在進行 Now! 】─── 未來 ➡️',
       formula: '主詞 + am / is / are + V-ing + 受詞 + 時間詞',
@@ -42,6 +44,7 @@
       id: 'past_simple',
       nameZh: '過去簡單式',
       nameEn: 'Simple Past',
+      unlockTier: 600,
       unlocked: true,
       timeline: '⬅️ 過去【 ✔ 已發生的事 】─── 現在 ─── 未來 ➡️',
       formula: '主詞 + V-ed / 過去式 + 受詞 + 時間詞',
@@ -60,6 +63,7 @@
       id: 'past_continuous',
       nameZh: '過去進行式',
       nameEn: 'Past Continuous',
+      unlockTier: 750,
       unlocked: true,
       timeline: '⬅️ 過去【 🟣 當時正在進行 】─── 現在 ─── 未來 ➡️',
       formula: '主詞 + was / were + V-ing + 受詞 + 時間詞',
@@ -78,6 +82,7 @@
       id: 'past_perfect',
       nameZh: '過去完成式',
       nameEn: 'Past Perfect',
+      unlockTier: 850,
       unlocked: true,
       timeline: '⬅️【 🟠 更早之前已完成 】── 過去 ── 現在 ── 未來 ➡️',
       formula: '主詞 + had + p.p. (過去分詞) + 受詞 + 時間詞',
@@ -96,6 +101,7 @@
       id: 'future_simple',
       nameZh: '未來式',
       nameEn: 'Simple Future',
+      unlockTier: 750,
       unlocked: true,
       timeline: '⬅️ 過去 ─── 現在 ───【 🚀 將要發生 Future! 】➡️',
       formula: '主詞 + will + 原形動詞 + 受詞 + 時間詞',
@@ -148,6 +154,9 @@
     }
     if (global.LangugooVocabDB && typeof global.LangugooVocabDB.getStage3VerbPromptData === 'function') {
       const pd = global.LangugooVocabDB.getStage3VerbPromptData(verbRecord);
+      if (pd && Array.isArray(pd.validObjects) && pd.validObjects.length > 0) {
+        return pd.validObjects;
+      }
       if (pd && Array.isArray(pd.objects) && pd.objects.length > 0) {
         return pd.objects;
       }
@@ -608,58 +617,124 @@
       this.selectedTime = '';
       this.coachFeedback = null;
       this.slotMistakes = { aux: 0, verb: 0, object: 0 };
+      this.mistakesOnQuestion = 0;
       this.questionSolved = false;
       this.roundProgress = 0;
+      this.cleanScore = 0;
       this.roundTarget = 5;
       this.roundCompleted = false;
       this.lastRoundReward = null;
     }
 
+    _getUnlockedTenses(profile) {
+      if (global.LangugooStorage && typeof global.LangugooStorage.getUnlockedTensesForProfile === 'function') {
+        const list = global.LangugooStorage.getUnlockedTensesForProfile(profile);
+        if (Array.isArray(list) && list.length > 0) return list;
+      }
+      return ['present_simple'];
+    }
+
+    _ensureUnlockedActiveTense(profile) {
+      const unlockedTenses = this._getUnlockedTenses(profile);
+      if (!unlockedTenses.includes(this.activeTenseId)) {
+        this.activeTenseId = unlockedTenses.includes('present_simple')
+          ? 'present_simple'
+          : (unlockedTenses[0] || 'present_simple');
+        return false;
+      }
+      return true;
+    }
+
+    _getRecordingKey() {
+      const q = this.currentQuestion;
+      if (!q) return 's3_default';
+      if (q.recordingKey) return q.recordingKey;
+      const vid = q.verb && q.verb.id ? q.verb.id : 'verb';
+      q.recordingKey = `s3_${q.tenseId}_${vid}_${this.roundProgress}`;
+      return q.recordingKey;
+    }
+
+    _stopAudioActivity() {
+      const audio = global.LangugooAudio;
+      if (!audio) return;
+      if (audio.speakingRecorder) {
+        try {
+          if (typeof audio.speakingRecorder.isRecording === 'function' && audio.speakingRecorder.isRecording()) {
+            audio.speakingRecorder.stop();
+          }
+          if (typeof audio.speakingRecorder.stopPlayback === 'function') {
+            audio.speakingRecorder.stopPlayback();
+          }
+        } catch (_err) {}
+      }
+    }
+
+    _buildFormsList(verb) {
+      const f = (verb && verb.forms) || {};
+      return shuffleList(
+        Array.from(new Set([
+          f.base,
+          f.thirdPerson,
+          f.past,
+          f.pastParticiple,
+          f.presentParticiple
+        ].filter(Boolean)))
+      );
+    }
+
     ensureQuestion() {
+      const profile = this.app ? this.app.getActiveProfile() : null;
+      this._ensureUnlockedActiveTense(profile);
       if (this.currentQuestion && this.currentQuestion.tenseId === this.activeTenseId) return;
       this.generateNewQuestion();
     }
 
     _pickObjectOptions(verb, allVerbs, tier5Unlocked) {
-      const validObjects = resolveValidObjects(verb);
-      const targetObject = shuffleList(validObjects)[0] || 'every day';
-
       let poolVerbs = Array.isArray(allVerbs) ? allVerbs : [];
-      if (poolVerbs.length < 6 && global.LangugooVocabDB && global.LangugooVocabDB.vocabDB) {
+      if (poolVerbs.length < 12 && global.LangugooVocabDB && global.LangugooVocabDB.vocabDB) {
         poolVerbs = global.LangugooVocabDB.vocabDB.getVerbsForTenses({
           maxTier: 850,
           tier5Unlocked: Boolean(tier5Unlocked)
         });
       }
 
-      const validSet = new Set(validObjects);
-      const verbTags = new Set(Array.isArray(verb.tags) ? verb.tags : []);
-      const isFoodVerb = verbTags.has('food');
+      let promptData = null;
+      if (global.LangugooVocabDB && typeof global.LangugooVocabDB.getStage3VerbPromptData === 'function') {
+        promptData = global.LangugooVocabDB.getStage3VerbPromptData(verb, {
+          verbPool: poolVerbs,
+          tier5Unlocked: Boolean(tier5Unlocked)
+        });
+      } else if (
+        global.LangugooVocabDB &&
+        global.LangugooVocabDB.vocabDB &&
+        typeof global.LangugooVocabDB.vocabDB.getStage3VerbPromptData === 'function'
+      ) {
+        promptData = global.LangugooVocabDB.vocabDB.getStage3VerbPromptData(verb, {
+          verbPool: poolVerbs,
+          tier5Unlocked: Boolean(tier5Unlocked)
+        });
+      }
 
-      const preferredDecoys = [];
-      const fallbackDecoys = [];
+      const validObjects = promptData && Array.isArray(promptData.validObjects) && promptData.validObjects.length > 0
+        ? promptData.validObjects
+        : resolveValidObjects(verb);
+      const targetObject = shuffleList(validObjects)[0] || 'every day';
+      const validSet = new Set(validObjects.map((o) => String(o).toLowerCase()));
 
-      for (const other of shuffleList(poolVerbs)) {
-        if (!other || other.id === verb.id) continue;
-        const otherObjs = resolveValidObjects(other);
-        const otherTags = new Set(Array.isArray(other.tags) ? other.tags : []);
-        const sharesFood = isFoodVerb && otherTags.has('food');
-
-        for (const phrase of otherObjs) {
-          if (!phrase || validSet.has(phrase)) continue;
-          if (!sharesFood) {
-            if (!preferredDecoys.includes(phrase)) preferredDecoys.push(phrase);
-          } else if (!fallbackDecoys.includes(phrase)) {
-            fallbackDecoys.push(phrase);
-          }
+      const decoys = [];
+      const rawDecoys = promptData && Array.isArray(promptData.decoyObjects) ? promptData.decoyObjects : [];
+      for (const phrase of rawDecoys) {
+        if (decoys.length >= 3) break;
+        const clean = typeof phrase === 'string' ? phrase.trim() : '';
+        if (clean && !validSet.has(clean.toLowerCase()) && !decoys.includes(clean)) {
+          decoys.push(clean);
         }
       }
 
-      const decoys = [];
-      for (const p of [...preferredDecoys, ...fallbackDecoys, ...FALLBACK_DECOY_OBJECTS]) {
+      for (const fb of FALLBACK_DECOY_OBJECTS) {
         if (decoys.length >= 3) break;
-        if (!validSet.has(p) && !decoys.includes(p)) {
-          decoys.push(p);
+        if (!validSet.has(fb.toLowerCase()) && !decoys.includes(fb)) {
+          decoys.push(fb);
         }
       }
 
@@ -670,7 +745,10 @@
     }
 
     generateNewQuestion() {
-      const profile = this.app.getActiveProfile();
+      const profile = this.app ? this.app.getActiveProfile() : null;
+      this._ensureUnlockedActiveTense(profile);
+      this._stopAudioActivity();
+
       const tense = TENSE_DEFINITIONS.find((t) => t.id === this.activeTenseId) || TENSE_DEFINITIONS[0];
       const tier5Unlocked = profile ? Boolean(profile.parentSettings && profile.parentSettings.tier5Unlocked) : false;
       const unlockedTiers = profile && profile.flashcardProgress && Array.isArray(profile.flashcardProgress.unlockedTiers)
@@ -690,16 +768,7 @@
       const subjIdx = Math.floor(Math.random() * tense.subjects.length);
       const timeIdx = Math.floor(Math.random() * tense.timeOptions.length);
 
-      const formsList = shuffleList(
-        Array.from(new Set([
-          verb.forms.base,
-          verb.forms.thirdPerson,
-          verb.forms.past,
-          verb.forms.pastParticiple,
-          verb.forms.presentParticiple
-        ].filter(Boolean)))
-      );
-
+      const formsList = this._buildFormsList(verb);
       const { validObjects, objectOptions } = this._pickObjectOptions(verb, verbs, tier5Unlocked);
 
       this.currentQuestion = {
@@ -711,7 +780,8 @@
         formsList,
         auxOptions: tense.auxOptions ? tense.auxOptions.slice() : ['(無助動詞)', 'is', 'are'],
         validObjects,
-        objectOptions
+        objectOptions,
+        recordingKey: `s3_${tense.id}_${verb.id}_${Date.now().toString(36)}`
       };
 
       this.selectedSubjectIdx = subjIdx;
@@ -721,16 +791,129 @@
       this.selectedTime = tense.timeOptions[timeIdx];
       this.coachFeedback = null;
       this.slotMistakes = { aux: 0, verb: 0, object: 0 };
+      this.mistakesOnQuestion = 0;
       this.questionSolved = false;
     }
 
+    getSessionSnapshot() {
+      if (!this.currentQuestion) return null;
+      return {
+        activeTenseId: this.activeTenseId,
+        questionVerbId: this.currentQuestion.verb ? this.currentQuestion.verb.id : null,
+        targetSubjectIdx: this.currentQuestion.targetSubjectIdx,
+        formsList: Array.isArray(this.currentQuestion.formsList) ? this.currentQuestion.formsList.slice() : [],
+        auxOptions: Array.isArray(this.currentQuestion.auxOptions) ? this.currentQuestion.auxOptions.slice() : [],
+        validObjects: Array.isArray(this.currentQuestion.validObjects) ? this.currentQuestion.validObjects.slice() : [],
+        objectOptions: Array.isArray(this.currentQuestion.objectOptions) ? this.currentQuestion.objectOptions.slice() : [],
+        recordingKey: this.currentQuestion.recordingKey || null,
+        selectedSubjectIdx: this.selectedSubjectIdx,
+        selectedAux: this.selectedAux,
+        selectedVerbForm: this.selectedVerbForm,
+        selectedObject: this.selectedObject,
+        selectedTime: this.selectedTime,
+        coachFeedback: this.coachFeedback ? { ...this.coachFeedback } : null,
+        slotMistakes: {
+          aux: Number(this.slotMistakes && this.slotMistakes.aux) || 0,
+          verb: Number(this.slotMistakes && this.slotMistakes.verb) || 0,
+          object: Number(this.slotMistakes && this.slotMistakes.object) || 0
+        },
+        mistakesOnQuestion: Number(this.mistakesOnQuestion) || 0,
+        questionSolved: Boolean(this.questionSolved),
+        roundProgress: Number(this.roundProgress) || 0,
+        cleanScore: Number(this.cleanScore) || 0,
+        roundTarget: Number(this.roundTarget) || 5,
+        roundCompleted: Boolean(this.roundCompleted),
+        lastRoundReward: this.lastRoundReward ? { ...this.lastRoundReward } : null
+      };
+    }
+
+    restoreSessionSnapshot(snap) {
+      if (!snap || typeof snap !== 'object') return false;
+      const profile = this.app ? this.app.getActiveProfile() : null;
+      const unlockedTenses = this._getUnlockedTenses(profile);
+      const requestedTenseId = typeof snap.activeTenseId === 'string' ? snap.activeTenseId : 'present_simple';
+
+      this.roundTarget = Math.max(1, Number(snap.roundTarget) || 5);
+      this.roundProgress = Math.max(0, Math.min(this.roundTarget, Number(snap.roundProgress) || 0));
+      this.cleanScore = Math.max(0, Math.min(this.roundProgress, Number(snap.cleanScore) || 0));
+      this.roundCompleted = Boolean(snap.roundCompleted);
+      this.lastRoundReward = snap.lastRoundReward && typeof snap.lastRoundReward === 'object'
+        ? { ...snap.lastRoundReward }
+        : null;
+
+      if (!unlockedTenses.includes(requestedTenseId) || !TENSE_DEFINITIONS.some((t) => t.id === requestedTenseId)) {
+        this.activeTenseId = unlockedTenses.includes('present_simple')
+          ? 'present_simple'
+          : (unlockedTenses[0] || 'present_simple');
+        this.generateNewQuestion();
+        return true;
+      }
+
+      const vocabDB = global.LangugooVocabDB && global.LangugooVocabDB.vocabDB;
+      const verb = vocabDB && snap.questionVerbId ? vocabDB.getWordById(snap.questionVerbId) : null;
+      const tense = TENSE_DEFINITIONS.find((t) => t.id === requestedTenseId);
+      if (!verb || verb.pos !== 'verb' || !verb.forms || !tense) {
+        this.activeTenseId = requestedTenseId;
+        this.generateNewQuestion();
+        return false;
+      }
+
+      const tier5Unlocked = profile ? Boolean(profile.parentSettings && profile.parentSettings.tier5Unlocked) : false;
+      const subjIdx = Math.max(0, Math.min(tense.subjects.length - 1, Number(snap.targetSubjectIdx) || 0));
+      const validObjects = Array.isArray(snap.validObjects) && snap.validObjects.length > 0
+        ? snap.validObjects.filter((o) => typeof o === 'string' && o.trim())
+        : resolveValidObjects(verb);
+      const objectOptions = Array.isArray(snap.objectOptions) && snap.objectOptions.length > 0
+        ? snap.objectOptions.slice()
+        : this._pickObjectOptions(verb, [], tier5Unlocked).objectOptions;
+
+      this.activeTenseId = tense.id;
+      this.currentQuestion = {
+        tenseId: tense.id,
+        tense,
+        verb,
+        targetSubjectIdx: subjIdx,
+        targetSubject: tense.subjects[subjIdx],
+        formsList: Array.isArray(snap.formsList) && snap.formsList.length > 0
+          ? snap.formsList.slice()
+          : this._buildFormsList(verb),
+        auxOptions: Array.isArray(snap.auxOptions) && snap.auxOptions.length > 0
+          ? snap.auxOptions.slice()
+          : (tense.auxOptions ? tense.auxOptions.slice() : ['(無助動詞)', 'is', 'are']),
+        validObjects,
+        objectOptions,
+        recordingKey: snap.recordingKey || `s3_${tense.id}_${verb.id}_${Date.now().toString(36)}`
+      };
+
+      this.selectedSubjectIdx = subjIdx;
+      this.selectedAux = typeof snap.selectedAux === 'string' ? snap.selectedAux : '(無助動詞)';
+      this.selectedVerbForm = typeof snap.selectedVerbForm === 'string' ? snap.selectedVerbForm : '';
+      this.selectedObject = typeof snap.selectedObject === 'string' ? snap.selectedObject : '';
+      this.selectedTime = typeof snap.selectedTime === 'string' && snap.selectedTime
+        ? snap.selectedTime
+        : tense.timeOptions[0];
+      this.coachFeedback = snap.coachFeedback && typeof snap.coachFeedback === 'object'
+        ? { ...snap.coachFeedback }
+        : null;
+      this.slotMistakes = {
+        aux: Number(snap.slotMistakes && snap.slotMistakes.aux) || 0,
+        verb: Number(snap.slotMistakes && snap.slotMistakes.verb) || 0,
+        object: Number(snap.slotMistakes && snap.slotMistakes.object) || 0
+      };
+      this.mistakesOnQuestion = Math.max(0, Number(snap.mistakesOnQuestion) || 0);
+      this.questionSolved = Boolean(snap.questionSolved);
+      return true;
+    }
+
     _claimStage3DailyReward(profile) {
-      if (typeof this.app.claimDailyActivityReward === 'function') {
+      if (this.app && typeof this.app.claimDailyActivityReward === 'function') {
         return this.app.claimDailyActivityReward('stage3_tenses', 25, 1);
       }
       if (global.LangugooStorage && typeof global.LangugooStorage.claimDailyActivityReward === 'function') {
         const res = global.LangugooStorage.claimDailyActivityReward(profile, 'stage3_tenses', 25, 1);
-        this.app.storage.save();
+        if (this.app && this.app.storage && typeof this.app.storage.save === 'function') {
+          this.app.storage.save();
+        }
         return res;
       }
       return { granted: false, coinsAwarded: 0, starsAwarded: 0 };
@@ -745,6 +928,7 @@
       const t = q.tense;
       const lockedIdx = q.targetSubjectIdx;
       const subj = t.subjects[lockedIdx];
+      const unlockedTenses = this._getUnlockedTenses(profile);
       const sceneSvg = global.LangugooSceneIllustrator.renderWordScene(q.verb, profile.appearance, { width: 200, height: 132 });
       const ollieSvg = global.LangugooAvatar.renderBuddySVG('ollie', 72);
 
@@ -752,44 +936,80 @@
         ? global.LangugooStorage.isDailyRewardAvailable(profile, 'stage3_tenses')
         : true;
 
-      const tenseTabs = TENSE_DEFINITIONS.map((td) => `
-        <button class="btn btn-sm ${td.id === this.activeTenseId ? 'btn-sky' : 'btn-soft'}"
-          style="padding:5px 10px; font-size:13px; white-space:nowrap;"
-          data-action="s3-switch-tense" data-tense="${td.id}">
-          ${td.nameZh}
-        </button>`).join('');
+      const tenseTabs = TENSE_DEFINITIONS.map((td) => {
+        const isUnlocked = unlockedTenses.includes(td.id);
+        if (!isUnlocked) {
+          const tierLabel = `${td.unlockTier || 600}分級解鎖`;
+          return `
+            <button type="button" class="btn btn-sm btn-soft"
+              style="padding:5px 10px; font-size:13px; white-space:nowrap; opacity:0.62;"
+              disabled
+              title="${escapeHtml(td.nameZh)}（需達到 ${escapeHtml(tierLabel)}或在設定開啟全部時態）"
+              aria-label="${escapeHtml(td.nameZh)} (${escapeHtml(td.nameEn)}) 尚未解鎖，需達到 ${escapeHtml(tierLabel)}"
+              data-action="s3-switch-tense" data-tense="${td.id}" data-locked="true">
+              ${escapeHtml(td.nameZh)} <span class="badge-tag" style="font-size:11px; padding:1px 6px; margin-left:2px;">🔒 ${escapeHtml(tierLabel)}</span>
+            </button>`;
+        }
+        const isActive = td.id === this.activeTenseId;
+        return `
+          <button type="button" class="btn btn-sm ${isActive ? 'btn-sky' : 'btn-soft'}"
+            style="padding:5px 10px; font-size:13px; white-space:nowrap;"
+            aria-label="切換時態：${escapeHtml(td.nameZh)} (${escapeHtml(td.nameEn)})${isActive ? '，目前選中' : ''}"
+            data-action="s3-switch-tense" data-tense="${td.id}">
+            ${escapeHtml(td.nameZh)}
+          </button>`;
+      }).join('');
 
       const progressPct = Math.round((this.roundProgress / this.roundTarget) * 100);
       const rewardBadgeHtml = rewardAvail
-        ? '<span class="badge-tag">🎁 今日完成 5 題領 +25 🧀 +1 ⭐</span>'
+        ? '<span class="badge-tag">🎁 今日完成 5 題（準確 ≥3 題）領 +25 🧀 +1 ⭐</span>'
         : '<span class="badge-tag green">✅ 今日獎勵已領取（自由練習模式）</span>';
 
-      const roundBannerHtml = this.roundCompleted
-        ? `<div class="row-between" style="background:#DCFCE7; border:2.5px solid #22C55E; border-radius:16px; padding:10px 14px; gap:10px; flex-wrap:wrap;">
-             <div style="font-weight:900; font-size:15px; color:#166534;">
-               🏆 太厲害了！本輪 5 句造句挑戰完成！
-               ${this.lastRoundReward && this.lastRoundReward.granted
-                 ? `獲得今日首輪獎勵 +${this.lastRoundReward.coinsAwarded} 🧀 ＋ +${this.lastRoundReward.starsAwarded} ⭐！`
-                 : '（今日獎勵已領過囉，歡迎繼續免費挑戰精通六大時態！）'}
-             </div>
-             <button class="btn btn-leaf btn-sm" data-action="s3-new-round">🎲 再玩一輪 5 題</button>
-           </div>`
-        : '';
+      let roundBannerHtml = '';
+      if (this.roundCompleted) {
+        if (this.cleanScore < 3) {
+          roundBannerHtml = `
+            <div class="row-between" style="background:#FEF3C7; border:2.5px solid #F59E0B; border-radius:16px; padding:10px 14px; gap:10px; flex-wrap:wrap;">
+              <div style="font-weight:900; font-size:15px; color:#92400E;">
+                💪 本輪 5 題完成（準確答對 ${this.cleanScore} / ${this.roundTarget} 題）！本輪準確度不足 3/5，再挑戰一次就能拿每日獎勵！
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" data-action="s3-new-round" aria-label="再挑戰一輪 5 題造句">🎲 再挑戰一輪 5 題</button>
+            </div>`;
+        } else {
+          roundBannerHtml = `
+            <div class="row-between" style="background:#DCFCE7; border:2.5px solid #22C55E; border-radius:16px; padding:10px 14px; gap:10px; flex-wrap:wrap;">
+              <div style="font-weight:900; font-size:15px; color:#166534;">
+                🏆 太厲害了！本輪 5 句造句挑戰完成（準確答對 ${this.cleanScore} / ${this.roundTarget} 題）！
+                ${this.lastRoundReward && this.lastRoundReward.granted
+                  ? `獲得今日首輪獎勵 +${this.lastRoundReward.coinsAwarded} 🧀 ＋ +${this.lastRoundReward.starsAwarded} ⭐！`
+                  : '（今日獎勵已領過囉，歡迎繼續免費挑戰精通六大時態！）'}
+              </div>
+              <button type="button" class="btn btn-leaf btn-sm" data-action="s3-new-round" aria-label="再玩一輪 5 題造句">🎲 再玩一輪 5 題</button>
+            </div>`;
+        }
+      }
+
+      const rec = global.LangugooAudio && global.LangugooAudio.speakingRecorder;
+      const recKey = this._getRecordingKey();
+      const isRecording = Boolean(rec && typeof rec.isRecording === 'function' && rec.isRecording());
+      const hasRec = Boolean(rec && typeof rec.hasRecording === 'function' && rec.hasRecording(recKey));
 
       const actionBtnHtml = this.questionSolved
         ? `<div class="row" style="gap:8px; flex-wrap:wrap;">
-             <button class="btn btn-sky btn-sm" data-action="s3-speak-sentence">🔊 再聽一次整句</button>
+             <button type="button" class="btn btn-sky btn-sm" data-action="s3-speak-sentence" aria-label="再聽一次完整造句發音">🔊 再聽一次整句</button>
+             <button type="button" class="btn ${isRecording ? 'btn-berry' : 'btn-primary'} btn-sm" data-action="s3-rec-toggle" aria-label="${isRecording ? '停止錄音並儲存跟讀' : '開始錄音跟讀這一句'}">${isRecording ? '⏹️ 停止錄音' : '🎤 跟讀這一句'}</button>
+             <button type="button" class="btn btn-soft btn-sm" data-action="s3-rec-play" ${hasRec ? '' : 'disabled'} title="${hasRec ? '播放剛才錄製的跟讀聲音' : '請先按「🎤 跟讀這一句」錄音'}" aria-label="播放自己剛才的跟讀錄音">▶️ 聽自己的錄音</button>
              ${this.roundCompleted
-               ? '<button class="btn btn-leaf btn-lg" data-action="s3-new-round">🎲 開始新一輪 5 題</button>'
-               : `<button class="btn btn-leaf btn-lg" data-action="s3-next-verb">➡️ 下一題 (${this.roundProgress}/${this.roundTarget})</button>`}
+               ? '<button type="button" class="btn btn-leaf btn-lg" data-action="s3-new-round" aria-label="開始新一輪 5 題造句挑戰">🎲 開始新一輪 5 題</button>'
+               : `<button type="button" class="btn btn-leaf btn-lg" data-action="s3-next-verb" aria-label="前往下一題，目前進度 ${this.roundProgress} 之 ${this.roundTarget}">➡️ 下一題 (${this.roundProgress}/${this.roundTarget})</button>`}
            </div>`
-        : `<button class="btn btn-leaf btn-lg" data-action="s3-check">🔍 讓 Ollie 檢查造句</button>`;
+        : `<button type="button" class="btn btn-leaf btn-lg" data-action="s3-check" aria-label="讓貓頭鷹 Ollie 檢查造句是否正確">🔍 讓 Ollie 檢查造句</button>`;
 
       return `
         <div class="col" style="height:100%; justify-content:space-between; gap:8px;">
           <div class="row-between" style="gap:10px; flex-wrap:wrap;">
             <div class="row" style="flex-shrink:0;">
-              <button class="btn btn-soft btn-sm" style="white-space:nowrap;" data-action="go-lobby">🏠 回大廳</button>
+              <button type="button" class="btn btn-soft btn-sm" style="white-space:nowrap;" data-action="go-lobby" aria-label="回到主大廳">🏠 回大廳</button>
               <h2 style="margin:0; font-size:20px; white-space:nowrap;">🧱 六大時態工坊</h2>
             </div>
             <div class="row" style="gap:6px; flex-wrap:wrap;">${tenseTabs}</div>
@@ -802,10 +1022,10 @@
                 <div style="font-size:13px; font-weight:700; color:#0369A1; margin-top:2px;">時間軸：${t.timeline}</div>
               </div>
               <div class="row" style="flex-wrap:wrap; gap:8px;">
-                <span class="badge-tag blue">本輪進度：${this.roundProgress} / ${this.roundTarget}</span>
+                <span class="badge-tag blue">本輪進度：${this.roundProgress} / ${this.roundTarget} 題 · 準確答對：${this.cleanScore} 題</span>
                 ${rewardBadgeHtml}
                 <span class="badge-tag green">動詞：${escapeHtml(q.verb.word)}（${escapeHtml(q.verb.meaningZh)}）</span>
-                <button class="btn btn-soft btn-sm" data-action="s3-next-verb">🎲 換題</button>
+                <button type="button" class="btn btn-soft btn-sm" data-action="s3-next-verb" aria-label="更換一個新的動詞題目">🎲 換題</button>
               </div>
             </div>
 
@@ -838,28 +1058,28 @@
                 ${t.subjects.map((s, idx) => {
                   const isTarget = idx === lockedIdx;
                   if (isTarget) {
-                    return `<button class="block-chip subject selected" disabled title="本題鎖定主詞" style="padding:7px 13px; font-size:15px; cursor:default;">🔒 ${escapeHtml(s.text)}</button>`;
+                    return `<button type="button" class="block-chip subject selected" disabled title="本題鎖定主詞" aria-label="鎖定目標主詞：${escapeHtml(s.text)}" style="padding:7px 13px; font-size:15px; cursor:default;">🔒 ${escapeHtml(s.text)}</button>`;
                   }
-                  return `<button class="block-chip subject" disabled title="本題主詞已鎖定，不可切換" style="padding:7px 11px; font-size:14px; opacity:0.32; cursor:not-allowed; box-shadow:none;">${escapeHtml(s.text)}</button>`;
+                  return `<button type="button" class="block-chip subject" disabled title="本題主詞已鎖定，不可切換" aria-label="主詞 ${escapeHtml(s.text)} 已鎖定，不可切換" style="padding:7px 11px; font-size:14px; opacity:0.32; cursor:not-allowed; box-shadow:none;">${escapeHtml(s.text)}</button>`;
                 }).join('')}
               </div>
               <div class="row" style="flex-wrap:wrap; gap:6px;">
                 <span class="muted" style="font-size:13px; font-weight:800;">💜 助動詞：</span>
-                ${q.auxOptions.map((a) => `<button class="block-chip aux ${a === this.selectedAux ? 'selected' : ''}" style="padding:7px 13px; font-size:15px;" ${this.questionSolved ? 'disabled' : ''} data-action="s3-pick-aux" data-aux="${escapeHtml(a)}">${escapeHtml(a)}</button>`).join('')}
+                ${q.auxOptions.map((a) => `<button type="button" class="block-chip aux ${a === this.selectedAux ? 'selected' : ''}" style="padding:7px 13px; font-size:15px;" ${this.questionSolved ? 'disabled' : ''} aria-label="選擇助動詞：${escapeHtml(a)}" data-action="s3-pick-aux" data-aux="${escapeHtml(a)}">${escapeHtml(a)}</button>`).join('')}
               </div>
             </div>
 
             <div class="row-between" style="gap:12px; flex-wrap:wrap;">
               <div class="row" style="flex-wrap:wrap; gap:6px;">
                 <span class="muted" style="font-size:13px; font-weight:800;">💚 動詞形態（${escapeHtml(q.verb.word)}）：</span>
-                ${q.formsList.map((vf) => `<button class="block-chip verb ${vf === this.selectedVerbForm ? 'selected' : ''}" style="padding:7px 13px; font-size:15px;" ${this.questionSolved ? 'disabled' : ''} data-action="s3-pick-verb" data-vf="${escapeHtml(vf)}">${escapeHtml(vf)}</button>`).join('')}
+                ${q.formsList.map((vf) => `<button type="button" class="block-chip verb ${vf === this.selectedVerbForm ? 'selected' : ''}" style="padding:7px 13px; font-size:15px;" ${this.questionSolved ? 'disabled' : ''} aria-label="選擇動詞形態：${escapeHtml(vf)}" data-action="s3-pick-verb" data-vf="${escapeHtml(vf)}">${escapeHtml(vf)}</button>`).join('')}
               </div>
             </div>
 
             <div class="row-between" style="gap:12px; flex-wrap:wrap;">
               <div class="row" style="flex-wrap:wrap; gap:6px; flex:1;">
                 <span class="muted" style="font-size:13px; font-weight:800;">🧡 受詞／補語：</span>
-                ${q.objectOptions.map((obj) => `<button class="block-chip object ${obj === this.selectedObject ? 'selected' : ''}" style="background:#FFEDD5; border-color:#F97316; color:#9A3412; padding:7px 13px; font-size:15px;" ${this.questionSolved ? 'disabled' : ''} data-action="s3-pick-obj" data-obj="${escapeHtml(obj)}">${escapeHtml(obj)}</button>`).join('')}
+                ${q.objectOptions.map((obj) => `<button type="button" class="block-chip object ${obj === this.selectedObject ? 'selected' : ''}" style="background:#FFEDD5; border-color:#F97316; color:#9A3412; padding:7px 13px; font-size:15px;" ${this.questionSolved ? 'disabled' : ''} aria-label="選擇受詞或補語：${escapeHtml(obj)}" data-action="s3-pick-obj" data-obj="${escapeHtml(obj)}">${escapeHtml(obj)}</button>`).join('')}
               </div>
               <div class="row" style="flex-shrink:0;">
                 ${actionBtnHtml}
@@ -881,35 +1101,57 @@
     handleAction(action, el) {
       const profile = this.app.getActiveProfile();
       if (!profile) return false;
+      const audio = global.LangugooAudio;
 
       if (action === 's3-switch-tense') {
-        this.activeTenseId = el.dataset.tense;
+        const nextTense = el && el.dataset ? el.dataset.tense : '';
+        const unlockedTenses = this._getUnlockedTenses(profile);
+        if (!nextTense || !TENSE_DEFINITIONS.some((t) => t.id === nextTense)) {
+          return true;
+        }
+        if (!unlockedTenses.includes(nextTense)) {
+          const meta = TENSE_DEFINITIONS.find((t) => t.id === nextTense);
+          const tierReq = meta ? meta.unlockTier : 600;
+          if (audio && audio.audioSynth) audio.audioSynth.playWrong();
+          if (this.app && typeof this.app.showToast === 'function') {
+            this.app.showToast(`🔒 「${meta ? meta.nameZh : nextTense}」需要達到 ${tierReq} 分級才會解鎖喔！`);
+          }
+          return true;
+        }
+        this._stopAudioActivity();
+        this.activeTenseId = nextTense;
         if (this.roundCompleted) {
           this.roundProgress = 0;
+          this.cleanScore = 0;
           this.roundCompleted = false;
           this.lastRoundReward = null;
         }
         this.generateNewQuestion();
+        if (audio && audio.audioSynth) audio.audioSynth.playClick();
         this.app.render();
         return true;
       }
       if (action === 's3-new-round') {
+        this._stopAudioActivity();
         this.roundProgress = 0;
+        this.cleanScore = 0;
         this.roundCompleted = false;
         this.lastRoundReward = null;
         this.generateNewQuestion();
-        global.LangugooAudio.audioSynth.playClick();
+        if (audio && audio.audioSynth) audio.audioSynth.playClick();
         this.app.render();
         return true;
       }
       if (action === 's3-next-verb') {
+        this._stopAudioActivity();
         if (this.roundCompleted) {
           this.roundProgress = 0;
+          this.cleanScore = 0;
           this.roundCompleted = false;
           this.lastRoundReward = null;
         }
         this.generateNewQuestion();
-        global.LangugooAudio.audioSynth.playClick();
+        if (audio && audio.audioSynth) audio.audioSynth.playClick();
         this.app.render();
         return true;
       }
@@ -924,7 +1166,7 @@
         if (this.questionSolved) return true;
         this.selectedAux = el.dataset.aux;
         this.coachFeedback = null;
-        global.LangugooAudio.audioSynth.playClick();
+        if (audio && audio.audioSynth) audio.audioSynth.playClick();
         this.app.render();
         return true;
       }
@@ -932,7 +1174,7 @@
         if (this.questionSolved) return true;
         this.selectedVerbForm = el.dataset.vf;
         this.coachFeedback = null;
-        global.LangugooAudio.audioSynth.playClick();
+        if (audio && audio.audioSynth) audio.audioSynth.playClick();
         this.app.render();
         return true;
       }
@@ -940,20 +1182,83 @@
         if (this.questionSolved) return true;
         this.selectedObject = el.dataset.obj;
         this.coachFeedback = null;
-        global.LangugooAudio.audioSynth.playClick();
+        if (audio && audio.audioSynth) audio.audioSynth.playClick();
         this.app.render();
         return true;
       }
       if (action === 's3-speak-sentence') {
-        if (this.coachFeedback && this.coachFeedback.sentence) {
-          global.LangugooAudio.ttsManager.speak(this.coachFeedback.sentence);
+        if (this.coachFeedback && this.coachFeedback.sentence && audio && audio.ttsManager) {
+          audio.ttsManager.speak(this.coachFeedback.sentence);
         }
+        return true;
+      }
+      if (action === 's3-rec-toggle') {
+        if (!this.questionSolved) return true;
+        const rec = audio && audio.speakingRecorder;
+        if (!rec) {
+          if (this.app && typeof this.app.showToast === 'function') {
+            this.app.showToast('目前環境不支援錄音功能喔！');
+          }
+          return true;
+        }
+        const recKey = this._getRecordingKey();
+        if (typeof rec.isRecording === 'function' && rec.isRecording()) {
+          rec.stop().then((res) => {
+            if (this.app && typeof this.app.showToast === 'function') {
+              if (res && res.ok) {
+                this.app.showToast('✅ 跟讀錄音完成！按「▶️ 聽自己的錄音」聽聽看吧！');
+              } else {
+                this.app.showToast('⚠️ 錄音未能儲存，請再試一次。');
+              }
+            }
+            this.app.render();
+          });
+        } else {
+          if (typeof rec.isSupported === 'function' && !rec.isSupported()) {
+            if (this.app && typeof this.app.showToast === 'function') {
+              this.app.showToast('🎤 此裝置或瀏覽器尚未開放麥克風錄音，可先使用「🔊 再聽一次整句」跟讀練習！');
+            }
+            return true;
+          }
+          rec.start(recKey).then((res) => {
+            if (this.app && typeof this.app.showToast === 'function') {
+              if (res && res.ok) {
+                this.app.showToast('🎙️ 開始錄音！大聲念出這一句，念完再按一次停止。');
+              } else {
+                const reason = res && res.reason;
+                const msg = reason === 'permission_denied'
+                  ? '🎤 請允許瀏覽器使用麥克風權限，才能進行跟讀錄音喔！'
+                  : reason === 'no_microphone'
+                  ? '🎤 找不到麥克風裝置，可先點擊「🔊 再聽一次整句」練習！'
+                  : '🎤 無法啟動麥克風錄音，請檢查裝置權限後再試一次。';
+                this.app.showToast(msg);
+              }
+            }
+            this.app.render();
+          });
+        }
+        return true;
+      }
+      if (action === 's3-rec-play') {
+        const rec = audio && audio.speakingRecorder;
+        const recKey = this._getRecordingKey();
+        if (!rec || (typeof rec.hasRecording === 'function' && !rec.hasRecording(recKey))) {
+          if (this.app && typeof this.app.showToast === 'function') {
+            this.app.showToast('請先按「🎤 跟讀這一句」錄製你的聲音喔！');
+          }
+          return true;
+        }
+        rec.play(recKey).then((res) => {
+          if ((!res || !res.ok) && this.app && typeof this.app.showToast === 'function') {
+            this.app.showToast('⚠️ 無法播放錄音，請再試一次。');
+          }
+        });
         return true;
       }
       if (action === 's3-check' && this.currentQuestion) {
         if (this.questionSolved) {
-          if (this.coachFeedback && this.coachFeedback.sentence) {
-            global.LangugooAudio.ttsManager.speak(this.coachFeedback.sentence);
+          if (this.coachFeedback && this.coachFeedback.sentence && audio && audio.ttsManager) {
+            audio.ttsManager.speak(this.coachFeedback.sentence);
           }
           return true;
         }
@@ -969,7 +1274,8 @@
           objectExpr: this.selectedObject,
           validObjects: q.validObjects,
           timeExpr: this.selectedTime,
-          slotMistakes: this.slotMistakes
+          slotMistakes: this.slotMistakes,
+          mistakeCount: this.mistakesOnQuestion + 1
         });
         this.coachFeedback = res;
 
@@ -981,26 +1287,48 @@
         if (res.ok) {
           this.questionSolved = true;
           st.correct++;
+          if (this.mistakesOnQuestion <= 1) {
+            this.cleanScore = Math.min(this.roundTarget, this.cleanScore + 1);
+          }
           this.roundProgress = Math.min(this.roundTarget, this.roundProgress + 1);
-          global.LangugooAudio.audioSynth.playCorrect();
-          global.LangugooAudio.ttsManager.speak(res.sentence);
+
+          if (global.LangugooStorage && typeof global.LangugooStorage.recordAnalyticsEvent === 'function') {
+            global.LangugooStorage.recordAnalyticsEvent(profile, {
+              type: 'recall',
+              pos: 'verb',
+              wordId: q.verb.id,
+              correct: this.mistakesOnQuestion === 0
+            });
+          }
+
+          if (audio && audio.audioSynth) audio.audioSynth.playCorrect();
+          if (audio && audio.ttsManager) audio.ttsManager.speak(res.sentence);
 
           if (this.roundProgress >= this.roundTarget && !this.roundCompleted) {
             this.roundCompleted = true;
-            st.stars = (st.stars || 0) + 1;
-            this.lastRoundReward = this._claimStage3DailyReward(profile);
-            if (this.lastRoundReward && this.lastRoundReward.granted && typeof global.LangugooAudio.audioSynth.playStarFanfare === 'function') {
-              global.LangugooAudio.audioSynth.playStarFanfare();
+            if (this.cleanScore >= 3) {
+              st.stars = (st.stars || 0) + 1;
+              this.lastRoundReward = this._claimStage3DailyReward(profile);
+              if (this.lastRoundReward && this.lastRoundReward.granted && audio && audio.audioSynth && typeof audio.audioSynth.playStarFanfare === 'function') {
+                audio.audioSynth.playStarFanfare();
+              }
+            } else {
+              this.lastRoundReward = { granted: false, coinsAwarded: 0, starsAwarded: 0, lowAccuracy: true };
             }
           }
         } else {
+          if (res.errorSlot !== 'missing') {
+            this.mistakesOnQuestion += 1;
+          }
           if (res.errorSlot && Object.prototype.hasOwnProperty.call(this.slotMistakes, res.errorSlot)) {
             this.slotMistakes[res.errorSlot] += 1;
           }
-          global.LangugooAudio.audioSynth.playWrong();
+          if (audio && audio.audioSynth) audio.audioSynth.playWrong();
         }
 
-        this.app.storage.save();
+        if (this.app && this.app.storage && typeof this.app.storage.save === 'function') {
+          this.app.storage.save();
+        }
         this.app.render();
         return true;
       }

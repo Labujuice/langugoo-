@@ -30,10 +30,21 @@
       if (profiles.length === 0) {
         this.currentView = 'onboarding';
       } else if (profiles.length >= 2) {
-        this.currentView = 'family';
+        const activeProf = this.storage.getActiveProfile();
+        if (activeProf && this._hasSessionSnapshot(activeProf.id)) {
+          const res = this.storage.setActiveProfile(activeProf.id);
+          this.currentView = 'lobby';
+          this._restoreSessionSnapshot(activeProf.id);
+          if (res && res.profile && res.profile.streak.pendingFreezeGag) {
+            this.lobby.activeModal = 'freeze_gag';
+          }
+        } else {
+          this.currentView = 'family';
+        }
       } else {
         const res = this.storage.setActiveProfile(profiles[0].id);
         this.currentView = 'lobby';
+        this._restoreSessionSnapshot(profiles[0].id);
         if (res && res.profile && res.profile.streak.pendingFreezeGag) {
           this.lobby.activeModal = 'freeze_gag';
         }
@@ -41,6 +52,63 @@
 
       this.startScreenTimeTicker();
       this.render();
+    }
+
+    _getSessionKey(profileId) {
+      return `langugoo_session_${profileId}`;
+    }
+
+    _hasSessionSnapshot(profileId) {
+      if (!profileId || typeof sessionStorage === 'undefined') return false;
+      try {
+        const raw = sessionStorage.getItem(this._getSessionKey(profileId));
+        if (!raw) return false;
+        const snap = JSON.parse(raw);
+        return Boolean(snap && ['lobby', 'stage1', 'stage2', 'stage3'].includes(snap.view));
+      } catch (_err) {
+        return false;
+      }
+    }
+
+    _persistSessionSnapshot(profile) {
+      if (!profile || typeof sessionStorage === 'undefined') return;
+      try {
+        if (['stage1', 'stage2', 'stage3', 'lobby'].includes(this.currentView)) {
+          const payload = {
+            view: this.currentView,
+            savedAt: Date.now(),
+            stage1: this.currentView === 'stage1' && this.stage1 && typeof this.stage1.getSessionSnapshot === 'function'
+              ? this.stage1.getSessionSnapshot()
+              : null,
+            stage3: this.currentView === 'stage3' && this.stage3 && typeof this.stage3.getSessionSnapshot === 'function'
+              ? this.stage3.getSessionSnapshot()
+              : null
+          };
+          sessionStorage.setItem(this._getSessionKey(profile.id), JSON.stringify(payload));
+        } else if (this.currentView === 'family') {
+          sessionStorage.removeItem(this._getSessionKey(profile.id));
+        }
+      } catch (_err) {}
+    }
+
+    _restoreSessionSnapshot(profileId) {
+      if (!profileId || typeof sessionStorage === 'undefined') return false;
+      try {
+        const raw = sessionStorage.getItem(this._getSessionKey(profileId));
+        if (!raw) return false;
+        const snap = JSON.parse(raw);
+        if (!snap || !['lobby', 'stage1', 'stage2', 'stage3'].includes(snap.view)) return false;
+        this.currentView = snap.view;
+        if (snap.view === 'stage1' && snap.stage1 && this.stage1 && typeof this.stage1.restoreSessionSnapshot === 'function') {
+          this.stage1.restoreSessionSnapshot(snap.stage1);
+        }
+        if (snap.view === 'stage3' && snap.stage3 && this.stage3 && typeof this.stage3.restoreSessionSnapshot === 'function') {
+          this.stage3.restoreSessionSnapshot(snap.stage3);
+        }
+        return true;
+      } catch (_err) {
+        return false;
+      }
     }
 
     setupViewportScaler() {
@@ -291,32 +359,36 @@
       if (!profile) {
         return `
           <header class="top-bar">
-            <div class="row"><strong style="font-size:22px;">🐭 Langugoo</strong><span class="badge-tag">Play, Collect, Master English!</span></div>
-            <button class="btn btn-soft btn-sm" data-action="toggle-bgm">${gs.bgmEnabled ? '🎵 BGM 開' : '🔇 BGM 關'}</button>
+            <div class="row">
+              <strong style="font-size:22px;">🐭 Langugoo</strong>
+              <span class="badge-tag blue">v0.7</span>
+              <span class="badge-tag">Play, Collect, Master English!</span>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" data-action="toggle-bgm" aria-label="開啟或靜音背景音樂">${gs.bgmEnabled ? '🎵 BGM 開' : '🔇 BGM 關'}</button>
           </header>`;
       }
 
       const miniPip = global.LangugooAvatar.renderPipSVG(profile.appearance, { size: 40 });
       return `
         <header class="top-bar">
-          <div class="brand-chip" data-action="open-switcher" title="點擊切換兒童檔案">
+          <button type="button" class="brand-chip" data-action="open-switcher" title="點擊切換兒童檔案" aria-label="切換兒童檔案或新增檔案">
             <div class="brand-chip-avatar">${miniPip}</div>
             <div>
               <div style="font-weight:900; font-size:15px;">${this.escapeHtml(profile.name)} ▾</div>
-              <div style="font-size:11px; color:#785D46;">Langugoo v0.6</div>
+              <div style="font-size:11px; color:#785D46;">Langugoo v0.7</div>
             </div>
-          </div>
+          </button>
 
           <div class="hud-pills">
-            <button class="hud-pill tier" data-action="go-stage2">${profile.flashcardProgress.currentScoreTier} 分級</button>
-            <button class="hud-pill streak" data-action="preview-freeze-gag" title="連勝與凍結護盾">
+            <button type="button" class="hud-pill tier" data-action="go-stage2" aria-label="前往目前詞彙分級單字卡">${profile.flashcardProgress.currentScoreTier} 分級</button>
+            <button type="button" class="hud-pill streak" data-action="open-streak-info" title="連勝與凍結護盾" aria-label="查看連勝紀錄與凍結護盾">
               <span class="flame-dance">🔥</span> ${profile.streak.count} 天 ｜ 🛡️ ${profile.streak.shields}/2
             </button>
-            <button class="hud-pill stars" data-action="open-stickers">⭐ ${profile.economy.dailyStars}/5</button>
-            <button class="hud-pill coins" data-action="open-shop">🧀 ${profile.economy.coins}</button>
-            <button class="btn btn-soft btn-sm" data-action="toggle-bgm">${gs.bgmEnabled ? '🎵' : '🔇'}</button>
-            <button class="btn btn-soft btn-sm" data-action="switch-bgm-track" title="切換旋律">🎶</button>
-            <button class="btn btn-soft btn-sm" data-action="open-parent-gate">⚙️ 家長</button>
+            <button type="button" class="hud-pill stars" data-action="open-stickers" aria-label="開啟每日星星貼紙盲盒">⭐ ${profile.economy.dailyStars}/5</button>
+            <button type="button" class="hud-pill coins" data-action="open-shop" aria-label="開啟起司金幣商店">🧀 ${profile.economy.coins}</button>
+            <button type="button" class="btn btn-soft btn-sm" data-action="toggle-bgm" aria-label="開啟或靜音背景音樂">${gs.bgmEnabled ? '🎵' : '🔇'}</button>
+            <button type="button" class="btn btn-soft btn-sm" data-action="switch-bgm-track" title="切換旋律" aria-label="切換背景音樂曲目">🎶</button>
+            <button type="button" class="btn btn-soft btn-sm" data-action="open-parent-gate" aria-label="開啟家長專區">⚙️ 家長</button>
           </div>
         </header>`;
     }
@@ -327,6 +399,7 @@
       if (this._updateViewportScale) this._updateViewportScale();
 
       const profile = this.getActiveProfile();
+      this._persistSessionSnapshot(profile);
 
       let mainHtml = '';
       let activeController = this.lobby;

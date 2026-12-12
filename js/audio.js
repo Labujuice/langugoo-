@@ -335,8 +335,278 @@
     }
   }
 
+  /**
+   * Kid-safe Speaking Shadowing Recorder using MediaRecorder + <audio> playback.
+   * Never throws uncaught exceptions in headless or permission-denied environments.
+   */
+  class SpeakingRecorder {
+    constructor() {
+      this.mediaRecorder = null;
+      this.stream = null;
+      this.chunks = [];
+      this.recordings = new Map();
+      this.currentKey = null;
+      this.recording = false;
+      this.activeAudio = null;
+    }
+
+    isSupported() {
+      try {
+        const nav = global.navigator;
+        return Boolean(
+          nav &&
+            nav.mediaDevices &&
+            typeof nav.mediaDevices.getUserMedia === 'function' &&
+            typeof global.MediaRecorder !== 'undefined'
+        );
+      } catch (_err) {
+        return false;
+      }
+    }
+
+    isRecording() {
+      return Boolean(this.recording);
+    }
+
+    hasRecording(key) {
+      if (!key) return false;
+      return this.recordings.has(String(key));
+    }
+
+    _releaseStream() {
+      try {
+        if (this.stream && typeof this.stream.getTracks === 'function') {
+          this.stream.getTracks().forEach((track) => {
+            try {
+              track.stop();
+            } catch (_err) {}
+          });
+        }
+      } catch (_err) {}
+      this.stream = null;
+    }
+
+    _mapErrorReason(err, fallback = 'error') {
+      const name = err && err.name ? String(err.name) : '';
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') return 'permission_denied';
+      if (name === 'NotFoundError' || name === 'DevicesNotFoundError') return 'no_microphone';
+      if (name === 'NotSupportedError') return 'unsupported';
+      if (name === 'NotReadableError' || name === 'TrackStartError') return 'device_busy';
+      return name || fallback;
+    }
+
+    async start(key = 'default') {
+      try {
+        if (!this.isSupported()) {
+          return { ok: false, reason: 'unsupported' };
+        }
+        if (this.isRecording()) {
+          await this.stop();
+        }
+
+        const recKey = String(key || 'default');
+        const stream = await global.navigator.mediaDevices.getUserMedia({ audio: true });
+        this.stream = stream;
+        this.chunks = [];
+        this.currentKey = recKey;
+
+        let options;
+        if (typeof global.MediaRecorder.isTypeSupported === 'function') {
+          const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+          const supported = candidates.find((type) => {
+            try {
+              return global.MediaRecorder.isTypeSupported(type);
+            } catch (_err) {
+              return false;
+            }
+          });
+          if (supported) options = { mimeType: supported };
+        }
+
+        const recorder = options
+          ? new global.MediaRecorder(stream, options)
+          : new global.MediaRecorder(stream);
+
+        recorder.ondataavailable = (ev) => {
+          if (ev && ev.data && ev.data.size > 0) {
+            this.chunks.push(ev.data);
+          }
+        };
+        recorder.onerror = () => {
+          this.recording = false;
+          this._releaseStream();
+        };
+
+        this.mediaRecorder = recorder;
+        recorder.start();
+        this.recording = true;
+        return { ok: true, key: recKey };
+      } catch (err) {
+        this.recording = false;
+        this.mediaRecorder = null;
+        this.currentKey = null;
+        this.chunks = [];
+        this._releaseStream();
+        return {
+          ok: false,
+          reason: this._mapErrorReason(err, 'start_failed'),
+          error: err && err.message ? err.message : String(err)
+        };
+      }
+    }
+
+    async stop() {
+      try {
+        if (!this.mediaRecorder || !this.recording) {
+          this.recording = false;
+          this._releaseStream();
+          return { ok: false, reason: 'not_recording' };
+        }
+
+        const recorder = this.mediaRecorder;
+        const recKey = this.currentKey || 'default';
+        const chunksRef = this.chunks;
+
+        await new Promise((resolve) => {
+          let finished = false;
+          const done = () => {
+            if (!finished) {
+              finished = true;
+              resolve();
+            }
+          };
+
+          const prevOnStop = recorder.onstop;
+          recorder.onstop = (...args) => {
+            if (typeof prevOnStop === 'function') {
+              try {
+                prevOnStop.apply(recorder, args);
+              } catch (_err) {}
+            }
+            done();
+          };
+
+          try {
+            if (recorder.state !== 'inactive') {
+              recorder.stop();
+            } else {
+              done();
+            }
+          } catch (_err) {
+            done();
+          }
+
+          setTimeout(done, 1500);
+        });
+
+        this.recording = false;
+        this.mediaRecorder = null;
+        this.currentKey = null;
+        this.chunks = [];
+        this._releaseStream();
+
+        const mimeType = (recorder && recorder.mimeType) || 'audio/webm';
+        if (typeof global.Blob === 'undefined' || !global.URL || typeof global.URL.createObjectURL !== 'function') {
+          return { ok: false, reason: 'blob_unavailable' };
+        }
+
+        const blob = new global.Blob(chunksRef, { type: mimeType });
+        const existing = this.recordings.get(recKey);
+        if (existing && existing.url && typeof global.URL.revokeObjectURL === 'function') {
+          try {
+            global.URL.revokeObjectURL(existing.url);
+          } catch (_err) {}
+        }
+
+        const url = global.URL.createObjectURL(blob);
+        this.recordings.set(recKey, {
+          url,
+          blob,
+          mimeType,
+          createdAt: Date.now()
+        });
+
+        return { ok: true, key: recKey, url, size: blob.size };
+      } catch (err) {
+        this.recording = false;
+        this.mediaRecorder = null;
+        this.currentKey = null;
+        this.chunks = [];
+        this._releaseStream();
+        return {
+          ok: false,
+          reason: this._mapErrorReason(err, 'stop_failed'),
+          error: err && err.message ? err.message : String(err)
+        };
+      }
+    }
+
+    stopPlayback() {
+      try {
+        if (this.activeAudio) {
+          if (typeof this.activeAudio.pause === 'function') this.activeAudio.pause();
+          this.activeAudio.currentTime = 0;
+          this.activeAudio = null;
+        }
+      } catch (_err) {
+        this.activeAudio = null;
+      }
+    }
+
+    async play(key = 'default') {
+      try {
+        const recKey = String(key || 'default');
+        const rec = this.recordings.get(recKey);
+        if (!rec || !rec.url) {
+          return { ok: false, reason: 'no_recording' };
+        }
+
+        this.stopPlayback();
+
+        let audio = null;
+        if (typeof global.Audio === 'function') {
+          audio = new global.Audio(rec.url);
+        } else if (global.document && typeof global.document.createElement === 'function') {
+          audio = global.document.createElement('audio');
+          audio.src = rec.url;
+        }
+
+        if (!audio || typeof audio.play !== 'function') {
+          return { ok: false, reason: 'audio_playback_unsupported' };
+        }
+
+        this.activeAudio = audio;
+        const res = audio.play();
+        if (res && typeof res.then === 'function') {
+          await res;
+        }
+        return { ok: true, key: recKey };
+      } catch (err) {
+        return {
+          ok: false,
+          reason: this._mapErrorReason(err, 'playback_failed'),
+          error: err && err.message ? err.message : String(err)
+        };
+      }
+    }
+
+    clearRecording(key) {
+      const recKey = String(key || '');
+      const rec = this.recordings.get(recKey);
+      if (!rec) return false;
+      if (rec.url && global.URL && typeof global.URL.revokeObjectURL === 'function') {
+        try {
+          global.URL.revokeObjectURL(rec.url);
+        } catch (_err) {}
+      }
+      this.recordings.delete(recKey);
+      return true;
+    }
+  }
+
   const ttsManager = new TTSManager();
   const audioSynth = new AudioSynth();
+  const speakingRecorder = new SpeakingRecorder();
 
   const exported = {
     ITTSProvider,
@@ -344,8 +614,10 @@
     CachedCloudTTSProvider,
     TTSManager,
     AudioSynth,
+    SpeakingRecorder,
     ttsManager,
-    audioSynth
+    audioSynth,
+    speakingRecorder
   };
 
   global.LangugooAudio = exported;

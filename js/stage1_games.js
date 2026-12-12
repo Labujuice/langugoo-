@@ -10,6 +10,7 @@
 
   const ALPHABET_LOWER = 'abcdefghijklmnopqrstuvwxyz'.split('');
   const ALPHABET_UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  const VALID_MODES = ['hub', 'spelling', 'memory', 'math', 'tracing', 'battle2p', 'listening'];
 
   function toEnglishNumber(n) {
     const idx = Number(n);
@@ -49,19 +50,48 @@
 
   /**
    * Stage 1: Basic Cognition & Sensory Interaction
-   * All 5 Lingokids / Duolingo ABC inspired sensory modes:
+   * All 6 Lingokids / Duolingo ABC inspired sensory modes:
    * 1. Spelling Challenge (stage1_spelling)
-   * 2. Memory Match (stage1_memory)
+   * 2. Memory Match + Post-Match Recall (stage1_memory)
    * 3. Math Logic with English Number Words (stage1_math)
    * 4. Interactive Canvas Letter/Word Tracing (stage1_tracing)
-   * 5. 2-Player Split-Screen Battle (stage1_battle2p)
+   * 5. 2-Player Split-Screen Simultaneous Battle (stage1_battle2p)
+   * 6. Sentence Listening -> Cartoon Scene Selection (stage1_listening)
    */
   class Stage1Controller {
     constructor(app) {
       this.app = app;
-      this.mode = 'hub'; // hub | spelling | memory | math | tracing | battle2p
+      this.mode = 'hub'; // hub | spelling | memory | math | tracing | battle2p | listening
       this.session = null;
       this._sessionToken = 0;
+    }
+
+    _ensureStage1Progress(profile) {
+      if (!profile) return null;
+      if (!profile.stage1Progress || typeof profile.stage1Progress !== 'object') {
+        profile.stage1Progress = {};
+      }
+      const s1 = profile.stage1Progress;
+      if (!s1.spelling) s1.spelling = { played: 0, bestScore: 0, stars: 0 };
+      if (!s1.memory) s1.memory = { played: 0, bestMoves: null, stars: 0 };
+      if (!s1.math) s1.math = { played: 0, bestScore: 0, stars: 0 };
+      if (!s1.tracing) s1.tracing = { played: 0, completedLetters: [] };
+      if (!Array.isArray(s1.tracing.completedLetters)) s1.tracing.completedLetters = [];
+      if (!s1.battle2p) s1.battle2p = { played: 0, p1Wins: 0, p2Wins: 0 };
+      if (!s1.listening) s1.listening = { played: 0, bestScore: 0, stars: 0 };
+      return s1;
+    }
+
+    _recordGameAnalytics(profile, wordObj, correct, eventType = 'game') {
+      if (!profile || !global.LangugooStorage || typeof global.LangugooStorage.recordAnalyticsEvent !== 'function') {
+        return;
+      }
+      global.LangugooStorage.recordAnalyticsEvent(profile, {
+        type: eventType,
+        pos: wordObj && wordObj.pos ? wordObj.pos : undefined,
+        wordId: wordObj && wordObj.id ? wordObj.id : undefined,
+        correct
+      });
     }
 
     _claimDailyReward(profile, activityKey, coins = 15, stars = 1) {
@@ -92,8 +122,8 @@
       return `
         <div class="row-between" style="flex-wrap:wrap; gap:8px;">
           <div class="row" style="flex-wrap:wrap; gap:8px;">
-            <button class="btn btn-soft btn-sm" data-action="go-lobby">🏠 回大廳</button>
-            <button class="btn btn-soft btn-sm" data-action="s1-back-hub">← 樂園</button>
+            <button type="button" class="btn btn-soft btn-sm" data-action="go-lobby" aria-label="返回主大廳">🏠 回大廳</button>
+            <button type="button" class="btn btn-soft btn-sm" data-action="s1-back-hub" aria-label="返回階段一遊戲樂園">← 樂園</button>
             ${titleHtml}
           </div>
           ${rightHtml}
@@ -121,6 +151,94 @@
       `;
     }
 
+    getSessionSnapshot() {
+      if (this.mode === 'hub' || !this.session) {
+        return { mode: 'hub', session: null };
+      }
+      const cloned = JSON.parse(JSON.stringify(this.session));
+      if (this.mode === 'tracing' && cloned) {
+        cloned.guidePoints = [];
+        cloned.guideBuiltFor = null;
+        cloned.isDrawing = false;
+      }
+      return {
+        mode: this.mode,
+        session: cloned
+      };
+    }
+
+    restoreSessionSnapshot(snap) {
+      if (!snap || typeof snap !== 'object') return false;
+      if (!VALID_MODES.includes(snap.mode)) return false;
+
+      this._sessionToken++;
+      if (snap.mode === 'hub' || !snap.session || typeof snap.session !== 'object') {
+        this.mode = 'hub';
+        this.session = null;
+        return true;
+      }
+
+      const restored = JSON.parse(JSON.stringify(snap.session));
+
+      if (snap.mode === 'spelling') {
+        if (!Array.isArray(restored.words) || restored.words.length === 0) return false;
+        if (restored.locked && !restored.finished) {
+          restored.index = (Number(restored.index) || 0) + 1;
+          if (restored.index >= restored.words.length) {
+            restored.finished = true;
+          } else {
+            this.mode = 'spelling';
+            this.session = restored;
+            this._prepareSpellingQuestion();
+            return true;
+          }
+        }
+      } else if (snap.mode === 'memory') {
+        if (!Array.isArray(restored.cards) || restored.cards.length === 0) return false;
+        if (restored.locked && !restored.finished) {
+          restored.openedUids = [];
+          restored.locked = false;
+        }
+      } else if (snap.mode === 'math') {
+        if (!Array.isArray(restored.questions) || restored.questions.length === 0) return false;
+        if (restored.answered && !restored.finished) {
+          restored.index = (Number(restored.index) || 0) + 1;
+          if (restored.index >= restored.questions.length) {
+            restored.finished = true;
+          } else {
+            restored.answered = false;
+            restored.selectedVal = null;
+            restored.feedback = null;
+          }
+        }
+      } else if (snap.mode === 'tracing') {
+        if (!Array.isArray(restored.items) || restored.items.length === 0) return false;
+        restored.isDrawing = false;
+        restored.guideBuiltFor = null;
+        if (!Array.isArray(restored.userStrokes)) restored.userStrokes = [];
+      } else if (snap.mode === 'battle2p') {
+        if (!Array.isArray(restored.rounds) || restored.rounds.length === 0) return false;
+        restored.readyCountdown = 0;
+        restored.p1LockedUntil = 0;
+        restored.p2LockedUntil = 0;
+        if (restored.roundResolved && !restored.finished) {
+          restored.index = (Number(restored.index) || 0) + 1;
+          if (restored.index >= restored.rounds.length) {
+            restored.finished = true;
+          } else {
+            restored.roundResolved = false;
+            restored.roundWinnerMsg = '';
+          }
+        }
+      } else if (snap.mode === 'listening') {
+        if (!Array.isArray(restored.questions) || restored.questions.length === 0) return false;
+      }
+
+      this.mode = snap.mode;
+      this.session = restored;
+      return true;
+    }
+
     render() {
       const profile = this.app.getActiveProfile();
       if (!profile) return '';
@@ -130,85 +248,99 @@
       if (this.mode === 'math') return this.renderMath(profile);
       if (this.mode === 'tracing') return this.renderTracing(profile);
       if (this.mode === 'battle2p') return this.renderBattle2P(profile);
+      if (this.mode === 'listening') return this.renderListening(profile);
       return this.renderHub(profile);
     }
 
     renderHub(profile) {
-      const s1 = profile.stage1Progress || {};
+      const s1 = this._ensureStage1Progress(profile) || {};
       const spellingStats = s1.spelling || { played: 0, bestScore: 0 };
       const memoryStats = s1.memory || { played: 0, bestMoves: null, stars: 0 };
       const mathStats = s1.math || { played: 0, bestScore: 0 };
       const tracingStats = s1.tracing || { played: 0, completedLetters: [] };
       const battleStats = s1.battle2p || { played: 0, p1Wins: 0, p2Wins: 0 };
+      const listeningStats = s1.listening || { played: 0, bestScore: 0 };
 
       return `
-        <div class="col" style="height:100%; justify-content:space-between; gap:12px;">
+        <div class="col" style="height:100%; justify-content:space-between; gap:10px;">
           <div class="row-between" style="flex-wrap:wrap; gap:8px;">
             <div>
-              <h2 style="margin:0; font-size:24px;">🎮 階段一：基礎認知與感官互動樂園</h2>
-              <p class="muted" style="margin:4px 0 0; font-size:14px;">五大感官遊戲每天每項可領一次起司獎勵，領完後仍可無限自由練習！</p>
+              <h2 style="margin:0; font-size:23px;">🎮 階段一：基礎認知與感官互動樂園</h2>
+              <p class="muted" style="margin:2px 0 0; font-size:13px;">六大感官遊戲每天每項可領一次起司獎勵，領完後仍可無限自由練習！</p>
             </div>
-            <button class="btn btn-soft" data-action="go-lobby">🏠 回大廳</button>
+            <button type="button" class="btn btn-soft" data-action="go-lobby" aria-label="返回主大廳">🏠 回大廳</button>
           </div>
 
-          <div class="stage1-hub-grid" style="flex:1; align-items:stretch;">
-            <div class="panel-card" style="justify-content:space-between; background:linear-gradient(180deg,#FFF7ED,#FFFFFF);">
+          <div class="stage1-hub-grid" style="flex:1; align-items:stretch; grid-template-columns: repeat(3, 1fr); gap:10px;">
+            <div class="panel-card" style="justify-content:space-between; background:linear-gradient(180deg,#FFF7ED,#FFFFFF); padding:12px 14px;">
               <div>
-                <div class="row-between"><span style="font-size:34px;">🔤</span>${getRewardBadgeHtml(profile, 'stage1_spelling')}</div>
-                <h3 style="margin:8px 0 4px;">聽音看圖拼字</h3>
-                <p class="muted" style="font-size:13px; margin:0;">小寫字母＋干擾字母與慢速 Phonics 拼讀，答對 3/5 題即可領獎！</p>
+                <div class="row-between"><span style="font-size:30px;">🔤</span>${getRewardBadgeHtml(profile, 'stage1_spelling')}</div>
+                <h3 style="margin:6px 0 2px; font-size:17px;">聽音看圖拼字</h3>
+                <p class="muted" style="font-size:12px; margin:0;">小寫字母＋干擾字母與慢速 Phonics 拼讀，答對 3/5 題即可領獎！</p>
               </div>
               <div>
-                <div class="muted" style="font-size:12px; margin:8px 0;">遊玩 ${spellingStats.played} 次 ｜ 最高 ${spellingStats.bestScore}/5 題</div>
-                <button class="btn btn-primary" style="width:100%;" data-action="s1-start-spelling">開始拼字</button>
-              </div>
-            </div>
-
-            <div class="panel-card" style="justify-content:space-between; background:linear-gradient(180deg,#EFF6FF,#FFFFFF);">
-              <div>
-                <div class="row-between"><span style="font-size:34px;">🃏</span>${getRewardBadgeHtml(profile, 'stage1_memory')}</div>
-                <h3 style="margin:8px 0 4px;">卡通記憶翻牌</h3>
-                <p class="muted" style="font-size:13px; margin:0;">看純英文＋發音配對插畫，不劇透中文！步數越少星級越高。</p>
-              </div>
-              <div>
-                <div class="muted" style="font-size:12px; margin:8px 0;">遊玩 ${memoryStats.played} 次 ｜ 最佳 ${memoryStats.bestMoves || '—'} 步 ${memoryStats.stars ? `(${'⭐'.repeat(memoryStats.stars)})` : ''}</div>
-                <button class="btn btn-sky" style="width:100%;" data-action="s1-start-memory">開始翻牌</button>
+                <div class="muted" style="font-size:12px; margin:6px 0;">遊玩 ${spellingStats.played} 次 ｜ 最高 ${spellingStats.bestScore}/5 題</div>
+                <button type="button" class="btn btn-primary btn-sm" style="width:100%;" data-action="s1-start-spelling" aria-label="開始聽音看圖拼字遊戲">開始拼字</button>
               </div>
             </div>
 
-            <div class="panel-card" style="justify-content:space-between; background:linear-gradient(180deg,#ECFDF5,#FFFFFF);">
+            <div class="panel-card" style="justify-content:space-between; background:linear-gradient(180deg,#EFF6FF,#FFFFFF); padding:12px 14px;">
               <div>
-                <div class="row-between"><span style="font-size:34px;">🔢</span>${getRewardBadgeHtml(profile, 'stage1_math')}</div>
-                <h3 style="margin:8px 0 4px;">英語數理邏輯</h3>
-                <p class="muted" style="font-size:13px; margin:0;">讀懂 zero～twenty 英文數字加減挑戰，單次作答答對 3/5 題過關！</p>
+                <div class="row-between"><span style="font-size:30px;">🃏</span>${getRewardBadgeHtml(profile, 'stage1_memory')}</div>
+                <h3 style="margin:6px 0 2px; font-size:17px;">卡通記憶翻牌</h3>
+                <p class="muted" style="font-size:12px; margin:0;">純英文＋發音配對插畫不劇透，配對後可加碼中文語意小考驗！</p>
               </div>
               <div>
-                <div class="muted" style="font-size:12px; margin:8px 0;">遊玩 ${mathStats.played} 次 ｜ 最高 ${mathStats.bestScore}/5 題</div>
-                <button class="btn btn-leaf" style="width:100%;" data-action="s1-start-math">開始挑戰</button>
-              </div>
-            </div>
-
-            <div class="panel-card" style="justify-content:space-between; background:linear-gradient(180deg,#FAF5FF,#FFFFFF);">
-              <div>
-                <div class="row-between"><span style="font-size:34px;">✍️</span>${getRewardBadgeHtml(profile, 'stage1_tracing')}</div>
-                <h3 style="margin:8px 0 4px;">軌跡描寫工坊</h3>
-                <p class="muted" style="font-size:13px; margin:0;">手指或滑鼠沿著虛線描寫大小寫字母與 450 單字，完成 3 個字即可領獎！</p>
-              </div>
-              <div>
-                <div class="muted" style="font-size:12px; margin:8px 0;">遊玩 ${tracingStats.played} 次 ｜ 已描寫 ${(tracingStats.completedLetters || []).length} 個字</div>
-                <button class="btn btn-primary" style="width:100%; background:#8B5CF6; border-color:#7C3AED;" data-action="s1-start-tracing">開始描寫</button>
+                <div class="muted" style="font-size:12px; margin:6px 0;">遊玩 ${memoryStats.played} 次 ｜ 最佳 ${memoryStats.bestMoves || '—'} 步 ${memoryStats.stars ? `(${'⭐'.repeat(memoryStats.stars)})` : ''}</div>
+                <button type="button" class="btn btn-sky btn-sm" style="width:100%;" data-action="s1-start-memory" aria-label="開始卡通記憶翻牌遊戲">開始翻牌</button>
               </div>
             </div>
 
-            <div class="panel-card" style="justify-content:space-between; background:linear-gradient(180deg,#FFF1F2,#FFFFFF);">
+            <div class="panel-card" style="justify-content:space-between; background:linear-gradient(180deg,#ECFDF5,#FFFFFF); padding:12px 14px;">
               <div>
-                <div class="row-between"><span style="font-size:34px;">⚔️</span>${getRewardBadgeHtml(profile, 'stage1_battle2p')}</div>
-                <h3 style="margin:8px 0 4px;">雙人同螢幕對戰</h3>
-                <p class="muted" style="font-size:13px; margin:0;">1P (1/2/3 or A/S/D) vs 2P (7/8/9 or J/K/L) 搶答 5 回合，答錯鎖定 1.5 秒！</p>
+                <div class="row-between"><span style="font-size:30px;">🔢</span>${getRewardBadgeHtml(profile, 'stage1_math')}</div>
+                <h3 style="margin:6px 0 2px; font-size:17px;">英語數理邏輯</h3>
+                <p class="muted" style="font-size:12px; margin:0;">讀懂 zero～twenty 英文數字加減挑戰，單次作答答對 3/5 題過關！</p>
               </div>
               <div>
-                <div class="muted" style="font-size:12px; margin:8px 0;">對戰 ${battleStats.played} 場 ｜ 1P ${battleStats.p1Wins} 勝 : 2P ${battleStats.p2Wins} 勝</div>
-                <button class="btn btn-berry" style="width:100%;" data-action="s1-start-battle2p">雙人開戰</button>
+                <div class="muted" style="font-size:12px; margin:6px 0;">遊玩 ${mathStats.played} 次 ｜ 最高 ${mathStats.bestScore}/5 題</div>
+                <button type="button" class="btn btn-leaf btn-sm" style="width:100%;" data-action="s1-start-math" aria-label="開始英語數理邏輯遊戲">開始挑戰</button>
+              </div>
+            </div>
+
+            <div class="panel-card" style="justify-content:space-between; background:linear-gradient(180deg,#FAF5FF,#FFFFFF); padding:12px 14px;">
+              <div>
+                <div class="row-between"><span style="font-size:30px;">✍️</span>${getRewardBadgeHtml(profile, 'stage1_tracing')}</div>
+                <h3 style="margin:6px 0 2px; font-size:17px;">英文字母與單字描紅練習</h3>
+                <p class="muted" style="font-size:12px; margin:0;">手眼協調與筆形認識：沿虛線描紅字母與 450 單字，完成 3 字領獎！</p>
+              </div>
+              <div>
+                <div class="muted" style="font-size:12px; margin:6px 0;">遊玩 ${tracingStats.played} 次 ｜ 已描紅 ${(tracingStats.completedLetters || []).length} 個字</div>
+                <button type="button" class="btn btn-primary btn-sm" style="width:100%; background:#8B5CF6; border-color:#7C3AED;" data-action="s1-start-tracing" aria-label="開始英文字母與單字描紅練習">開始描紅</button>
+              </div>
+            </div>
+
+            <div class="panel-card" style="justify-content:space-between; background:linear-gradient(180deg,#FFF1F2,#FFFFFF); padding:12px 14px;">
+              <div>
+                <div class="row-between"><span style="font-size:30px;">⚔️</span>${getRewardBadgeHtml(profile, 'stage1_battle2p')}</div>
+                <h3 style="margin:6px 0 2px; font-size:17px;">雙人同螢幕對戰</h3>
+                <p class="muted" style="font-size:12px; margin:0;">1P (1/2/3 or A/S/D) vs 2P (7/8/9 or J/K/L) 同步搶答，答錯鎖定 1.5 秒！</p>
+              </div>
+              <div>
+                <div class="muted" style="font-size:12px; margin:6px 0;">對戰 ${battleStats.played} 場 ｜ 1P ${battleStats.p1Wins} 勝 : 2P ${battleStats.p2Wins} 勝</div>
+                <button type="button" class="btn btn-berry btn-sm" style="width:100%;" data-action="s1-start-battle2p" aria-label="開始雙人同螢幕對戰">雙人開戰</button>
+              </div>
+            </div>
+
+            <div class="panel-card" style="justify-content:space-between; background:linear-gradient(180deg,#F0FDFA,#FFFFFF); padding:12px 14px;">
+              <div>
+                <div class="row-between"><span style="font-size:30px;">🎧</span>${getRewardBadgeHtml(profile, 'stage1_listening')}</div>
+                <h3 style="margin:6px 0 2px; font-size:17px;">聽句選圖挑戰</h3>
+                <p class="muted" style="font-size:12px; margin:0;">先聽完整英文例句（不看文字），選出對應的卡通情境插畫，答對 3/5 題領獎！</p>
+              </div>
+              <div>
+                <div class="muted" style="font-size:12px; margin:6px 0;">遊玩 ${listeningStats.played} 次 ｜ 最高 ${listeningStats.bestScore}/5 題</div>
+                <button type="button" class="btn btn-sky btn-sm" style="width:100%; background:#0D9488; border-color:#0F766E;" data-action="s1-start-listening" aria-label="開始聽句選圖遊戲">開始聽句</button>
               </div>
             </div>
           </div>
@@ -223,7 +355,7 @@
       this._sessionToken++;
       const profile = this.app.getActiveProfile();
       const vocabDB = global.LangugooVocabDB.vocabDB;
-      const maxTier = profile.flashcardProgress.currentScoreTier || 450;
+      const maxTier = (profile.flashcardProgress && profile.flashcardProgress.currentScoreTier) || 450;
       const tier5Unlocked = Boolean(profile.parentSettings && profile.parentSettings.tier5Unlocked);
 
       let pool = vocabDB.drawRandomWords({
@@ -233,7 +365,7 @@
       }).filter((w) => /^[a-zA-Z]{2,10}$/.test(w.word));
 
       if (pool.length < 5) {
-        const extra = vocabDB.drawRandomWords({ tier: 450, count: 15 })
+        const extra = vocabDB.drawRandomWords({ tier: 450, count: 15, tier5Unlocked })
           .filter((w) => /^[a-zA-Z]{2,10}$/.test(w.word) && !pool.some((p) => p.id === w.id));
         pool = pool.concat(extra);
       }
@@ -302,9 +434,9 @@
               <p style="font-size:20px; font-weight:800; margin:0;">答對 ${s.score} / ${s.words.length} 題</p>
               ${this._renderEndRewardBlock(profile, 'stage1_spelling', passed, '答對滿 3/5 題即可領取今日 +15 🧀 獎勵，再試一次吧！')}
               <div class="row" style="justify-content:center; flex-wrap:wrap; margin-top:6px;">
-                <button class="btn btn-primary" data-action="s1-start-spelling">🔄 再玩一輪</button>
-                <button class="btn btn-soft" data-action="s1-back-hub">← 樂園</button>
-                <button class="btn btn-soft" data-action="go-lobby">🏠 回大廳</button>
+                <button type="button" class="btn btn-primary" data-action="s1-start-spelling" aria-label="再玩一輪聽音看圖拼字">🔄 再玩一輪</button>
+                <button type="button" class="btn btn-soft" data-action="s1-back-hub" aria-label="返回階段一遊戲樂園">← 樂園</button>
+                <button type="button" class="btn btn-soft" data-action="go-lobby" aria-label="返回主大廳">🏠 回大廳</button>
               </div>
             </div>
           </div>`;
@@ -319,12 +451,15 @@
         const borderCol = s.revealed ? '#F43F5E' : '#F59E0B';
         const bgCol = s.revealed ? '#FFF1F2' : '#FFFFFF';
         const clickable = !s.locked && !s.revealed && picked;
-        return `<button type="button" class="btn btn-soft" style="min-width:42px; height:48px; padding:0 8px; border-bottom:4px solid ${borderCol}; background:${bgCol}; border-radius:10px; font-size:24px; font-weight:900; color:#3B2818; box-shadow:none;" ${clickable ? `data-action="s1-unpick-slot" data-idx="${idx}"` : 'disabled'}>${escapeHtml(displayCh)}</button>`;
+        const slotAria = displayCh
+          ? `第 ${idx + 1} 格已填字母 ${escapeHtml(displayCh)}${clickable ? '，點擊移除' : ''}`
+          : `第 ${idx + 1} 個空白拼字格`;
+        return `<button type="button" class="btn btn-soft" style="min-width:42px; height:48px; padding:0 8px; border-bottom:4px solid ${borderCol}; background:${bgCol}; border-radius:10px; font-size:24px; font-weight:900; color:#3B2818; box-shadow:none;" ${clickable ? `data-action="s1-unpick-slot" data-idx="${idx}"` : 'disabled'} aria-label="${slotAria}">${escapeHtml(displayCh)}</button>`;
       }).join('');
 
       const tileBtns = s.tiles.map((t) => `
-        <button class="btn ${t.used ? 'btn-soft' : 'btn-sky'}" style="min-width:48px; height:48px; font-size:22px; text-transform:none; opacity:${t.used ? 0.35 : 1};"
-          ${t.used || s.locked ? 'disabled' : ''} data-action="s1-pick-letter" data-uid="${t.uid}">
+        <button type="button" class="btn ${t.used ? 'btn-soft' : 'btn-sky'}" style="min-width:48px; height:48px; font-size:22px; text-transform:none; opacity:${t.used ? 0.35 : 1};"
+          ${t.used || s.locked ? 'disabled' : ''} data-action="s1-pick-letter" data-uid="${escapeHtml(t.uid)}" aria-label="選擇字母 ${escapeHtml(t.ch)}">
           ${escapeHtml(t.ch)}
         </button>`).join('');
 
@@ -342,8 +477,8 @@
               <div>${sceneSvg}</div>
               <div class="col" style="align-items:flex-start; gap:8px;">
                 <div class="row" style="flex-wrap:wrap; gap:8px;">
-                  <button class="btn btn-primary btn-sm" data-action="s1-speak-word" data-word="${escapeHtml(w.word)}">🔊 標準發音</button>
-                  <button class="btn btn-sky btn-sm" data-action="s1-speak-slow" data-word="${escapeHtml(w.word)}">🐢 Phonics 慢速</button>
+                  <button type="button" class="btn btn-primary btn-sm" data-action="s1-speak-word" data-word="${escapeHtml(w.word)}" aria-label="標準發音朗讀單字 ${escapeHtml(w.word)}">🔊 標準發音</button>
+                  <button type="button" class="btn btn-sky btn-sm" data-action="s1-speak-slow" data-word="${escapeHtml(w.word)}" aria-label="Phonics 慢速拼讀單字 ${escapeHtml(w.word)}">🐢 Phonics 慢速</button>
                 </div>
                 <div class="muted" style="font-size:14px;">提示：${escapeHtml(w.meaningZh)}（${escapeHtml(w.pos)}，${w.word.length} 個小寫字母）</div>
                 <div class="row" style="gap:6px; flex-wrap:wrap; margin-top:4px;">${slots}</div>
@@ -355,8 +490,8 @@
             ${s.feedback ? `<div class="speech-bubble" style="border-color:${s.feedback.ok ? '#22C55E' : '#F43F5E'};">${escapeHtml(s.feedback.msg)}</div>` : ''}
 
             <div class="row" style="flex-wrap:wrap; justify-content:center;">
-              <button class="btn btn-soft" data-action="s1-clear-letters" ${s.locked ? 'disabled' : ''}>🧹 清除重拼</button>
-              <button class="btn btn-leaf" data-action="s1-submit-spelling" ${s.locked ? 'disabled' : ''}>✅ 送出答案</button>
+              <button type="button" class="btn btn-soft" data-action="s1-clear-letters" ${s.locked ? 'disabled' : ''} aria-label="清除已選字母重拼">🧹 清除重拼</button>
+              <button type="button" class="btn btn-leaf" data-action="s1-submit-spelling" ${s.locked ? 'disabled' : ''} aria-label="送出拼字答案">✅ 送出答案</button>
             </div>
           </div>
         </div>`;
@@ -371,14 +506,15 @@
         if (this.session.index >= this.session.words.length) {
           this.session.finished = true;
           if (profile) {
-            profile.stage1Progress.spelling.played++;
-            profile.stage1Progress.spelling.bestScore = Math.max(
-              profile.stage1Progress.spelling.bestScore || 0,
+            const s1 = this._ensureStage1Progress(profile);
+            s1.spelling.played++;
+            s1.spelling.bestScore = Math.max(
+              s1.spelling.bestScore || 0,
               this.session.score
             );
             if (this.session.score >= 3) {
               const earnedStars = this.session.score === 5 ? 3 : this.session.score >= 4 ? 2 : 1;
-              profile.stage1Progress.spelling.stars = Math.max(profile.stage1Progress.spelling.stars || 0, earnedStars);
+              s1.spelling.stars = Math.max(s1.spelling.stars || 0, earnedStars);
               this.session.rewardResult = this._claimDailyReward(profile, 'stage1_spelling', 15, 1);
             } else {
               this.app.storage.save();
@@ -392,13 +528,13 @@
     }
 
     // =========================================================================
-    // Mode 2: Memory Match (stage1_memory)
+    // Mode 2: Memory Match + Post-Match Mini Recall (stage1_memory)
     // =========================================================================
     startMemory() {
       this._sessionToken++;
       const profile = this.app.getActiveProfile();
       const picked = global.LangugooVocabDB.vocabDB.drawRandomWords({
-        maxTier: profile.flashcardProgress.currentScoreTier,
+        maxTier: (profile.flashcardProgress && profile.flashcardProgress.currentScoreTier) || 450,
         count: 6,
         tier5Unlocked: Boolean(profile.parentSettings && profile.parentSettings.tier5Unlocked)
       });
@@ -417,6 +553,9 @@
         locked: false,
         finished: false,
         lastMatch: null,
+        miniRecall: null,
+        matchedWords: [],
+        recallCorrectCount: 0,
         earnedStars: 0,
         rewardResult: null
       };
@@ -430,19 +569,27 @@
       if (s.finished) {
         const stars = s.earnedStars || (s.moves <= 10 ? 3 : s.moves <= 15 ? 2 : 1);
         const starsStr = '⭐'.repeat(stars);
+        const matchedList = Array.isArray(s.matchedWords) && s.matchedWords.length > 0
+          ? s.matchedWords
+          : Array.from(new Map((s.cards || []).map((c) => [c.pairId, { word: c.wordObj.word, meaningZh: c.wordObj.meaningZh }])).values());
+        const summaryTags = matchedList.map((m) =>
+          `<span class="badge-tag blue" style="font-size:13px;">${escapeHtml(m.word)} ＝ ${escapeHtml(m.meaningZh)}</span>`
+        ).join('');
+
         return `
           <div class="col" style="height:100%; justify-content:space-between;">
             ${this._renderNavHeader('<h2 style="margin:0;">🃏 卡通記憶翻牌 — 結算</h2>')}
-            <div class="panel-card text-center" style="max-width:580px; width:100%; margin:auto; gap:14px;">
-              <div style="font-size:56px;">🏆</div>
+            <div class="panel-card text-center" style="max-width:620px; width:100%; margin:auto; gap:12px;">
+              <div style="font-size:50px;">🏆</div>
               <h2 style="margin:0;">記憶翻牌全數配對成功！</h2>
-              <p style="font-size:20px; font-weight:800; margin:0;">總共翻牌 ${s.moves} 步 ｜ 星級評分：${starsStr} (${stars}⭐)</p>
+              <p style="font-size:19px; font-weight:800; margin:0;">總共翻牌 ${s.moves} 步 ｜ 星級評分：${starsStr} (${stars}⭐)</p>
               <div class="muted" style="font-size:13px;">評分標準：≤10 步 3⭐ ｜ ≤15 步 2⭐ ｜ ＞15 步 1⭐</div>
+              <div class="row" style="justify-content:center; flex-wrap:wrap; gap:6px;">${summaryTags}</div>
               ${this._renderEndRewardBlock(profile, 'stage1_memory', true)}
               <div class="row" style="justify-content:center; flex-wrap:wrap;">
-                <button class="btn btn-sky" data-action="s1-start-memory">🔄 再玩一次</button>
-                <button class="btn btn-soft" data-action="s1-back-hub">← 樂園</button>
-                <button class="btn btn-soft" data-action="go-lobby">🏠 回大廳</button>
+                <button type="button" class="btn btn-sky" data-action="s1-start-memory" aria-label="再玩一次卡通記憶翻牌">🔄 再玩一次</button>
+                <button type="button" class="btn btn-soft" data-action="s1-back-hub" aria-label="返回階段一遊戲樂園">← 樂園</button>
+                <button type="button" class="btn btn-soft" data-action="go-lobby" aria-label="返回主大廳">🏠 回大廳</button>
               </div>
             </div>
           </div>`;
@@ -456,17 +603,43 @@
             ? global.LangugooSceneIllustrator.renderWordScene(c.wordObj, profile.appearance, { width: 150, height: 94 })
             : `<div class="col" style="gap:4px; align-items:center;"><div style="font-size:20px; font-weight:900; color:#0369A1;">${escapeHtml(c.wordObj.word)}</div><div class="muted" style="font-size:12px;">🔊</div></div>`;
         }
-        return `<div class="mem-card ${isOpen ? 'revealed' : ''} ${c.matched ? 'matched' : ''}" data-action="s1-flip-mem" data-uid="${c.uid}">${content}</div>`;
+        const cardAria = isOpen
+          ? (c.kind === 'img' ? `已翻開圖片卡：${escapeHtml(c.wordObj.word)}` : `已翻開單字卡：${escapeHtml(c.wordObj.word)}`)
+          : '翻開記憶卡牌';
+        return `<button type="button" class="mem-card ${isOpen ? 'revealed' : ''} ${c.matched ? 'matched' : ''}" style="font-family:inherit; width:100%; color:inherit;" data-action="s1-flip-mem" data-uid="${escapeHtml(c.uid)}" aria-label="${cardAria}">${content}</button>`;
       }).join('');
+
+      let bannerHtml = '';
+      if (s.miniRecall) {
+        const mr = s.miniRecall;
+        if (!mr.answered) {
+          const choiceBtns = mr.choices.map((ch, idx) => `
+            <button type="button" class="btn btn-sky btn-sm" data-action="s1-mem-recall" data-idx="${idx}" aria-label="選擇中文意思：${escapeHtml(ch.meaningZh)}">
+              ${escapeHtml(ch.meaningZh)}
+            </button>`).join('');
+          bannerHtml = `
+            <div class="speech-bubble" style="margin:0 auto; max-width:660px; border-color:#22C55E; display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;">
+              <span>🎉 配對成功！小考驗：剛剛的「<strong>${escapeHtml(mr.word)}</strong>」是什麼意思？</span>
+              <span class="row" style="gap:6px;">${choiceBtns}</span>
+            </div>`;
+        } else {
+          bannerHtml = `
+            <div class="speech-bubble" style="margin:0 auto; max-width:620px; border-color:${mr.pickedCorrect ? '#22C55E' : '#F59E0B'};">
+              ${mr.pickedCorrect ? '🌟 答對了！' : '💡 記起來囉：'}<strong>${escapeHtml(mr.word)}</strong> ＝ ${escapeHtml(mr.meaningZh)}
+            </div>`;
+        }
+      } else if (s.lastMatch) {
+        bannerHtml = `<div class="speech-bubble" style="margin:0 auto; border-color:#22C55E;">🎉 配對成功：<strong>${escapeHtml(s.lastMatch.word)}</strong> ＝ ${escapeHtml(s.lastMatch.meaningZh)}</div>`;
+      }
 
       return `
         <div class="col" style="height:100%; justify-content:space-between; gap:10px;">
           ${this._renderNavHeader(
             '<h2 style="margin:0;">🃏 卡通記憶翻牌（圖畫配英文）</h2>',
-            `<div class="row" style="gap:6px;"><span class="badge-tag blue">步數：${s.moves}</span><span class="badge-tag">配對後才揭曉中文</span></div>`
+            `<div class="row" style="gap:6px;"><span class="badge-tag blue">步數：${s.moves}</span><span class="badge-tag">配對前不劇透中文</span></div>`
           )}
           <div class="panel-card" style="flex:1; justify-content:center; gap:10px;">
-            ${s.lastMatch ? `<div class="speech-bubble" style="margin:0 auto; border-color:#22C55E;">🎉 配對成功：<strong>${escapeHtml(s.lastMatch.word)}</strong> ＝ ${escapeHtml(s.lastMatch.meaningZh)}</div>` : ''}
+            ${bannerHtml}
             <div class="memory-board">${cardsHtml}</div>
           </div>
         </div>`;
@@ -562,9 +735,9 @@
               <p style="font-size:20px; font-weight:800; margin:0;">答對 ${s.score} / ${s.questions.length} 題</p>
               ${this._renderEndRewardBlock(profile, 'stage1_math', passed, '答對滿 3/5 題即可領取今日 +15 🧀 獎勵！')}
               <div class="row" style="justify-content:center; flex-wrap:wrap;">
-                <button class="btn btn-leaf" data-action="s1-start-math">🔄 再挑戰</button>
-                <button class="btn btn-soft" data-action="s1-back-hub">← 樂園</button>
-                <button class="btn btn-soft" data-action="go-lobby">🏠 回大廳</button>
+                <button type="button" class="btn btn-leaf" data-action="s1-start-math" aria-label="再挑戰一次英語數理邏輯">🔄 再挑戰</button>
+                <button type="button" class="btn btn-soft" data-action="s1-back-hub" aria-label="返回階段一遊戲樂園">← 樂園</button>
+                <button type="button" class="btn btn-soft" data-action="go-lobby" aria-label="返回主大廳">🏠 回大廳</button>
               </div>
             </div>
           </div>`;
@@ -575,7 +748,7 @@
         <div class="col" style="height:100%; justify-content:space-between; gap:10px;">
           ${this._renderNavHeader(
             `<h2 style="margin:0;">🔢 英語數理邏輯（第 ${s.index + 1} / ${s.questions.length} 題）</h2>`,
-            `<div class="row" style="gap:8px;"><span class="badge-tag green">得分 ${s.score}</span><button class="btn btn-primary btn-sm" data-action="s1-speak-word" data-word="${escapeHtml(q.speechStr)}">🔊 朗讀題目</button></div>`
+            `<div class="row" style="gap:8px;"><span class="badge-tag green">得分 ${s.score}</span><button type="button" class="btn btn-primary btn-sm" data-action="s1-speak-word" data-word="${escapeHtml(q.speechStr)}" aria-label="朗讀英文數學題目">🔊 朗讀題目</button></div>`
           )}
 
           <div class="panel-card text-center" style="flex:1; justify-content:center; gap:20px;">
@@ -590,7 +763,8 @@
                   else if (c === s.selectedVal) btnCls = 'btn-berry';
                   else btnCls = 'btn-soft';
                 }
-                return `<button class="btn ${btnCls} btn-lg" style="min-width:128px; text-transform:none;" ${s.answered ? 'disabled' : ''} data-action="s1-answer-math" data-val="${c}">${escapeHtml(toEnglishNumber(c))}</button>`;
+                const wordNum = toEnglishNumber(c);
+                return `<button type="button" class="btn ${btnCls} btn-lg" style="min-width:128px; text-transform:none;" ${s.answered ? 'disabled' : ''} data-action="s1-answer-math" data-val="${c}" aria-label="選擇答案 ${escapeHtml(wordNum)} (${c})">${escapeHtml(wordNum)}</button>`;
               }).join('')}
             </div>
             ${s.feedback ? `<div class="speech-bubble" style="margin:0 auto; border-color:${s.feedback.ok ? '#22C55E' : '#F43F5E'};">${escapeHtml(s.feedback.msg)}</div>` : ''}
@@ -610,7 +784,7 @@
         vocabDB.queryWords({ tier: 450 }).filter((w) => /^[a-zA-Z]{2,4}$/.test(w.word))
       );
       const thirdItem = shortWords[0]
-        ? { text: shortWords[0].word.toLowerCase(), label: `單字「${shortWords[0].word.toLowerCase()}」(${shortWords[0].meaningZh})`, speech: shortWords[0].word }
+        ? { text: shortWords[0].word.toLowerCase(), label: `單字「${shortWords[0].word.toLowerCase()}」(${shortWords[0].meaningZh})`, speech: shortWords[0].word, wordObj: shortWords[0] }
         : { text: shuffle(ALPHABET_UPPER)[1], label: '大寫字母', speech: '' };
 
       const items = [
@@ -661,16 +835,16 @@
         const tracedList = s.items.map((it) => it.text).join(' · ');
         return `
           <div class="col" style="height:100%; justify-content:space-between;">
-            ${this._renderNavHeader('<h2 style="margin:0;">✍️ 軌跡描寫工坊 — 結算</h2>')}
+            ${this._renderNavHeader('<h2 style="margin:0;">✍️ 英文字母與單字描紅練習 — 結算</h2>')}
             <div class="panel-card text-center" style="max-width:580px; width:100%; margin:auto; gap:14px;">
               <div style="font-size:56px;">✍️</div>
-              <h2 style="margin:0;">描寫練習大成功！</h2>
-              <p style="font-size:18px; font-weight:800; margin:0;">今日完成描寫：${escapeHtml(tracedList)}</p>
+              <h2 style="margin:0;">描紅練習大成功！</h2>
+              <p style="font-size:18px; font-weight:800; margin:0;">今日完成描紅：${escapeHtml(tracedList)}</p>
               ${this._renderEndRewardBlock(profile, 'stage1_tracing', true)}
               <div class="row" style="justify-content:center; flex-wrap:wrap;">
-                <button class="btn btn-primary" style="background:#8B5CF6; border-color:#7C3AED;" data-action="s1-start-tracing">🔄 再練 3 個字</button>
-                <button class="btn btn-soft" data-action="s1-back-hub">← 樂園</button>
-                <button class="btn btn-soft" data-action="go-lobby">🏠 回大廳</button>
+                <button type="button" class="btn btn-primary" style="background:#8B5CF6; border-color:#7C3AED;" data-action="s1-start-tracing" aria-label="再練習 3 個英文字母與單字描紅">🔄 再練 3 個字</button>
+                <button type="button" class="btn btn-soft" data-action="s1-back-hub" aria-label="返回階段一遊戲樂園">← 樂園</button>
+                <button type="button" class="btn btn-soft" data-action="go-lobby" aria-label="返回主大廳">🏠 回大廳</button>
               </div>
             </div>
           </div>`;
@@ -682,14 +856,14 @@
       return `
         <div class="col" style="height:100%; justify-content:space-between; gap:10px;">
           ${this._renderNavHeader(
-            `<h2 style="margin:0;">✍️ 軌跡描寫（第 ${s.index + 1} / ${s.items.length} 字）</h2>`,
-            `<div class="row" style="gap:8px;"><span class="badge-tag purple">${escapeHtml(item.label)}</span><button class="btn btn-primary btn-sm" data-action="s1-speak-word" data-word="${escapeHtml(item.speech)}">🔊 發音</button></div>`
+            `<h2 style="margin:0; font-size:20px;">✍️ 英文字母與單字描紅練習（手眼協調與筆形認識）· 第 ${s.index + 1}/${s.items.length} 字</h2>`,
+            `<div class="row" style="gap:8px;"><span class="badge-tag purple">${escapeHtml(item.label)}</span><button type="button" class="btn btn-primary btn-sm" data-action="s1-speak-word" data-word="${escapeHtml(item.speech)}" aria-label="朗讀目前描紅字 ${escapeHtml(item.speech)}">🔊 發音</button></div>`
           )}
 
           <div class="panel-card tracing-layout" style="flex:1; align-items:center; justify-content:space-around; gap:10px;">
             <div class="col" style="align-items:center; width:100%; gap:6px;">
               <div class="row-between" style="width:100%; max-width:560px;">
-                <span style="font-weight:800; font-size:14px;">請沿著虛線描寫「${escapeHtml(item.text)}」</span>
+                <span style="font-weight:800; font-size:14px;">請沿虛線描紅「${escapeHtml(item.text)}」（手眼協調與筆形認識，非筆順批改）</span>
                 <span id="tracing-coverage-label" class="badge-tag blue">描寫進度：${metrics.pct}%</span>
               </div>
               <div class="progress-track" style="max-width:560px;">
@@ -698,14 +872,14 @@
             </div>
 
             <div style="background:#FFFDF7; border:3px solid #CBD5E1; border-radius:20px; padding:8px; max-width:100%; box-shadow:inset 0 2px 8px rgba(0,0,0,0.04);">
-              <canvas id="tracing-canvas" width="560" height="250" style="display:block; max-width:100%; height:auto; touch-action:none; cursor:crosshair; border-radius:14px;"></canvas>
+              <canvas id="tracing-canvas" width="560" height="250" aria-label="英文字母與單字描紅畫布：${escapeHtml(item.text)}" style="display:block; max-width:100%; height:auto; touch-action:none; cursor:crosshair; border-radius:14px;"></canvas>
             </div>
 
             ${s.feedback ? `<div class="speech-bubble" style="border-color:${s.feedback.ok ? '#22C55E' : '#F43F5E'};">${escapeHtml(s.feedback.msg)}</div>` : ''}
 
             <div class="row" style="flex-wrap:wrap; justify-content:center;">
-              <button class="btn btn-soft" data-action="s1-tracing-clear">🧹 清除重寫</button>
-              <button id="tracing-complete-btn" class="btn btn-leaf" data-action="s1-tracing-submit">✅ 完成描寫</button>
+              <button type="button" class="btn btn-soft" data-action="s1-tracing-clear" aria-label="清除畫布重新描紅">🧹 清除重寫</button>
+              <button type="button" id="tracing-complete-btn" class="btn btn-leaf" data-action="s1-tracing-submit" aria-label="完成目前字母或單字描紅">✅ 完成描紅</button>
             </div>
           </div>
         </div>`;
@@ -919,18 +1093,18 @@
     }
 
     // =========================================================================
-    // Mode 5: 2-Player Split-Screen Battle (stage1_battle2p)
+    // Mode 5: 2-Player Split-Screen Simultaneous Battle (stage1_battle2p)
     // =========================================================================
     startBattle2P() {
       this._sessionToken++;
       const profile = this.app.getActiveProfile();
       const vocabDB = global.LangugooVocabDB.vocabDB;
-      const maxTier = profile.flashcardProgress.currentScoreTier || 450;
+      const maxTier = (profile.flashcardProgress && profile.flashcardProgress.currentScoreTier) || 450;
       const tier5Unlocked = Boolean(profile.parentSettings && profile.parentSettings.tier5Unlocked);
 
       let pool = vocabDB.drawRandomWords({ maxTier, count: 20, tier5Unlocked });
       if (pool.length < 8) {
-        const extra = vocabDB.drawRandomWords({ tier: 450, count: 15 })
+        const extra = vocabDB.drawRandomWords({ tier: 450, count: 15, tier5Unlocked })
           .filter((w) => !pool.some((p) => p.id === w.id));
         pool = pool.concat(extra);
       }
@@ -953,6 +1127,7 @@
         combo: 0,
         p1LockedUntil: 0,
         p2LockedUntil: 0,
+        readyCountdown: 0,
         roundResolved: false,
         roundWinnerMsg: '',
         finished: false,
@@ -962,6 +1137,43 @@
         global.LangugooAudio.ttsManager.speak(rounds[0].target.word);
       }
       this.app.render();
+    }
+
+    _startBattleCountdown() {
+      const s = this.session;
+      if (!s || this.mode !== 'battle2p' || s.finished || s.roundResolved) return;
+      const token = ++this._sessionToken;
+      s.readyCountdown = 3;
+      s.p1LockedUntil = 0;
+      s.p2LockedUntil = 0;
+      if (global.LangugooAudio && global.LangugooAudio.audioSynth) {
+        global.LangugooAudio.audioSynth.playTone(440, 0.08, { type: 'sine', volume: 0.07 });
+      }
+      this.app.render();
+
+      const step = () => {
+        setTimeout(() => {
+          if (this._sessionToken !== token || !this.session || this.mode !== 'battle2p' || this.session.finished) return;
+          this.session.readyCountdown = Math.max(0, (this.session.readyCountdown || 0) - 1);
+          if (this.session.readyCountdown > 0) {
+            if (global.LangugooAudio && global.LangugooAudio.audioSynth) {
+              global.LangugooAudio.audioSynth.playTone(440, 0.08, { type: 'sine', volume: 0.07 });
+            }
+            this.app.render();
+            step();
+          } else {
+            if (global.LangugooAudio && global.LangugooAudio.audioSynth) {
+              global.LangugooAudio.audioSynth.playTone(880, 0.14, { type: 'triangle', volume: 0.09 });
+            }
+            const r = this.session.rounds[this.session.index];
+            if (r && global.LangugooAudio && global.LangugooAudio.ttsManager) {
+              global.LangugooAudio.ttsManager.speak(r.target.word);
+            }
+            this.app.render();
+          }
+        }, 550);
+      };
+      step();
     }
 
     renderBattle2P(profile) {
@@ -983,9 +1195,9 @@
               <p style="font-size:22px; font-weight:900; margin:0;">1P 藍隊 ${s.p1Score} 分 ： ${s.p2Score} 分 2P 紅隊</p>
               ${this._renderEndRewardBlock(profile, 'stage1_battle2p', true)}
               <div class="row" style="justify-content:center; flex-wrap:wrap;">
-                <button class="btn btn-berry" data-action="s1-start-battle2p">🔄 再戰一場</button>
-                <button class="btn btn-soft" data-action="s1-back-hub">← 樂園</button>
-                <button class="btn btn-soft" data-action="go-lobby">🏠 回大廳</button>
+                <button type="button" class="btn btn-berry" data-action="s1-start-battle2p" aria-label="再戰一場雙人對戰">🔄 再戰一場</button>
+                <button type="button" class="btn btn-soft" data-action="s1-back-hub" aria-label="返回階段一遊戲樂園">← 樂園</button>
+                <button type="button" class="btn btn-soft" data-action="go-lobby" aria-label="返回主大廳">🏠 回大廳</button>
               </div>
             </div>
           </div>`;
@@ -993,23 +1205,30 @@
 
       const r = s.rounds[s.index];
       const now = Date.now();
+      const countdownActive = Number(s.readyCountdown) > 0;
       const p1Locked = now < s.p1LockedUntil;
       const p2Locked = now < s.p2LockedUntil;
-      const sceneSvg = global.LangugooSceneIllustrator.renderWordScene(r.target, profile.appearance, { width: 240, height: 152 });
+      const sceneSvg = global.LangugooSceneIllustrator.renderWordScene(r.target, profile.appearance, { width: 226, height: 142 });
 
       const p1Keys = ['1 / A', '2 / S', '3 / D'];
       const p2Keys = ['7 / J', '8 / K', '9 / L'];
 
       const renderPlayerButtons = (playerNum, keys, isLocked, btnClass) => {
+        const teamLabel = playerNum === 1 ? '1P 藍隊' : '2P 紅隊';
         return r.choices.map((ch, idx) => `
-          <button class="btn ${isLocked ? 'btn-soft' : btnClass}" style="width:100%; justify-content:space-between; text-transform:none;"
-            ${isLocked || s.roundResolved ? 'disabled' : ''}
-            data-action="s1-battle-pick" data-player="${playerNum}" data-idx="${idx}">
+          <button type="button" class="btn ${isLocked || countdownActive ? 'btn-soft' : btnClass}" style="width:100%; justify-content:space-between; text-transform:none;"
+            ${isLocked || countdownActive || s.roundResolved ? 'disabled' : ''}
+            data-action="s1-battle-pick" data-player="${playerNum}" data-idx="${idx}"
+            aria-label="${teamLabel}選擇 ${escapeHtml(ch.word)}，快捷鍵 ${keys[idx]}">
             <span class="badge-tag gray" style="font-size:11px;">[${keys[idx]}]</span>
             <span style="font-size:18px; font-weight:900;">${escapeHtml(ch.word)}</span>
             <span style="width:28px;"></span>
           </button>`).join('');
       };
+
+      const syncBanner = countdownActive
+        ? `<div class="badge-tag" style="background:#FEF08A; color:#92400E; font-size:14px; padding:5px 12px;">⏳ 同步預備倒數：${s.readyCountdown}</div>`
+        : `<div class="badge-tag green" style="font-size:14px; padding:5px 12px;">⚔️ 同步搶答！</div>`;
 
       return `
         <div class="col" style="height:100%; justify-content:space-between; gap:10px;">
@@ -1030,12 +1249,17 @@
               </div>
             </div>
 
-            <div class="panel-card text-center" style="justify-content:space-around; align-items:center; background:linear-gradient(180deg,#FFFDF7,#FEF3C7);">
+            <div class="panel-card text-center" style="justify-content:space-around; align-items:center; background:linear-gradient(180deg,#FFFDF7,#FEF3C7); gap:8px;">
+              ${syncBanner}
               <div>${sceneSvg}</div>
-              <button class="btn btn-primary btn-sm" data-action="s1-speak-word" data-word="${escapeHtml(r.target.word)}">🔊 重播題目單字</button>
+              <div class="row" style="flex-wrap:wrap; justify-content:center; gap:6px;">
+                <button type="button" class="btn btn-primary btn-sm" data-action="s1-battle-sync-play" aria-label="同步播放題目單字 ${escapeHtml(r.target.word)}">🔊 同步播音</button>
+                <button type="button" class="btn btn-sky btn-sm" data-action="s1-speak-slow" data-word="${escapeHtml(r.target.word)}" aria-label="慢速播放題目單字 ${escapeHtml(r.target.word)}">🐢 慢速</button>
+                <button type="button" class="btn btn-soft btn-sm" data-action="s1-battle-countdown" ${s.roundResolved || countdownActive ? 'disabled' : ''} aria-label="啟動 3 2 1 同步倒數搶答">⏱️ 3-2-1 倒數</button>
+              </div>
               ${s.roundWinnerMsg
                 ? `<div class="speech-bubble" style="border-color:#22C55E;">${escapeHtml(s.roundWinnerMsg)}</div>`
-                : '<div class="muted" style="font-size:13px;">聽聲音＋看插畫，搶先選出正確單字！</div>'}
+                : '<div class="muted" style="font-size:12px;">聽聲音＋看插畫，雙方同步搶先選出正確單字！</div>'}
             </div>
 
             <div class="panel-card" style="justify-content:space-between; background:linear-gradient(180deg,#FFF1F2,#FFFFFF); border-color:#FDA4AF;">
@@ -1055,7 +1279,7 @@
     _handleBattlePick(playerNum, idx) {
       const s = this.session;
       const profile = this.app.getActiveProfile();
-      if (!s || !profile || s.finished || s.roundResolved) return;
+      if (!s || !profile || s.finished || s.roundResolved || Number(s.readyCountdown) > 0) return;
       const now = Date.now();
       if (playerNum === 1 && now < s.p1LockedUntil) return;
       if (playerNum === 2 && now < s.p2LockedUntil) return;
@@ -1063,6 +1287,8 @@
       const r = s.rounds[s.index];
       const chosen = r && r.choices[idx];
       if (!chosen) return;
+
+      const s1 = this._ensureStage1Progress(profile);
 
       if (chosen.id === r.target.id) {
         s.roundResolved = true;
@@ -1072,6 +1298,7 @@
         if (profile.economy) {
           profile.economy.comboBest = Math.max(profile.economy.comboBest || 0, s.combo);
         }
+        this._recordGameAnalytics(profile, r.target, true);
         if (global.LangugooAudio && global.LangugooAudio.audioSynth) {
           global.LangugooAudio.audioSynth.playCombo(s.combo);
         }
@@ -1084,9 +1311,9 @@
           s.index++;
           if (s.index >= s.rounds.length) {
             s.finished = true;
-            profile.stage1Progress.battle2p.played++;
-            if (s.p1Score > s.p2Score) profile.stage1Progress.battle2p.p1Wins++;
-            else if (s.p2Score > s.p1Score) profile.stage1Progress.battle2p.p2Wins++;
+            s1.battle2p.played++;
+            if (s.p1Score > s.p2Score) s1.battle2p.p1Wins++;
+            else if (s.p2Score > s.p1Score) s1.battle2p.p2Wins++;
             if (global.LangugooAudio && global.LangugooAudio.audioSynth) {
               global.LangugooAudio.audioSynth.playVictory();
             }
@@ -1096,6 +1323,7 @@
             s.roundWinnerMsg = '';
             s.p1LockedUntil = 0;
             s.p2LockedUntil = 0;
+            s.readyCountdown = 0;
             if (global.LangugooAudio && global.LangugooAudio.ttsManager) {
               global.LangugooAudio.ttsManager.speak(s.rounds[s.index].target.word);
             }
@@ -1106,6 +1334,7 @@
         s.combo = 0;
         if (playerNum === 1) s.p1LockedUntil = now + 1500;
         else s.p2LockedUntil = now + 1500;
+        this._recordGameAnalytics(profile, r.target, false);
         if (global.LangugooAudio && global.LangugooAudio.audioSynth) {
           global.LangugooAudio.audioSynth.playWrong();
         }
@@ -1117,6 +1346,234 @@
           this.app.render();
         }, 1520);
       }
+    }
+
+    // =========================================================================
+    // Mode 6: Sentence Listening -> Cartoon Scene Selection (stage1_listening)
+    // =========================================================================
+    startListening() {
+      this._sessionToken++;
+      const profile = this.app.getActiveProfile();
+      const vocabDB = global.LangugooVocabDB.vocabDB;
+      const maxTier = (profile.flashcardProgress && profile.flashcardProgress.currentScoreTier) || 450;
+      const tier5Unlocked = Boolean(profile.parentSettings && profile.parentSettings.tier5Unlocked);
+
+      let targets = vocabDB.drawRandomWords({
+        maxTier,
+        count: 5,
+        tier5Unlocked
+      }).filter((w) => w && w.exampleEn && w.exampleZh);
+
+      if (targets.length < 5) {
+        const extra = vocabDB.drawRandomWords({
+          tier: 450,
+          count: 10,
+          excludeIds: targets.map((t) => t.id),
+          tier5Unlocked
+        }).filter((w) => w && w.exampleEn && w.exampleZh);
+        targets = targets.concat(extra).slice(0, 5);
+      }
+
+      const questions = targets.map((target) => {
+        const sameTierPool = vocabDB.queryWords({
+          tier: target.scoreTier,
+          tier5Unlocked
+        }).filter((w) => w.id !== target.id && w.word.toLowerCase() !== target.word.toLowerCase());
+
+        let distractors = shuffle(sameTierPool).slice(0, 3);
+        if (distractors.length < 3) {
+          const fallbackPool = vocabDB.queryWords({ maxTier, tier5Unlocked })
+            .filter((w) => w.id !== target.id && !distractors.some((d) => d.id === w.id));
+          distractors = distractors.concat(shuffle(fallbackPool)).slice(0, 3);
+        }
+        return {
+          target,
+          choices: shuffle([target, ...distractors.slice(0, 3)])
+        };
+      });
+
+      this.mode = 'listening';
+      this.session = {
+        questions,
+        index: 0,
+        score: 0,
+        answered: false,
+        selectedId: null,
+        feedback: null,
+        finished: false,
+        rewardResult: null
+      };
+
+      if (questions[0] && global.LangugooAudio && global.LangugooAudio.ttsManager) {
+        global.LangugooAudio.ttsManager.speak(questions[0].target.exampleEn);
+      }
+      this.app.render();
+    }
+
+    renderListening(profile) {
+      const s = this.session;
+      if (!s) return this.renderHub(profile);
+
+      if (s.finished) {
+        const passed = s.score >= 3;
+        return `
+          <div class="col" style="height:100%; justify-content:space-between;">
+            ${this._renderNavHeader('<h2 style="margin:0;">🎧 聽句選圖挑戰 — 結算</h2>')}
+            <div class="panel-card text-center" style="max-width:580px; width:100%; margin:auto; gap:14px;">
+              <div style="font-size:56px;">${passed ? '🎧' : '💡'}</div>
+              <h2 style="margin:0;">${passed ? '聽句選圖挑戰過關！' : '差一點點就過關囉！'}</h2>
+              <p style="font-size:20px; font-weight:800; margin:0;">答對 ${s.score} / ${s.questions.length} 題</p>
+              ${this._renderEndRewardBlock(profile, 'stage1_listening', passed, '答對滿 3/5 題即可領取今日 +15 🧀 獎勵，再試一次吧！')}
+              <div class="row" style="justify-content:center; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sky" style="background:#0D9488; border-color:#0F766E;" data-action="s1-start-listening" aria-label="再玩一輪聽句選圖">🔄 再玩一輪</button>
+                <button type="button" class="btn btn-soft" data-action="s1-back-hub" aria-label="返回階段一遊戲樂園">← 樂園</button>
+                <button type="button" class="btn btn-soft" data-action="go-lobby" aria-label="返回主大廳">🏠 回大廳</button>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      const q = s.questions[s.index];
+      const sceneCardsHtml = q.choices.map((opt, idx) => {
+        const isTarget = opt.id === q.target.id;
+        const isSelected = opt.id === s.selectedId;
+        let cardStyle = 'padding:8px; background:#FFFFFF; border:3px solid #E2E8F0; border-radius:18px; flex-direction:column; gap:4px; height:auto;';
+        let statusCaption = '';
+
+        if (s.answered) {
+          if (isTarget) {
+            cardStyle = 'padding:8px; background:#DCFCE7; border:3px solid #22C55E; border-radius:18px; flex-direction:column; gap:4px; height:auto;';
+            statusCaption = `<div style="font-size:13px; font-weight:900; color:#166534;">✅ ${escapeHtml(opt.word)}（${escapeHtml(opt.meaningZh)}）</div>`;
+          } else if (isSelected) {
+            cardStyle = 'padding:8px; background:#FFE4E6; border:3px solid #F43F5E; border-radius:18px; flex-direction:column; gap:4px; height:auto;';
+            statusCaption = `<div style="font-size:13px; font-weight:900; color:#9F1239;">❌ ${escapeHtml(opt.word)}（${escapeHtml(opt.meaningZh)}）</div>`;
+          } else {
+            cardStyle = 'padding:8px; background:#F8FAFC; border:3px solid #E2E8F0; border-radius:18px; flex-direction:column; gap:4px; height:auto; opacity:0.75;';
+            statusCaption = `<div style="font-size:12px; font-weight:800; color:#475569;">${escapeHtml(opt.word)}</div>`;
+          }
+        }
+
+        const sceneSvg = global.LangugooSceneIllustrator.renderWordScene(opt, profile.appearance, { width: 220, height: 126 });
+        const ariaLabel = s.answered
+          ? `場景選項 ${idx + 1}：${escapeHtml(opt.word)}（${escapeHtml(opt.meaningZh)}）`
+          : `選擇第 ${idx + 1} 張插畫場景`;
+
+        return `
+          <button type="button" class="btn btn-soft" style="${cardStyle}" ${s.answered ? 'disabled' : ''}
+            data-action="s1-answer-listening" data-id="${escapeHtml(opt.id)}" aria-label="${ariaLabel}">
+            ${sceneSvg}
+            ${statusCaption}
+          </button>`;
+      }).join('');
+
+      return `
+        <div class="col" style="height:100%; justify-content:space-between; gap:8px;">
+          ${this._renderNavHeader(
+            `<h2 style="margin:0;">🎧 聽句選圖（第 ${s.index + 1} / ${s.questions.length} 題）</h2>`,
+            `<div class="row" style="gap:8px;">
+              <span class="badge-tag blue">得分 ${s.score}</span>
+              <button type="button" class="btn btn-primary btn-sm" data-action="s1-speak-word" data-word="${escapeHtml(q.target.exampleEn)}" aria-label="重聽一次英文例句">🔊 重聽句子</button>
+              <button type="button" class="btn btn-sky btn-sm" data-action="s1-speak-slow" data-word="${escapeHtml(q.target.exampleEn)}" aria-label="慢速朗讀英文例句">🐢 慢速播放</button>
+            </div>`
+          )}
+
+          <div class="panel-card text-center" style="flex:1; align-items:center; justify-content:space-around; gap:8px; padding:12px 16px;">
+            ${!s.answered
+              ? '<div class="speech-bubble" style="max-width:640px; border-color:#0EA5E9;">👂 請仔細聽英文例句，選出最符合句意的卡通場景！（作答前不顯示文字）</div>'
+              : `<div class="speech-bubble" style="max-width:740px; border-color:${s.feedback && s.feedback.ok ? '#22C55E' : '#F43F5E'};">
+                  <div><strong>${escapeHtml(s.feedback ? s.feedback.msg : '')}</strong></div>
+                  <div style="font-size:15px; color:#0F172A; margin-top:2px;">${escapeHtml(q.target.exampleEn)}</div>
+                  <div class="muted" style="font-size:13px;">${escapeHtml(q.target.exampleZh)}</div>
+                </div>`}
+
+            <div class="placement-options-grid" style="max-width:600px; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap:10px;">
+              ${sceneCardsHtml}
+            </div>
+
+            ${s.answered
+              ? `<button type="button" class="btn btn-leaf" data-action="s1-listening-next" aria-label="${s.index + 1 >= s.questions.length ? '查看聽句選圖結算' : '進入下一題'}">
+                  ${s.index + 1 >= s.questions.length ? '查看結算 🏆' : '下一題 ➡️'}
+                </button>`
+              : '<div class="muted" style="font-size:12px;">每題限選 1 次，點擊插畫作答！</div>'}
+          </div>
+        </div>`;
+    }
+
+    _handleListeningAnswer(wordId) {
+      const s = this.session;
+      const profile = this.app.getActiveProfile();
+      if (!s || !profile || this.mode !== 'listening' || s.answered || s.finished) return;
+
+      const q = s.questions[s.index];
+      if (!q) return;
+      const chosen = q.choices.find((c) => c.id === wordId);
+      if (!chosen) return;
+
+      s.answered = true;
+      s.selectedId = chosen.id;
+      const isCorrect = chosen.id === q.target.id;
+
+      this._recordGameAnalytics(profile, q.target, isCorrect, 'game');
+
+      if (isCorrect) {
+        s.score++;
+        if (global.LangugooAudio && global.LangugooAudio.audioSynth) {
+          global.LangugooAudio.audioSynth.playCorrect();
+        }
+        s.feedback = {
+          ok: true,
+          msg: `🎉 答對了！就是「${q.target.word}（${q.target.meaningZh}）」`
+        };
+      } else {
+        if (global.LangugooAudio && global.LangugooAudio.audioSynth) {
+          global.LangugooAudio.audioSynth.playWrong();
+        }
+        s.feedback = {
+          ok: false,
+          msg: `💡 已為你慢速重讀！正確場景是「${q.target.word}（${q.target.meaningZh}）」`
+        };
+        if (global.LangugooAudio && global.LangugooAudio.ttsManager) {
+          global.LangugooAudio.ttsManager.speakPhonicsOrSlow(q.target.exampleEn);
+        }
+      }
+
+      if (this.app && this.app.storage && typeof this.app.storage.save === 'function') {
+        this.app.storage.save();
+      }
+      this.app.render();
+    }
+
+    _advanceListening() {
+      const s = this.session;
+      const profile = this.app.getActiveProfile();
+      if (!s || !profile || this.mode !== 'listening') return;
+
+      s.index++;
+      if (s.index >= s.questions.length) {
+        s.finished = true;
+        const s1 = this._ensureStage1Progress(profile);
+        s1.listening.played++;
+        s1.listening.bestScore = Math.max(s1.listening.bestScore || 0, s.score);
+        if (s.score >= 3) {
+          const earnedStars = s.score === 5 ? 3 : s.score >= 4 ? 2 : 1;
+          s1.listening.stars = Math.max(s1.listening.stars || 0, earnedStars);
+          if (global.LangugooAudio && global.LangugooAudio.audioSynth) {
+            global.LangugooAudio.audioSynth.playVictory();
+          }
+          s.rewardResult = this._claimDailyReward(profile, 'stage1_listening', 15, 1);
+        } else {
+          this.app.storage.save();
+        }
+      } else {
+        s.answered = false;
+        s.selectedId = null;
+        s.feedback = null;
+        const nq = s.questions[s.index];
+        if (nq && global.LangugooAudio && global.LangugooAudio.ttsManager) {
+          global.LangugooAudio.ttsManager.speak(nq.target.exampleEn);
+        }
+      }
+      this.app.render();
     }
 
     // =========================================================================
@@ -1184,6 +1641,7 @@
       if (action === 's1-start-math') { this.startMath(); return true; }
       if (action === 's1-start-tracing') { this.startTracing(); return true; }
       if (action === 's1-start-battle2p') { this.startBattle2P(); return true; }
+      if (action === 's1-start-listening') { this.startListening(); return true; }
 
       if (action === 's1-speak-word') {
         global.LangugooAudio.ttsManager.speak(el.dataset.word);
@@ -1241,6 +1699,7 @@
           this.session.score++;
           this.session.locked = true;
           this.session.feedback = { ok: true, msg: `🎉 答對了！就是 "${target.word.toLowerCase()}"！` };
+          this._recordGameAnalytics(profile, target, true);
           this.app.render();
           this._advanceSpellingAfterDelay(750);
         } else {
@@ -1265,6 +1724,7 @@
               ok: false,
               msg: `💡 本題已滿 3 次失誤，正確拼法是「${wordLower}」（${target.meaningZh}），即將進入下一題！`
             };
+            this._recordGameAnalytics(profile, target, false);
             global.LangugooAudio.ttsManager.speakPhonicsOrSlow(target.word);
             this.app.render();
             this._advanceSpellingAfterDelay(1800);
@@ -1296,20 +1756,48 @@
             c2.matched = true;
             this.session.openedUids = [];
             this.session.lastMatch = { word: c1.wordObj.word, meaningZh: c1.wordObj.meaningZh };
+            if (!Array.isArray(this.session.matchedWords)) this.session.matchedWords = [];
+            if (!this.session.matchedWords.some((m) => m.word === c1.wordObj.word)) {
+              this.session.matchedWords.push({ word: c1.wordObj.word, meaningZh: c1.wordObj.meaningZh });
+            }
+
+            // Build non-blocking 1-tap post-match Chinese meaning micro-check
+            const distractorCard = shuffle(
+              this.session.cards.filter((c) => c.pairId !== c1.pairId && c.wordObj.meaningZh !== c1.wordObj.meaningZh)
+            )[0];
+            if (distractorCard) {
+              this.session.miniRecall = {
+                wordId: c1.wordObj.id,
+                pos: c1.wordObj.pos,
+                word: c1.wordObj.word,
+                meaningZh: c1.wordObj.meaningZh,
+                choices: shuffle([
+                  { meaningZh: c1.wordObj.meaningZh, isCorrect: true },
+                  { meaningZh: distractorCard.wordObj.meaningZh, isCorrect: false }
+                ]),
+                answered: false,
+                pickedCorrect: null
+              };
+            } else {
+              this.session.miniRecall = null;
+            }
+
+            this._recordGameAnalytics(profile, c1.wordObj, true);
             global.LangugooAudio.audioSynth.playCorrect();
             global.LangugooAudio.ttsManager.speak(c1.wordObj.word);
             if (this.app && typeof this.app.showToast === 'function') {
-              this.app.showToast(`🎉 配對成功：${c1.wordObj.word} ＝ ${c1.wordObj.meaningZh}`);
+              this.app.showToast(`🎉 配對成功：${c1.wordObj.word}！點選下方中文意思或繼續翻下一組吧！`);
             }
 
             if (this.session.cards.every((c) => c.matched)) {
               this.session.finished = true;
               const earnedStars = this.session.moves <= 10 ? 3 : this.session.moves <= 15 ? 2 : 1;
               this.session.earnedStars = earnedStars;
-              profile.stage1Progress.memory.played++;
-              const prevBest = profile.stage1Progress.memory.bestMoves;
-              profile.stage1Progress.memory.bestMoves = prevBest ? Math.min(prevBest, this.session.moves) : this.session.moves;
-              profile.stage1Progress.memory.stars = Math.max(profile.stage1Progress.memory.stars || 0, earnedStars);
+              const s1 = this._ensureStage1Progress(profile);
+              s1.memory.played++;
+              const prevBest = s1.memory.bestMoves;
+              s1.memory.bestMoves = prevBest ? Math.min(prevBest, this.session.moves) : this.session.moves;
+              s1.memory.stars = Math.max(s1.memory.stars || 0, earnedStars);
               this.session.rewardResult = this._claimDailyReward(profile, 'stage1_memory', 15, 1);
             }
             this.app.render();
@@ -1327,6 +1815,28 @@
         return true;
       }
 
+      if (action === 's1-mem-recall' && this.session && this.mode === 'memory' && this.session.miniRecall) {
+        const mr = this.session.miniRecall;
+        if (mr.answered) return true;
+        const idx = Number(el.dataset.idx);
+        const choice = mr.choices && mr.choices[idx];
+        if (!choice) return true;
+        mr.answered = true;
+        mr.pickedCorrect = Boolean(choice.isCorrect);
+        if (mr.pickedCorrect) {
+          this.session.recallCorrectCount = (this.session.recallCorrectCount || 0) + 1;
+          global.LangugooAudio.audioSynth.playCorrect();
+        } else {
+          global.LangugooAudio.audioSynth.playWrong();
+        }
+        this._recordGameAnalytics(profile, { id: mr.wordId, pos: mr.pos }, mr.pickedCorrect, 'recall');
+        if (this.app && this.app.storage && typeof this.app.storage.save === 'function') {
+          this.app.storage.save();
+        }
+        this.app.render();
+        return true;
+      }
+
       // Math Logic actions (1 click per question)
       if (action === 's1-answer-math' && this.session && !this.session.answered) {
         const val = Number(el.dataset.val);
@@ -1335,7 +1845,10 @@
         this.session.selectedVal = val;
 
         const eqStr = `${toEnglishNumber(q.a)} ${q.isPlus ? '+' : '-'} ${toEnglishNumber(q.b)} = ${toEnglishNumber(q.ans)}`;
-        if (val === q.ans) {
+        const isCorrect = val === q.ans;
+        this._recordGameAnalytics(profile, null, isCorrect);
+
+        if (isCorrect) {
           global.LangugooAudio.audioSynth.playCorrect();
           this.session.score++;
           this.session.feedback = { ok: true, msg: `🌟 太棒了！${eqStr}！` };
@@ -1347,17 +1860,18 @@
         this.app.render();
 
         const token = this._sessionToken;
-        const delayMs = val === q.ans ? 850 : 1450;
+        const delayMs = isCorrect ? 850 : 1450;
         setTimeout(() => {
           if (this._sessionToken !== token || !this.session || this.mode !== 'math') return;
           this.session.index++;
           if (this.session.index >= this.session.questions.length) {
             this.session.finished = true;
-            profile.stage1Progress.math.played++;
-            profile.stage1Progress.math.bestScore = Math.max(profile.stage1Progress.math.bestScore || 0, this.session.score);
+            const s1 = this._ensureStage1Progress(profile);
+            s1.math.played++;
+            s1.math.bestScore = Math.max(s1.math.bestScore || 0, this.session.score);
             if (this.session.score >= 3) {
               const earnedStars = this.session.score === 5 ? 3 : this.session.score >= 4 ? 2 : 1;
-              profile.stage1Progress.math.stars = Math.max(profile.stage1Progress.math.stars || 0, earnedStars);
+              s1.math.stars = Math.max(s1.math.stars || 0, earnedStars);
               this.session.rewardResult = this._claimDailyReward(profile, 'stage1_math', 15, 1);
             } else {
               this.app.storage.save();
@@ -1392,9 +1906,9 @@
           this.session.feedback = {
             ok: false,
             msg: metrics.totalInkLength < 60
-              ? '請先按住拖曳沿著虛線描寫喔！（單純點擊不算完成）'
+              ? '請先按住拖曳沿著虛線描紅喔！（單純點擊不算完成）'
               : metrics.onPathRatio < 0.35
-                ? '筆畫跑出虛線外太多囉，清除後沿著虛線慢慢描寫吧！'
+                ? '筆畫跑出虛線外太多囉，清除後沿著虛線慢慢描紅吧！'
                 : `再沿著虛線多描幾筆喔！（目前覆蓋率 ${metrics.pct}%，需達 45%）`
           };
           this.app.render();
@@ -1402,15 +1916,15 @@
         }
 
         global.LangugooAudio.audioSynth.playCorrect();
-        const completed = Array.isArray(profile.stage1Progress.tracing.completedLetters)
-          ? profile.stage1Progress.tracing.completedLetters
-          : (profile.stage1Progress.tracing.completedLetters = []);
+        const s1 = this._ensureStage1Progress(profile);
+        const completed = s1.tracing.completedLetters;
         if (!completed.includes(item.text)) completed.push(item.text);
+        this._recordGameAnalytics(profile, item.wordObj || null, true);
 
         this.session.index++;
         if (this.session.index >= this.session.items.length) {
           this.session.finished = true;
-          profile.stage1Progress.tracing.played++;
+          s1.tracing.played++;
           this.session.rewardResult = this._claimDailyReward(profile, 'stage1_tracing', 15, 1);
         } else {
           this.session.userStrokes = [];
@@ -1432,6 +1946,30 @@
         const player = Number(el.dataset.player);
         const idx = Number(el.dataset.idx);
         this._handleBattlePick(player, idx);
+        return true;
+      }
+
+      if (action === 's1-battle-sync-play' && this.session && this.mode === 'battle2p') {
+        const r = this.session.rounds[this.session.index];
+        if (r && global.LangugooAudio && global.LangugooAudio.ttsManager) {
+          global.LangugooAudio.ttsManager.speak(r.target.word);
+        }
+        return true;
+      }
+
+      if (action === 's1-battle-countdown' && this.session && this.mode === 'battle2p') {
+        this._startBattleCountdown();
+        return true;
+      }
+
+      // Listening actions
+      if (action === 's1-answer-listening' && this.session && this.mode === 'listening') {
+        this._handleListeningAnswer(el.dataset.id);
+        return true;
+      }
+
+      if (action === 's1-listening-next' && this.session && this.mode === 'listening') {
+        this._advanceListening();
         return true;
       }
 

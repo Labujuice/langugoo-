@@ -15,8 +15,17 @@
     'stage1_math',
     'stage1_tracing',
     'stage1_battle2p',
+    'stage1_listening',
     'stage2_flashcards',
     'stage3_tenses'
+  ];
+  const ALL_TENSES = [
+    'present_simple',
+    'present_continuous',
+    'past_simple',
+    'future_simple',
+    'past_continuous',
+    'past_perfect'
   ];
 
   function createDefaultDailyRewards(todayStr = getTodayDateStr()) {
@@ -95,6 +104,7 @@
     const defaults = {
       id: generateId('prof'),
       name: '小老鼠 Pip',
+      ageGroup: 'senior',
       createdAt: nowIso,
       lastActiveAt: nowIso,
       hasCustomizedInitial: false,
@@ -159,7 +169,7 @@
         crownAwardedAt: null
       },
       tenseProgress: {
-        unlockedTenses: ['present_simple', 'present_continuous', 'past_simple', 'past_continuous', 'past_perfect', 'future_simple'],
+        unlockedTenses: ['present_simple'],
         stats: {
           present_simple: { played: 0, correct: 0, stars: 0 },
           present_continuous: { played: 0, correct: 0, stars: 0 },
@@ -176,17 +186,24 @@
         tracing: { played: 0, completedLetters: [] },
         battle2p: { played: 0, p1Wins: 0, p2Wins: 0 }
       },
+      analytics: {
+        dailyHistory: {}
+      },
       screenTime: {
         dailyLimitMinutes: 30,
         date: todayStr,
         usedSecondsToday: 0
       },
       parentSettings: {
-        tier5Unlocked: false
+        tier5Unlocked: false,
+        unlockAllTenses: false
       }
     };
 
-    return deepMergeDefaults(defaults, overrides);
+    const merged = deepMergeDefaults(defaults, overrides);
+    merged.ageGroup = merged.ageGroup === 'junior' ? 'junior' : 'senior';
+    merged.tenseProgress.unlockedTenses = getUnlockedTensesForProfile(merged);
+    return merged;
   }
 
   function createDefaultRootState(todayStr = getTodayDateStr()) {
@@ -300,6 +317,17 @@
     ) {
       hydrated.economy.dailyRewards.claimed.stage2_flashcards = true;
     }
+
+    hydrated.ageGroup = hydrated.ageGroup === 'junior' ? 'junior' : 'senior';
+    if (!isPlainObject(hydrated.parentSettings)) {
+      hydrated.parentSettings = { tier5Unlocked: false, unlockAllTenses: false };
+    } else {
+      hydrated.parentSettings.tier5Unlocked = Boolean(hydrated.parentSettings.tier5Unlocked);
+      hydrated.parentSettings.unlockAllTenses = Boolean(hydrated.parentSettings.unlockAllTenses);
+    }
+
+    ensureAnalytics(hydrated, todayStr);
+    hydrated.tenseProgress.unlockedTenses = getUnlockedTensesForProfile(hydrated);
 
     // Reset daily stars, daily rewards, and screen time if date rolled over
     if (hydrated.economy.lastStarDate !== todayStr) {
@@ -517,6 +545,214 @@
   }
 
   /**
+   * Cleanly separate box >= 3 (mastered) and box === 2 (learning) for a tier's words.
+   */
+  function getMasteryBreakdown(profile, wordsInTier = []) {
+    const list = Array.isArray(wordsInTier) ? wordsInTier : [];
+    const total = list.length;
+    const cards = (profile && profile.flashcardProgress && profile.flashcardProgress.cards) || {};
+    let mastered = 0;
+    let learning = 0;
+
+    for (const item of list) {
+      const id = typeof item === 'string' ? item : item && item.id;
+      if (!id) continue;
+      const rec = cards[id];
+      const box = rec ? Number(rec.box) || 0 : 0;
+      if (box >= MASTERY_BOX_THRESHOLD) {
+        mastered += 1;
+      } else if (box === LEARNING_BOX_THRESHOLD) {
+        learning += 1;
+      }
+    }
+
+    return {
+      total,
+      mastered,
+      learning,
+      masteredPct: total > 0 ? Math.round((mastered / total) * 100) : 0,
+      learningPct: total > 0 ? Math.round((learning / total) * 100) : 0
+    };
+  }
+
+  /**
+   * Tiered tense unlocking based on highest unlocked vocabulary tier or parent override.
+   */
+  function getUnlockedTensesForProfile(profile) {
+    if (profile && profile.parentSettings && profile.parentSettings.unlockAllTenses) {
+      return ALL_TENSES.slice();
+    }
+    const fp = (profile && profile.flashcardProgress) || {};
+    const unlockedTiers = Array.isArray(fp.unlockedTiers) && fp.unlockedTiers.length ? fp.unlockedTiers : [450];
+    const currentTier = Number(fp.currentScoreTier) || 450;
+    const maxTier = Math.max(450, ...unlockedTiers.map((t) => Number(t) || 450), currentTier);
+
+    const unlocked = ['present_simple'];
+    if (maxTier >= 600) {
+      unlocked.push('present_continuous', 'past_simple');
+    }
+    if (maxTier >= 750) {
+      unlocked.push('future_simple', 'past_continuous');
+    }
+    if (maxTier >= 850) {
+      unlocked.push('past_perfect');
+    }
+    return unlocked;
+  }
+
+  function createEmptyDailyAnalyticsEntry() {
+    return {
+      newWords: 0,
+      reviewed: 0,
+      recallCorrect: 0,
+      recallTotal: 0,
+      posErrors: {},
+      gamePlays: 0
+    };
+  }
+
+  function ensureAnalytics(profile, todayStr = getTodayDateStr()) {
+    if (!isPlainObject(profile)) return null;
+    if (!isPlainObject(profile.analytics)) {
+      profile.analytics = { dailyHistory: {} };
+    }
+    if (!isPlainObject(profile.analytics.dailyHistory)) {
+      profile.analytics.dailyHistory = {};
+    }
+    const history = profile.analytics.dailyHistory;
+    if (todayStr) {
+      if (!isPlainObject(history[todayStr])) {
+        history[todayStr] = createEmptyDailyAnalyticsEntry();
+      } else {
+        const cur = history[todayStr];
+        cur.newWords = Math.max(0, Number(cur.newWords) || 0);
+        cur.reviewed = Math.max(0, Number(cur.reviewed) || 0);
+        cur.recallCorrect = Math.max(0, Number(cur.recallCorrect) || 0);
+        cur.recallTotal = Math.max(0, Number(cur.recallTotal) || 0);
+        cur.posErrors = isPlainObject(cur.posErrors) ? cur.posErrors : {};
+        cur.gamePlays = Math.max(0, Number(cur.gamePlays) || 0);
+      }
+    }
+    // Prune entries older than 90 days to keep localStorage compact
+    const keys = Object.keys(history);
+    if (keys.length > 90 && todayStr) {
+      for (const k of keys) {
+        const age = daysBetween(k, todayStr);
+        if (age !== null && age > 90) {
+          delete history[k];
+        }
+      }
+    }
+    return todayStr ? history[todayStr] : profile.analytics;
+  }
+
+  /**
+   * Record a learning/recall/game analytics event into profile.analytics.dailyHistory[todayStr].
+   */
+  function recordAnalyticsEvent(profile, event = {}, todayStr = getTodayDateStr()) {
+    if (!isPlainObject(profile)) return null;
+    const entry = ensureAnalytics(profile, todayStr);
+    if (!entry) return null;
+
+    const { type, pos, correct } = event || {};
+    const recordRecall = (isCorrect) => {
+      entry.recallTotal += 1;
+      if (isCorrect) {
+        entry.recallCorrect += 1;
+      } else if (pos && typeof pos === 'string') {
+        entry.posErrors[pos] = (Number(entry.posErrors[pos]) || 0) + 1;
+      }
+    };
+
+    if (type === 'new_word' || type === 'new') {
+      entry.newWords += 1;
+      if (typeof correct === 'boolean') recordRecall(correct);
+    } else if (type === 'review' || type === 'reviewed' || type === 'flashcard') {
+      entry.reviewed += 1;
+      if (typeof correct === 'boolean') recordRecall(correct);
+    } else if (type === 'recall' || type === 'quiz' || type === 'tense') {
+      if (typeof correct === 'boolean') {
+        recordRecall(correct);
+      } else {
+        recordRecall(Boolean(correct));
+      }
+    } else if (type === 'game_play' || type === 'game' || type === 'stage1' || type === 'stage3') {
+      entry.gamePlays += 1;
+      if (typeof correct === 'boolean') recordRecall(correct);
+    } else if (typeof correct === 'boolean') {
+      recordRecall(correct);
+    }
+
+    return entry;
+  }
+
+  /**
+   * Summarize the last 7 days (todayStr - 6 through todayStr) for Parent Weekly Learning Report.
+   */
+  function getWeeklyAnalyticsSummary(profile, todayStr = getTodayDateStr()) {
+    const history =
+      (profile && profile.analytics && isPlainObject(profile.analytics.dailyHistory) && profile.analytics.dailyHistory) ||
+      {};
+    const days = [];
+    let totalNew = 0;
+    let totalReviewed = 0;
+    let recallCorrect = 0;
+    let recallTotal = 0;
+    let totalGamePlays = 0;
+    const posErrors = {};
+
+    for (let offset = -6; offset <= 0; offset++) {
+      const dateStr = addDays(todayStr, offset);
+      const raw = isPlainObject(history[dateStr]) ? history[dateStr] : {};
+      const dayPosErrors = isPlainObject(raw.posErrors) ? { ...raw.posErrors } : {};
+      const dayEntry = {
+        date: dateStr,
+        newWords: Math.max(0, Number(raw.newWords) || 0),
+        reviewed: Math.max(0, Number(raw.reviewed) || 0),
+        recallCorrect: Math.max(0, Number(raw.recallCorrect) || 0),
+        recallTotal: Math.max(0, Number(raw.recallTotal) || 0),
+        posErrors: dayPosErrors,
+        gamePlays: Math.max(0, Number(raw.gamePlays) || 0)
+      };
+      days.push(dayEntry);
+      totalNew += dayEntry.newWords;
+      totalReviewed += dayEntry.reviewed;
+      recallCorrect += dayEntry.recallCorrect;
+      recallTotal += dayEntry.recallTotal;
+      totalGamePlays += dayEntry.gamePlays;
+      for (const [posKey, count] of Object.entries(dayPosErrors)) {
+        const n = Math.max(0, Number(count) || 0);
+        if (n > 0) {
+          posErrors[posKey] = (posErrors[posKey] || 0) + n;
+        }
+      }
+    }
+
+    let weakestPos = null;
+    let maxErrors = 0;
+    for (const [posKey, count] of Object.entries(posErrors)) {
+      if (count > maxErrors) {
+        maxErrors = count;
+        weakestPos = posKey;
+      }
+    }
+
+    const accuracyPct = recallTotal > 0 ? Math.round((recallCorrect / recallTotal) * 100) : 0;
+
+    return {
+      days,
+      totalNew,
+      totalReviewed,
+      recallCorrect,
+      recallTotal,
+      accuracyPct,
+      weakestPos,
+      posErrors,
+      totalGamePlays
+    };
+  }
+
+  /**
    * Reconcile streak when opening a child's profile on a given day.
    * Consumes freeze shield on missed day(s) and arms the shivering gag animation.
    */
@@ -581,7 +817,7 @@
   }
 
   /**
-   * SM-2 simplified box update + interval calculation.
+   * SM-2 simplified box update + real ease-adjusted interval calculation.
    */
   function updateCardSM2(cardRecord, remembered, todayStr = getTodayDateStr()) {
     const prev = cardRecord || {
@@ -601,7 +837,8 @@
       next.reps = (Number(prev.reps) || 0) + 1;
       next.correctCount = (Number(prev.correctCount) || 0) + 1;
       next.ease = Math.min(3.0, Number((Number(prev.ease || 2.5) + 0.08).toFixed(2)));
-      next.intervalDays = SM2_BOX_INTERVALS[next.box - 1];
+      const base = SM2_BOX_INTERVALS[next.box - 1];
+      next.intervalDays = Math.max(1, Math.round(base * (next.ease / 2.5)));
       next.nextReviewDate = addDays(todayStr, next.intervalDays);
     } else {
       next.box = 1;
@@ -667,6 +904,10 @@
       this.state.activeProfileId = prof.id;
       prof.lastActiveAt = new Date().toISOString();
       ensureDailyRewards(prof, todayStr);
+      ensureAnalytics(prof, todayStr);
+      if (isPlainObject(prof.tenseProgress)) {
+        prof.tenseProgress.unlockedTenses = getUnlockedTensesForProfile(prof);
+      }
       if (prof.screenTime && prof.screenTime.date !== todayStr) {
         prof.screenTime.usedSecondsToday = 0;
         prof.screenTime.date = todayStr;
@@ -852,6 +1093,7 @@
     MASTERY_BOX_THRESHOLD,
     TIER_UNLOCK_MASTERY_PCT,
     DAILY_REWARD_KEYS,
+    ALL_TENSES,
     getTodayDateStr,
     addDays,
     daysBetween,
@@ -870,6 +1112,11 @@
     isWordMastered,
     getWordMasteryStatus,
     isTierUnlocked,
+    getMasteryBreakdown,
+    getUnlockedTensesForProfile,
+    ensureAnalytics,
+    recordAnalyticsEvent,
+    getWeeklyAnalyticsSummary,
     reconcileStreakOnOpen,
     recordDailyCompletion,
     updateCardSM2,
