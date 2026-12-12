@@ -73,7 +73,11 @@
     'data/shards/shard_600_life.json',
     'data/shards/shard_600_function_words.json',
     'data/shards/shard_750_world.json',
-    'data/shards/shard_850_master.json'
+    'data/shards/shard_850_master.json',
+    'data/shards/shard_450_home_school.json',
+    'data/shards/shard_600_community.json',
+    'data/shards/shard_750_explorer.json',
+    'data/shards/shard_850_junior_high.json'
   ];
   const MANIFEST_URL = 'data/shards/manifest.json';
 

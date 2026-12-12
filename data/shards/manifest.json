@@ -50,6 +50,38 @@
       "version": "1.0.0",
       "wordCount": 80,
       "url": "data/shards/shard_850_master.json"
+    },
+    {
+      "packId": "shard_450_home_school_v1",
+      "title": "450 分家庭與校園擴充包 (Home & School Shard)",
+      "tier": 450,
+      "version": "1.0.0",
+      "wordCount": 108,
+      "url": "data/shards/shard_450_home_school.json"
+    },
+    {
+      "packId": "shard_600_community_v1",
+      "title": "600 分社區與生活進階包 (Explorer Community Shard)",
+      "tier": 600,
+      "version": "1.0.0",
+      "wordCount": 125,
+      "url": "data/shards/shard_600_community.json"
+    },
+    {
+      "packId": "shard_750_explorer_v1",
+      "title": "750 分探索進階擴充包 (Builder Explorer Shard)",
+      "tier": 750,
+      "version": "1.0.0",
+      "wordCount": 120,
+      "url": "data/shards/shard_750_explorer.json"
+    },
+    {
+      "packId": "shard_850_junior_high_v1",
+      "title": "850 分國中會考進階擴充包 (Junior High Shard)",
+      "tier": 850,
+      "version": "1.0.0",
+      "wordCount": 84,
+      "url": "data/shards/shard_850_junior_high.json"
     }
   ]
 }

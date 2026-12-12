@@ -1,0 +1,3139 @@
+{
+  "packId": "shard_600_community_v1",
+  "title": "600 分社區與生活進階包 (Explorer Community Shard)",
+  "tier": 600,
+  "version": "1.0.0",
+  "words": [
+    {
+      "id": "w_600_bank",
+      "word": "bank",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/bæŋk/",
+      "meaningZh": "銀行",
+      "secondaryMeaningZh": "（名詞）河岸",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "leo",
+        "emoji": "🏦",
+        "subEmoji": "💰",
+        "sceneDesc": "城市街道上一棟明亮整齊的銀行建築"
+      },
+      "exampleEn": "Dad visits the bank to save some coins.",
+      "exampleZh": "爸爸去銀行存一些硬幣。",
+      "tags": [
+        "city",
+        "shopping"
+      ]
+    },
+    {
+      "id": "w_600_cafe",
+      "word": "cafe",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/kæˈfeɪ/",
+      "meaningZh": "咖啡廳；小餐館",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "bella",
+        "emoji": "☕",
+        "subEmoji": "🥐",
+        "sceneDesc": "街角飄著咖啡與可頌香氣的溫馨小店"
+      },
+      "exampleEn": "Bella drinks warm milk at the little cafe.",
+      "exampleZh": "Bella 在那間小咖啡廳喝溫牛奶。",
+      "tags": [
+        "city",
+        "food"
+      ]
+    },
+    {
+      "id": "w_600_cinema",
+      "word": "cinema",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈsɪn.ə.mə/",
+      "meaningZh": "電影院",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "benny",
+        "emoji": "🎬",
+        "subEmoji": "🍿",
+        "sceneDesc": "抱著爆米花走進大螢幕放映廳看動畫"
+      },
+      "exampleEn": "We watch a funny cartoon at the cinema.",
+      "exampleZh": "我們在電影院看一部好笑的卡通。",
+      "tags": [
+        "city",
+        "hobby"
+      ]
+    },
+    {
+      "id": "w_600_hospital",
+      "word": "hospital",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈhɑːs.pɪ.təl/",
+      "meaningZh": "醫院",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "ollie",
+        "emoji": "🏥",
+        "subEmoji": "🚑",
+        "sceneDesc": "門口有紅十字標誌與救護車的乾淨醫院"
+      },
+      "exampleEn": "The doctor works hard in the big hospital.",
+      "exampleZh": "醫生在大醫院裡努力工作。",
+      "tags": [
+        "city",
+        "health"
+      ]
+    },
+    {
+      "id": "w_600_hotel",
+      "word": "hotel",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/hoʊˈtel/",
+      "meaningZh": "飯店；旅館",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": null,
+        "emoji": "🏨",
+        "subEmoji": "🧳",
+        "sceneDesc": "拉著行李箱走進燈光明亮的旅遊飯店"
+      },
+      "exampleEn": "Our family stayed at a cozy hotel yesterday.",
+      "exampleZh": "我們全家昨天住在一間舒適的飯店。",
+      "tags": [
+        "city",
+        "travel"
+      ]
+    },
+    {
+      "id": "w_600_mall",
+      "word": "mall",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/mɔːl/",
+      "meaningZh": "購物中心；商場",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "bella",
+        "emoji": "🏬",
+        "subEmoji": "🛍️",
+        "sceneDesc": "裡面有許多商店與手扶梯的大型商場"
+      },
+      "exampleEn": "Mom buys new shoes at the shopping mall.",
+      "exampleZh": "媽媽在購物中心買了新鞋子。",
+      "tags": [
+        "city",
+        "shopping"
+      ]
+    },
+    {
+      "id": "w_600_office",
+      "word": "office",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈɑː.fɪs/",
+      "meaningZh": "辦公室",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "ollie",
+        "emoji": "🏢",
+        "subEmoji": "💻",
+        "sceneDesc": "整齊擺放電腦與資料夾的明亮辦公空間"
+      },
+      "exampleEn": "My aunt writes reports in her bright office.",
+      "exampleZh": "我的阿姨在她明亮的辦公室寫報告。",
+      "tags": [
+        "city",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_playground",
+      "word": "playground",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈpleɪ.ɡraʊnd/",
+      "meaningZh": "遊樂場；操場",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "leo",
+        "emoji": "🛝",
+        "subEmoji": "⚽",
+        "sceneDesc": "有溜滑梯與鞦韆的快樂戶外遊戲空間"
+      },
+      "exampleEn": "The children run on the sunny playground.",
+      "exampleZh": "孩子們在陽光普照的操場上奔跑。",
+      "tags": [
+        "place",
+        "sport"
+      ]
+    },
+    {
+      "id": "w_600_pool",
+      "word": "pool",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/puːl/",
+      "meaningZh": "游泳池",
+      "secondaryMeaningZh": "（名詞）水窪",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "ocean",
+        "buddy": "leo",
+        "emoji": "🏊",
+        "subEmoji": "💧",
+        "sceneDesc": "在湛藍清澈的水池裡快樂踢水游泳"
+      },
+      "exampleEn": "Leo learns to kick in the blue pool.",
+      "exampleZh": "Leo 在藍色的游泳池裡學習踢水。",
+      "tags": [
+        "sport",
+        "place"
+      ]
+    },
+    {
+      "id": "w_600_restaurant",
+      "word": "restaurant",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈres.tər.ɑːnt/",
+      "meaningZh": "餐廳",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "benny",
+        "emoji": "🍽️",
+        "subEmoji": "🍜",
+        "sceneDesc": "全家人圍坐桌邊享用熱騰騰餐點的溫馨餐廳"
+      },
+      "exampleEn": "We are eating dinner at a nice restaurant tonight.",
+      "exampleZh": "我們今晚要在一間很棒的餐廳吃晚餐。",
+      "tags": [
+        "city",
+        "food"
+      ]
+    },
+    {
+      "id": "w_600_shop",
+      "word": "shop",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ʃɑːp/",
+      "meaningZh": "商店；店鋪",
+      "secondaryMeaningZh": "（動詞）購物",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": null,
+        "emoji": "🏪",
+        "subEmoji": "🧺",
+        "sceneDesc": "櫥窗擺滿彩色文具與小物的街邊店鋪"
+      },
+      "exampleEn": "Pip buys a cute notebook at that shop.",
+      "exampleZh": "Pip 在那間商店買了一本可愛的筆記本。",
+      "tags": [
+        "shopping",
+        "city"
+      ]
+    },
+    {
+      "id": "w_600_map",
+      "word": "map",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/mæp/",
+      "meaningZh": "地圖",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "mountain",
+        "buddy": "ollie",
+        "emoji": "🗺️",
+        "subEmoji": "🧭",
+        "sceneDesc": "貓頭鷹 Ollie 攤開標示山路與河川的地圖"
+      },
+      "exampleEn": "Ollie checks the paper map before our hike.",
+      "exampleZh": "Ollie 在我們健行前查看紙本地圖。",
+      "tags": [
+        "travel",
+        "place"
+      ]
+    },
+    {
+      "id": "w_600_road",
+      "word": "road",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/roʊd/",
+      "meaningZh": "道路；馬路",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": null,
+        "emoji": "🛣️",
+        "subEmoji": "🚗",
+        "sceneDesc": "筆直寬闊且畫有白色標線的柏油道路"
+      },
+      "exampleEn": "Cars drive slowly down the narrow mountain road.",
+      "exampleZh": "汽車沿著狹窄的山路慢慢行駛。",
+      "tags": [
+        "transport",
+        "travel"
+      ]
+    },
+    {
+      "id": "w_600_subway",
+      "word": "subway",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈsʌb.weɪ/",
+      "meaningZh": "地下鐵；捷運",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "leo",
+        "emoji": "🚇",
+        "subEmoji": "🎫",
+        "sceneDesc": "Leo 在地下月台等待準點進站的捷運列車"
+      },
+      "exampleEn": "Mom takes the subway to work every morning.",
+      "exampleZh": "媽媽每天早上搭捷運去上班。",
+      "tags": [
+        "transport",
+        "city"
+      ]
+    },
+    {
+      "id": "w_600_taxi",
+      "word": "taxi",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈtæk.si/",
+      "meaningZh": "計程車",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "bella",
+        "emoji": "🚕",
+        "subEmoji": "🏙️",
+        "sceneDesc": "一輛黃色載客小車停在市區路口接送旅客"
+      },
+      "exampleEn": "We called a yellow taxi in the rain.",
+      "exampleZh": "我們在下雨天叫了一輛黃色計程車。",
+      "tags": [
+        "transport",
+        "city"
+      ]
+    },
+    {
+      "id": "w_600_truck",
+      "word": "truck",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/trʌk/",
+      "meaningZh": "卡車；貨車",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": null,
+        "emoji": "🚚",
+        "subEmoji": "📦",
+        "sceneDesc": "載滿許多紙箱的大貨車安穩行駛在公路上"
+      },
+      "exampleEn": "A red truck delivers fresh milk every Tuesday.",
+      "exampleZh": "一輛紅色貨車每週二運送新鮮牛奶。",
+      "tags": [
+        "transport",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_butter",
+      "word": "butter",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈbʌt.ər/",
+      "meaningZh": "奶油",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "benny",
+        "emoji": "🧈",
+        "subEmoji": "🍞",
+        "sceneDesc": "把金黃色香濃奶油塗抹在剛烤好的吐司上"
+      },
+      "exampleEn": "Benny puts yellow butter on his warm toast.",
+      "exampleZh": "Benny 在他的溫吐司上塗了黃色奶油。",
+      "tags": [
+        "food",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_lemon",
+      "word": "lemon",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈlem.ən/",
+      "meaningZh": "檸檬",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": null,
+        "emoji": "🍋",
+        "subEmoji": "🥤",
+        "sceneDesc": "切開黃澄澄酸溜溜的新鮮果實準備泡飲料"
+      },
+      "exampleEn": "A fresh lemon tastes sour in cold water.",
+      "exampleZh": "新鮮檸檬放在冰水裡喝起來酸酸的。",
+      "tags": [
+        "food",
+        "fruit"
+      ]
+    },
+    {
+      "id": "w_600_mango",
+      "word": "mango",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈmæŋ.ɡoʊ/",
+      "meaningZh": "芒果",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "bella",
+        "emoji": "🥭",
+        "subEmoji": "🍧",
+        "sceneDesc": "夏天切開香甜多汁的臺灣金黃熱帶水果"
+      },
+      "exampleEn": "Bella shares a sweet mango with her brother.",
+      "exampleZh": "Bella 和她的弟弟分享一顆香甜的芒果。",
+      "tags": [
+        "food",
+        "fruit"
+      ]
+    },
+    {
+      "id": "w_600_noodle",
+      "word": "noodle",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈnuː.dəl/",
+      "meaningZh": "麵條",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "leo",
+        "emoji": "🍜",
+        "subEmoji": "🥢",
+        "sceneDesc": "用筷子夾起熱騰騰湯碗裡長長的滑順麵條"
+      },
+      "exampleEn": "Leo eats a long warm noodle from his bowl.",
+      "exampleZh": "Leo 從碗裡吃起一條長長的溫熱麵條。",
+      "tags": [
+        "food",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_salad",
+      "word": "salad",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈsæl.əd/",
+      "meaningZh": "沙拉",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "bella",
+        "emoji": "🥗",
+        "subEmoji": "🥒",
+        "sceneDesc": "木碗裡裝著爽脆生菜、小黃瓜與紅番茄"
+      },
+      "exampleEn": "Pip makes a green salad with sweet corn.",
+      "exampleZh": "Pip 做了一盤加了甜玉米的綠色沙拉。",
+      "tags": [
+        "food",
+        "health"
+      ]
+    },
+    {
+      "id": "w_600_snack",
+      "word": "snack",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/snæk/",
+      "meaningZh": "點心；零食",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "benny",
+        "emoji": "🥨",
+        "subEmoji": "🍎",
+        "sceneDesc": "下午下課時間享用的蘋果片與脆餅小點心"
+      },
+      "exampleEn": "We eat a healthy snack after school ends.",
+      "exampleZh": "我們放學後會吃一份健康的點心。",
+      "tags": [
+        "food",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_sugar",
+      "word": "sugar",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈʃʊɡ.ər/",
+      "meaningZh": "糖",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": null,
+        "emoji": "🍬",
+        "subEmoji": "🥄",
+        "sceneDesc": "玻璃罐裡晶瑩細小的白色甜甜調味結晶"
+      },
+      "exampleEn": "Dad adds a little sugar to his tea.",
+      "exampleZh": "爸爸在他的茶裡加了一點點糖。",
+      "tags": [
+        "food",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_morning",
+      "word": "morning",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈmɔːr.nɪŋ/",
+      "meaningZh": "早上；上午",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "ollie",
+        "emoji": "🌅",
+        "subEmoji": "🐓",
+        "sceneDesc": "金色太陽從山頭緩緩升起的一天開始"
+      },
+      "exampleEn": "The birds sing loudly every sunny morning.",
+      "exampleZh": "每逢晴朗的早上，鳥兒都會大聲歌唱。",
+      "tags": [
+        "time",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_afternoon",
+      "word": "afternoon",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˌæf.tərˈnuːn/",
+      "meaningZh": "下午；午後",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "leo",
+        "emoji": "🌤️",
+        "subEmoji": "🕒",
+        "sceneDesc": "溫暖陽光斜照草地的悠閒午後三點鐘"
+      },
+      "exampleEn": "We play baseball on Friday afternoon.",
+      "exampleZh": "我們在星期五下午打棒球。",
+      "tags": [
+        "time",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_evening",
+      "word": "evening",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈiːv.nɪŋ/",
+      "meaningZh": "傍晚；晚上",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "night",
+        "buddy": "bella",
+        "emoji": "🌆",
+        "subEmoji": "🏮",
+        "sceneDesc": "夕陽西下天空轉橘紫色的溫馨黃昏時刻"
+      },
+      "exampleEn": "Bella reads a story in the quiet evening.",
+      "exampleZh": "Bella 在安靜的傍晚閱讀故事書。",
+      "tags": [
+        "time",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_night",
+      "word": "night",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/naɪt/",
+      "meaningZh": "夜晚；黑夜",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "night",
+        "buddy": "ollie",
+        "emoji": "🌙",
+        "subEmoji": "⭐",
+        "sceneDesc": "深藍色天空掛著彎月與閃亮星星的夜空"
+      },
+      "exampleEn": "Bright stars shine high in the sky at night.",
+      "exampleZh": "明亮的星星在夜晚高掛天空中閃耀。",
+      "tags": [
+        "time",
+        "nature"
+      ]
+    },
+    {
+      "id": "w_600_week",
+      "word": "week",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/wiːk/",
+      "meaningZh": "星期；一週",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": null,
+        "emoji": "📅",
+        "subEmoji": "7️⃣",
+        "sceneDesc": "月曆上從星期一圈選到星期日的七天"
+      },
+      "exampleEn": "There are seven days in a week.",
+      "exampleZh": "一個星期有七天。",
+      "tags": [
+        "time",
+        "school"
+      ]
+    },
+    {
+      "id": "w_600_month",
+      "word": "month",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/mʌnθ/",
+      "meaningZh": "月份；一個月",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "🗓️",
+        "subEmoji": "🎂",
+        "sceneDesc": "牆上翻開顯示整整三十天日期的大月曆"
+      },
+      "exampleEn": "May is my favorite month of the year.",
+      "exampleZh": "五月是我一年當中最喜歡的月份。",
+      "tags": [
+        "time",
+        "school"
+      ]
+    },
+    {
+      "id": "w_600_year",
+      "word": "year",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/jɪr/",
+      "meaningZh": "年；年度",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "benny",
+        "emoji": "🎆",
+        "subEmoji": "🔄",
+        "sceneDesc": "經歷春夏秋冬四季循環的完整十二個月"
+      },
+      "exampleEn": "Pip grows taller every single year.",
+      "exampleZh": "Pip 每一年都會長得更高。",
+      "tags": [
+        "time",
+        "nature"
+      ]
+    },
+    {
+      "id": "w_600_baseball",
+      "word": "baseball",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈbeɪs.bɔːl/",
+      "meaningZh": "棒球",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "leo",
+        "emoji": "⚾",
+        "subEmoji": "🧢",
+        "sceneDesc": "小獅 Leo 揮動木棒擊出白色縫線硬球"
+      },
+      "exampleEn": "Leo throws the baseball across the green field.",
+      "exampleZh": "Leo 把棒球丟過綠油油的球場。",
+      "tags": [
+        "sport",
+        "hobby"
+      ]
+    },
+    {
+      "id": "w_600_basketball",
+      "word": "basketball",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈbæs.kɪt.bɔːl/",
+      "meaningZh": "籃球",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "leo",
+        "emoji": "🏀",
+        "subEmoji": "🥅",
+        "sceneDesc": "戶外球場上把橘色大圓球投進高高的球框"
+      },
+      "exampleEn": "They play basketball at the park after class.",
+      "exampleZh": "他們下課後在公園裡打籃球。",
+      "tags": [
+        "sport",
+        "hobby"
+      ]
+    },
+    {
+      "id": "w_600_drum",
+      "word": "drum",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/drʌm/",
+      "meaningZh": "鼓",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "benny",
+        "emoji": "🥁",
+        "subEmoji": "🎵",
+        "sceneDesc": "小熊 Benny 拿著雙棒開心敲擊節奏打擊樂器"
+      },
+      "exampleEn": "Benny hits the big drum with two sticks.",
+      "exampleZh": "Benny 拿兩根鼓棒敲打大鼓。",
+      "tags": [
+        "music",
+        "hobby"
+      ]
+    },
+    {
+      "id": "w_600_game",
+      "word": "game",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ɡeɪm/",
+      "meaningZh": "遊戲",
+      "secondaryMeaningZh": "（名詞）比賽",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "bella",
+        "emoji": "🎲",
+        "subEmoji": "🏆",
+        "sceneDesc": "好朋友們圍在一起擲骰子玩有趣的桌遊"
+      },
+      "exampleEn": "We play a fun board game on Sundays.",
+      "exampleZh": "我們星期天會玩好玩的桌上遊戲。",
+      "tags": [
+        "hobby",
+        "toy"
+      ]
+    },
+    {
+      "id": "w_600_movie",
+      "word": "movie",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈmuː.vi/",
+      "meaningZh": "電影；影片",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "night",
+        "buddy": "benny",
+        "emoji": "🎥",
+        "subEmoji": "🛋️",
+        "sceneDesc": "晚上全家人窩在客廳沙發一起看溫馨影片"
+      },
+      "exampleEn": "My family watched a sweet movie last night.",
+      "exampleZh": "我們全家昨晚看了一部溫馨的電影。",
+      "tags": [
+        "hobby",
+        "art"
+      ]
+    },
+    {
+      "id": "w_600_music",
+      "word": "music",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈmjuː.zɪk/",
+      "meaningZh": "音樂",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "bella",
+        "emoji": "🎶",
+        "subEmoji": "🎧",
+        "sceneDesc": "戴上耳機沉浸在輕快優美的旋律音符之中"
+      },
+      "exampleEn": "Soft music helps Pip feel calm and happy.",
+      "exampleZh": "輕柔的音樂讓 Pip 感到平靜又開心。",
+      "tags": [
+        "music",
+        "art"
+      ]
+    },
+    {
+      "id": "w_600_song",
+      "word": "song",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/sɔːŋ/",
+      "meaningZh": "歌曲",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "🎤",
+        "subEmoji": "🎼",
+        "sceneDesc": "拿著麥克風開心唱出一段輕快好聽的旋律"
+      },
+      "exampleEn": "Ollie is teaching a new English song today.",
+      "exampleZh": "Ollie 今天正在教一首新的英文歌曲。",
+      "tags": [
+        "music",
+        "language"
+      ]
+    },
+    {
+      "id": "w_600_bottle",
+      "word": "bottle",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈbɑː.təl/",
+      "meaningZh": "瓶子；水壺",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": null,
+        "emoji": "🧴",
+        "subEmoji": "💦",
+        "sceneDesc": "外出郊遊時裝滿乾淨開水的透明環保水壺"
+      },
+      "exampleEn": "Pip fills his water bottle before running.",
+      "exampleZh": "Pip 在跑步前先把水壺裝滿水。",
+      "tags": [
+        "home",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_glove",
+      "word": "glove",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ɡlʌv/",
+      "meaningZh": "手套",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "mountain",
+        "buddy": "bella",
+        "emoji": "🧤",
+        "subEmoji": "❄️",
+        "sceneDesc": "冬天在雙手上戴著毛茸茸的保暖紅色手套"
+      },
+      "exampleEn": "Bella lost one warm glove in the snow.",
+      "exampleZh": "Bella 在雪地裡弄丟了一隻保暖手套。",
+      "tags": [
+        "clothes",
+        "weather"
+      ]
+    },
+    {
+      "id": "w_600_phone",
+      "word": "phone",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/foʊn/",
+      "meaningZh": "電話；手機",
+      "secondaryMeaningZh": "（動詞）打電話",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "leo",
+        "emoji": "📱",
+        "subEmoji": "📞",
+        "sceneDesc": "用手上的智慧型通訊裝置聯絡遠方的家人"
+      },
+      "exampleEn": "Dad uses his phone to call Grandma.",
+      "exampleZh": "爸爸用他的手機打電話給奶奶。",
+      "tags": [
+        "tech",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_picture",
+      "word": "picture",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈpɪk.tʃər/",
+      "meaningZh": "圖畫",
+      "secondaryMeaningZh": "（名詞）照片",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "bella",
+        "emoji": "🖼️",
+        "subEmoji": "🖍️",
+        "sceneDesc": "掛在教室牆上色彩繽紛的風景水彩畫作"
+      },
+      "exampleEn": "Bella draws a colorful picture of a rainbow.",
+      "exampleZh": "Bella 畫了一幅色彩繽紛的彩虹圖畫。",
+      "tags": [
+        "art",
+        "school"
+      ]
+    },
+    {
+      "id": "w_600_scarf",
+      "word": "scarf",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/skɑːrf/",
+      "meaningZh": "圍巾",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "mountain",
+        "buddy": "benny",
+        "emoji": "🧣",
+        "subEmoji": "🌬️",
+        "sceneDesc": "寒風中圍在脖子上的柔軟條紋毛線長布巾"
+      },
+      "exampleEn": "Benny wears a red scarf on cold days.",
+      "exampleZh": "Benny 在寒冷的日子會圍上紅色圍巾。",
+      "tags": [
+        "clothes",
+        "weather"
+      ]
+    },
+    {
+      "id": "w_600_towel",
+      "word": "towel",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈtaʊ.əl/",
+      "meaningZh": "毛巾",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "ocean",
+        "buddy": null,
+        "emoji": "🛁",
+        "subEmoji": "🧼",
+        "sceneDesc": "洗完澡或游泳後用來擦乾身體的柔軟棉巾"
+      },
+      "exampleEn": "Leo dries his wet hands with a towel.",
+      "exampleZh": "Leo 用毛巾把濕答答的雙手擦乾。",
+      "tags": [
+        "home",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_dolphin",
+      "word": "dolphin",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈdɑːl.fɪn/",
+      "meaningZh": "海豚",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "ocean",
+        "buddy": null,
+        "emoji": "🐬",
+        "subEmoji": "🌊",
+        "sceneDesc": "聰明友善的藍色海洋哺乳類躍出閃亮海面"
+      },
+      "exampleEn": "A friendly dolphin jumps over the blue waves.",
+      "exampleZh": "一隻友善的海豚躍過藍色的海浪。",
+      "tags": [
+        "animal",
+        "ocean"
+      ]
+    },
+    {
+      "id": "w_600_elephant",
+      "word": "elephant",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈel.ə.fənt/",
+      "meaningZh": "大象",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "forest",
+        "buddy": null,
+        "emoji": "🐘",
+        "subEmoji": "🌿",
+        "sceneDesc": "擁有長長鼻子與扇子般大耳朵的灰褐色巨獸"
+      },
+      "exampleEn": "The elephant splashes cool water with its trunk.",
+      "exampleZh": "那隻大象用長鼻子潑灑涼爽的水。",
+      "tags": [
+        "animal",
+        "nature"
+      ]
+    },
+    {
+      "id": "w_600_leaf",
+      "word": "leaf",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/liːf/",
+      "meaningZh": "樹葉；葉子",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "forest",
+        "buddy": "ollie",
+        "emoji": "🍃",
+        "subEmoji": "🌳",
+        "sceneDesc": "秋天微風吹落一片形狀優雅的翠綠小葉片"
+      },
+      "exampleEn": "A green leaf falls gently from the tree.",
+      "exampleZh": "一片綠色的樹葉從樹上輕輕飄落。",
+      "tags": [
+        "nature",
+        "forest"
+      ]
+    },
+    {
+      "id": "w_600_panda",
+      "word": "panda",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈpæn.də/",
+      "meaningZh": "熊貓；貓熊",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "forest",
+        "buddy": null,
+        "emoji": "🐼",
+        "subEmoji": "🎋",
+        "sceneDesc": "黑白毛色圓滾滾的可愛動物抱著竹子啃咬"
+      },
+      "exampleEn": "The cute panda chews green bamboo all day.",
+      "exampleZh": "那隻可愛的熊貓一整天都在啃綠竹子。",
+      "tags": [
+        "animal",
+        "nature"
+      ]
+    },
+    {
+      "id": "w_600_rock",
+      "word": "rock",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/rɑːk/",
+      "meaningZh": "岩石；石頭",
+      "secondaryMeaningZh": "（名詞）搖滾樂；（動詞）搖晃",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "mountain",
+        "buddy": null,
+        "emoji": "🪨",
+        "subEmoji": "⛰️",
+        "sceneDesc": "山溪旁一塊堅硬光滑的灰色大岩石"
+      },
+      "exampleEn": "Pip sits on a smooth rock near the water.",
+      "exampleZh": "Pip 坐在水邊一塊光滑的岩石上。",
+      "tags": [
+        "nature",
+        "geography"
+      ]
+    },
+    {
+      "id": "w_600_aunt",
+      "word": "aunt",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ænt/",
+      "meaningZh": "阿姨；姑姑；伯母",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "bella",
+        "emoji": "👩",
+        "subEmoji": "🎁",
+        "sceneDesc": "帶著溫暖笑容與禮物來家裡作客的女性長輩"
+      },
+      "exampleEn": "My aunt bakes sweet apple pie for us.",
+      "exampleZh": "我的阿姨為我們烤香甜的蘋果派。",
+      "tags": [
+        "family",
+        "people"
+      ]
+    },
+    {
+      "id": "w_600_uncle",
+      "word": "uncle",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈʌŋ.kəl/",
+      "meaningZh": "叔叔；舅舅；伯伯",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "leo",
+        "emoji": "👨",
+        "subEmoji": "⛺",
+        "sceneDesc": "假日帶大家去戶外露營釣魚的親切男性長輩"
+      },
+      "exampleEn": "My uncle teaches me how to pitch tents.",
+      "exampleZh": "我的叔叔教我怎麼搭帳篷。",
+      "tags": [
+        "family",
+        "people"
+      ]
+    },
+    {
+      "id": "w_600_cousin",
+      "word": "cousin",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈkʌz.ən/",
+      "meaningZh": "堂兄弟姊妹；表兄弟姊妹",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "bella",
+        "emoji": "🧑‍🤝‍🧑",
+        "subEmoji": "🪁",
+        "sceneDesc": "假日在公園一起放風箏玩耍的同輩親戚"
+      },
+      "exampleEn": "My cousin visits our home every summer holiday.",
+      "exampleZh": "我的表哥每年暑假都會來我們家玩。",
+      "tags": [
+        "family",
+        "people"
+      ]
+    },
+    {
+      "id": "w_600_nurse",
+      "word": "nurse",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/nɜːrs/",
+      "meaningZh": "護理師；護士",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "ollie",
+        "emoji": "🧑‍⚕️",
+        "subEmoji": "🩺",
+        "sceneDesc": "身穿整潔制服溫柔照顧病人的白衣醫護人員"
+      },
+      "exampleEn": "The kind nurse checks my temperature with care.",
+      "exampleZh": "親切的護理師細心地幫我量體溫。",
+      "tags": [
+        "health",
+        "people"
+      ]
+    },
+    {
+      "id": "w_600_stomach",
+      "word": "stomach",
+      "scoreTier": 600,
+      "pos": "noun",
+      "phonetic": "/ˈstʌm.ək/",
+      "meaningZh": "肚子；胃",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "benny",
+        "emoji": "😋",
+        "subEmoji": "🥣",
+        "sceneDesc": "吃飽溫暖熱湯後雙手輕輕摸著圓滾滾的腹部"
+      },
+      "exampleEn": "My stomach feels full after that tasty soup.",
+      "exampleZh": "喝完那碗美味的湯之後，我的肚子覺得好飽。",
+      "tags": [
+        "body",
+        "health"
+      ]
+    },
+    {
+      "id": "w_600_ask",
+      "word": "ask",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/æsk/",
+      "meaningZh": "詢問；問",
+      "secondaryMeaningZh": "（動詞）請求",
+      "forms": {
+        "base": "ask",
+        "past": "asked",
+        "pastParticiple": "asked",
+        "presentParticiple": "asking",
+        "thirdPerson": "asks"
+      },
+      "objects": [
+        "a smart question",
+        "the friendly teacher",
+        "the bus driver"
+      ],
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "leo",
+        "emoji": "🙋",
+        "subEmoji": "❓",
+        "sceneDesc": "教室裡勇敢舉起右手向老師提出問題"
+      },
+      "exampleEn": "Leo raises his hand to ask a question.",
+      "exampleZh": "Leo 舉起手來詢問一個問題。",
+      "tags": [
+        "action",
+        "school"
+      ]
+    },
+    {
+      "id": "w_600_begin",
+      "word": "begin",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/bɪˈɡɪn/",
+      "meaningZh": "開始",
+      "forms": {
+        "base": "begin",
+        "past": "began",
+        "pastParticiple": "begun",
+        "presentParticiple": "beginning",
+        "thirdPerson": "begins"
+      },
+      "objects": [
+        "the morning lesson",
+        "a new storybook",
+        "the relay race"
+      ],
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "▶️",
+        "subEmoji": "🏁",
+        "sceneDesc": "鳴響哨聲與翻開第一頁正式展開活動"
+      },
+      "exampleEn": "Our English class begins at nine o'clock.",
+      "exampleZh": "我們的英文課在九點整開始。",
+      "tags": [
+        "action",
+        "time"
+      ]
+    },
+    {
+      "id": "w_600_break",
+      "word": "break",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/breɪk/",
+      "meaningZh": "打破；弄壞",
+      "secondaryMeaningZh": "（名詞）休息時間",
+      "forms": {
+        "base": "break",
+        "past": "broke",
+        "pastParticiple": "broken",
+        "presentParticiple": "breaking",
+        "thirdPerson": "breaks"
+      },
+      "objects": [
+        "the chocolate bar",
+        "a fresh chicken egg",
+        "the crunchy cracker"
+      ],
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "benny",
+        "emoji": "🥚",
+        "subEmoji": "💥",
+        "sceneDesc": "在廚房碗邊輕輕敲開一顆蛋準備烘焙"
+      },
+      "exampleEn": "Benny broke an egg into the big bowl.",
+      "exampleZh": "Benny 把一顆蛋打進大碗裡。",
+      "tags": [
+        "action",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_change",
+      "word": "change",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/tʃeɪndʒ/",
+      "meaningZh": "改變；更換",
+      "secondaryMeaningZh": "（名詞）零錢；變化",
+      "forms": {
+        "base": "change",
+        "past": "changed",
+        "pastParticiple": "changed",
+        "presentParticiple": "changing",
+        "thirdPerson": "changes"
+      },
+      "objects": [
+        "the wet socks",
+        "the bedroom curtains",
+        "the game rules"
+      ],
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "bella",
+        "emoji": "🔄",
+        "subEmoji": "👕",
+        "sceneDesc": "換下淋濕的衣物替換成乾爽的新搭配"
+      },
+      "exampleEn": "Bella changed her wet shoes after the rain.",
+      "exampleZh": "Bella 在下雨後換掉了濕鞋子。",
+      "tags": [
+        "action",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_chase",
+      "word": "chase",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/tʃeɪs/",
+      "meaningZh": "追逐；追趕",
+      "forms": {
+        "base": "chase",
+        "past": "chased",
+        "pastParticiple": "chased",
+        "presentParticiple": "chasing",
+        "thirdPerson": "chases"
+      },
+      "objects": [
+        "the yellow butterfly",
+        "a rolling soccer ball",
+        "the playful puppy"
+      ],
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "leo",
+        "emoji": "🏃",
+        "subEmoji": "🦋",
+        "sceneDesc": "在草地上開心地跟著翩翩飛舞的蝴蝶奔跑"
+      },
+      "exampleEn": "The puppy loves to chase the red ball.",
+      "exampleZh": "小狗喜歡追逐那顆紅色的球。",
+      "tags": [
+        "action",
+        "sport"
+      ]
+    },
+    {
+      "id": "w_600_chat",
+      "word": "chat",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/tʃæt/",
+      "meaningZh": "聊天；閒談",
+      "forms": {
+        "base": "chat",
+        "past": "chatted",
+        "pastParticiple": "chatted",
+        "presentParticiple": "chatting",
+        "thirdPerson": "chats"
+      },
+      "objects": [
+        "with the school librarian",
+        "with a new neighbor",
+        "about the weekend trip"
+      ],
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "bella",
+        "emoji": "💬",
+        "subEmoji": "☕",
+        "sceneDesc": "兩位好朋友坐在咖啡廳開心地談笑交流"
+      },
+      "exampleEn": "Pip and Bella chat happily after school.",
+      "exampleZh": "Pip 和 Bella 放學後開心地聊天。",
+      "tags": [
+        "action",
+        "social"
+      ]
+    },
+    {
+      "id": "w_600_copy",
+      "word": "copy",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/ˈkɑː.pi/",
+      "meaningZh": "抄寫；複製",
+      "secondaryMeaningZh": "（名詞）影本；複製品",
+      "forms": {
+        "base": "copy",
+        "past": "copied",
+        "pastParticiple": "copied",
+        "presentParticiple": "copying",
+        "thirdPerson": "copies"
+      },
+      "objects": [
+        "the neat sentence",
+        "the science notes",
+        "a funny drawing"
+      ],
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "📝",
+        "subEmoji": "📋",
+        "sceneDesc": "看著黑板上的板書整齊抄寫到筆記本上"
+      },
+      "exampleEn": "Please copy the new words into your notebook.",
+      "exampleZh": "請把新單字抄寫到你的筆記本裡。",
+      "tags": [
+        "action",
+        "school"
+      ]
+    },
+    {
+      "id": "w_600_cover",
+      "word": "cover",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/ˈkʌv.ər/",
+      "meaningZh": "覆蓋；遮蓋",
+      "secondaryMeaningZh": "（名詞）封面；蓋子",
+      "forms": {
+        "base": "cover",
+        "past": "covered",
+        "pastParticiple": "covered",
+        "presentParticiple": "covering",
+        "thirdPerson": "covers"
+      },
+      "objects": [
+        "the warm soup pot",
+        "the wooden table",
+        "the open picture book"
+      ],
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": null,
+        "emoji": "🍲",
+        "subEmoji": "🛡️",
+        "sceneDesc": "拿著鍋蓋或布巾將桌上的食物妥善蓋好"
+      },
+      "exampleEn": "Pip covers the warm dish with a lid.",
+      "exampleZh": "Pip 用蓋子把溫熱的菜蓋起來。",
+      "tags": [
+        "action",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_cross",
+      "word": "cross",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/krɔːs/",
+      "meaningZh": "橫越；穿過",
+      "secondaryMeaningZh": "（名詞）十字；（形容詞）生氣的",
+      "forms": {
+        "base": "cross",
+        "past": "crossed",
+        "pastParticiple": "crossed",
+        "presentParticiple": "crossing",
+        "thirdPerson": "crosses"
+      },
+      "objects": [
+        "the busy city street",
+        "the old wooden bridge",
+        "the shallow river"
+      ],
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "leo",
+        "emoji": "🚶",
+        "subEmoji": "🚦",
+        "sceneDesc": "看見綠燈後沿著白色斑馬線安全過馬路"
+      },
+      "exampleEn": "Look both ways before you cross the street.",
+      "exampleZh": "過馬路之前要看左右兩邊。",
+      "tags": [
+        "action",
+        "city"
+      ]
+    },
+    {
+      "id": "w_600_dig",
+      "word": "dig",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/dɪɡ/",
+      "meaningZh": "挖；挖掘",
+      "forms": {
+        "base": "dig",
+        "past": "dug",
+        "pastParticiple": "dug",
+        "presentParticiple": "digging",
+        "thirdPerson": "digs"
+      },
+      "objects": [
+        "a deep garden hole",
+        "the soft brown soil",
+        "a small sand pit"
+      ],
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "benny",
+        "emoji": "⛏️",
+        "subEmoji": "🌱",
+        "sceneDesc": "拿著小鏟子在花園泥土裡挖出一個小洞"
+      },
+      "exampleEn": "Benny digs a small hole for the seed.",
+      "exampleZh": "Benny 為種子挖了一個小洞。",
+      "tags": [
+        "action",
+        "nature"
+      ]
+    },
+    {
+      "id": "w_600_drive",
+      "word": "drive",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/draɪv/",
+      "meaningZh": "駕駛；開車",
+      "secondaryMeaningZh": "（名詞）車程",
+      "forms": {
+        "base": "drive",
+        "past": "drove",
+        "pastParticiple": "driven",
+        "presentParticiple": "driving",
+        "thirdPerson": "drives"
+      },
+      "objects": [
+        "a blue family car",
+        "the yellow school bus",
+        "a big red truck"
+      ],
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": null,
+        "emoji": "🚗",
+        "subEmoji": "🛞",
+        "sceneDesc": "雙手穩穩握著方向盤沿著筆直公路前進"
+      },
+      "exampleEn": "Mom drives a silver car to the office.",
+      "exampleZh": "媽媽開一輛銀色汽車去辦公室。",
+      "tags": [
+        "action",
+        "transport"
+      ]
+    },
+    {
+      "id": "w_600_enter",
+      "word": "enter",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/ˈen.tər/",
+      "meaningZh": "進入",
+      "forms": {
+        "base": "enter",
+        "past": "entered",
+        "pastParticiple": "entered",
+        "presentParticiple": "entering",
+        "thirdPerson": "enters"
+      },
+      "objects": [
+        "the quiet library",
+        "the bright classroom",
+        "the big cinema"
+      ],
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "bella",
+        "emoji": "🚪",
+        "subEmoji": "➡️",
+        "sceneDesc": "輕輕推開木門一步步走進安靜的圖書館"
+      },
+      "exampleEn": "Students walk quietly as they enter the library.",
+      "exampleZh": "學生們走進圖書館時保持安靜。",
+      "tags": [
+        "action",
+        "place"
+      ]
+    },
+    {
+      "id": "w_600_fill",
+      "word": "fill",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/fɪl/",
+      "meaningZh": "裝滿；填滿",
+      "forms": {
+        "base": "fill",
+        "past": "filled",
+        "pastParticiple": "filled",
+        "presentParticiple": "filling",
+        "thirdPerson": "fills"
+      },
+      "objects": [
+        "the empty glass",
+        "a clean water bottle",
+        "the lunch box"
+      ],
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": null,
+        "emoji": "🫗",
+        "subEmoji": "🥛",
+        "sceneDesc": "將新鮮果汁倒進透明杯子直到快要滿出來"
+      },
+      "exampleEn": "Pip filled the glass with cold orange juice.",
+      "exampleZh": "Pip 把杯子裝滿了冰柳橙汁。",
+      "tags": [
+        "action",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_fix",
+      "word": "fix",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/fɪks/",
+      "meaningZh": "修理；修復",
+      "forms": {
+        "base": "fix",
+        "past": "fixed",
+        "pastParticiple": "fixed",
+        "presentParticiple": "fixing",
+        "thirdPerson": "fixes"
+      },
+      "objects": [
+        "the broken toy car",
+        "the loose chair leg",
+        "the old bicycle"
+      ],
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "benny",
+        "emoji": "🔧",
+        "subEmoji": "🚲",
+        "sceneDesc": "拿著扳手與螺絲起子修好故障的腳踏車"
+      },
+      "exampleEn": "Dad uses a wrench to fix my bicycle.",
+      "exampleZh": "爸爸用扳手修理我的腳踏車。",
+      "tags": [
+        "action",
+        "home"
+      ]
+    },
+    {
+      "id": "w_600_fold",
+      "word": "fold",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/foʊld/",
+      "meaningZh": "摺；折疊",
+      "forms": {
+        "base": "fold",
+        "past": "folded",
+        "pastParticiple": "folded",
+        "presentParticiple": "folding",
+        "thirdPerson": "folds"
+      },
+      "objects": [
+        "the clean cotton towel",
+        "a colorful paper plane",
+        "the blue sweater"
+      ],
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "bella",
+        "emoji": "📄",
+        "subEmoji": "✈️",
+        "sceneDesc": "把彩色色紙仔細對齊折成一架紙飛機"
+      },
+      "exampleEn": "Bella folds a sheet of paper into a plane.",
+      "exampleZh": "Bella 把一張紙折成紙飛機。",
+      "tags": [
+        "action",
+        "home"
+      ]
+    },
+    {
+      "id": "w_600_hide",
+      "word": "hide",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/haɪd/",
+      "meaningZh": "躲藏；隱藏",
+      "forms": {
+        "base": "hide",
+        "past": "hid",
+        "pastParticiple": "hidden",
+        "presentParticiple": "hiding",
+        "thirdPerson": "hides"
+      },
+      "objects": [
+        "the shiny gold key",
+        "the birthday gift box",
+        "the little red ball"
+      ],
+      "illustrationSpec": {
+        "backdrop": "forest",
+        "buddy": "leo",
+        "emoji": "🙈",
+        "subEmoji": "🌳",
+        "sceneDesc": "玩捉迷藏時悄悄藏在大樹後面不讓人發現"
+      },
+      "exampleEn": "Pip hid the small gift behind the sofa.",
+      "exampleZh": "Pip 把小禮物藏在沙發後面。",
+      "tags": [
+        "action",
+        "hobby"
+      ]
+    },
+    {
+      "id": "w_600_hit",
+      "word": "hit",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/hɪt/",
+      "meaningZh": "擊打；敲擊",
+      "secondaryMeaningZh": "（名詞）熱門歌曲",
+      "forms": {
+        "base": "hit",
+        "past": "hit",
+        "pastParticiple": "hit",
+        "presentParticiple": "hitting",
+        "thirdPerson": "hits"
+      },
+      "objects": [
+        "the fast white baseball",
+        "the big parade drum",
+        "the bouncing tennis ball"
+      ],
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "leo",
+        "emoji": "🏏",
+        "subEmoji": "⚾",
+        "sceneDesc": "揮動球棒準確擊中飛過來的白色球體"
+      },
+      "exampleEn": "Leo hit the baseball far into the grass.",
+      "exampleZh": "Leo 把棒球遠遠地打進草地裡。",
+      "tags": [
+        "action",
+        "sport"
+      ]
+    },
+    {
+      "id": "w_600_hurry",
+      "word": "hurry",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/ˈhɜːr.i/",
+      "meaningZh": "趕快；匆忙",
+      "forms": {
+        "base": "hurry",
+        "past": "hurried",
+        "pastParticiple": "hurried",
+        "presentParticiple": "hurrying",
+        "thirdPerson": "hurries"
+      },
+      "objects": [
+        "to the train station",
+        "into the warm bus",
+        "toward the school gate"
+      ],
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "ollie",
+        "emoji": "⏱️",
+        "subEmoji": "🏃",
+        "sceneDesc": "看著手錶發現快要遲到了急忙加快腳步"
+      },
+      "exampleEn": "We must hurry to catch the morning bus.",
+      "exampleZh": "我們必須趕快才能搭上早班公車。",
+      "tags": [
+        "action",
+        "time"
+      ]
+    },
+    {
+      "id": "w_600_knock",
+      "word": "knock",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/nɑːk/",
+      "meaningZh": "敲門；敲擊",
+      "forms": {
+        "base": "knock",
+        "past": "knocked",
+        "pastParticiple": "knocked",
+        "presentParticiple": "knocking",
+        "thirdPerson": "knocks"
+      },
+      "objects": [
+        "on the wooden door",
+        "at the classroom window",
+        "on the office door"
+      ],
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "benny",
+        "emoji": "✊",
+        "subEmoji": "🚪",
+        "sceneDesc": "進屋前先禮貌地伸手輕叩木門三聲"
+      },
+      "exampleEn": "Always knock on the door before you enter.",
+      "exampleZh": "進入之前一定要先敲門。",
+      "tags": [
+        "action",
+        "home"
+      ]
+    },
+    {
+      "id": "w_600_leave",
+      "word": "leave",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/liːv/",
+      "meaningZh": "離開；出發",
+      "secondaryMeaningZh": "（動詞）留下；忘記帶",
+      "forms": {
+        "base": "leave",
+        "past": "left",
+        "pastParticiple": "left",
+        "presentParticiple": "leaving",
+        "thirdPerson": "leaves"
+      },
+      "objects": [
+        "the noisy train station",
+        "the cozy coffee shop",
+        "the bright classroom"
+      ],
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "ollie",
+        "emoji": "👋",
+        "subEmoji": "🚉",
+        "sceneDesc": "揮手說再見背起背包邁步走出大門出發"
+      },
+      "exampleEn": "The early train leaves the station at eight.",
+      "exampleZh": "早班火車在八點離開車站。",
+      "tags": [
+        "action",
+        "travel"
+      ]
+    },
+    {
+      "id": "w_600_lend",
+      "word": "lend",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/lend/",
+      "meaningZh": "借出",
+      "forms": {
+        "base": "lend",
+        "past": "lent",
+        "pastParticiple": "lent",
+        "presentParticiple": "lending",
+        "thirdPerson": "lends"
+      },
+      "objects": [
+        "a sharp yellow pencil",
+        "a green umbrella",
+        "a favorite comic book"
+      ],
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "bella",
+        "emoji": "🤝",
+        "subEmoji": "✏️",
+        "sceneDesc": "熱情地把自己的鉛筆暫時交給同學使用"
+      },
+      "exampleEn": "Can you lend me a blue pen today?",
+      "exampleZh": "你今天可以借我一支藍筆嗎？",
+      "tags": [
+        "action",
+        "social"
+      ]
+    },
+    {
+      "id": "w_600_lift",
+      "word": "lift",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/lɪft/",
+      "meaningZh": "舉起；抬起",
+      "secondaryMeaningZh": "（名詞）電梯；搭便車",
+      "forms": {
+        "base": "lift",
+        "past": "lifted",
+        "pastParticiple": "lifted",
+        "presentParticiple": "lifting",
+        "thirdPerson": "lifts"
+      },
+      "objects": [
+        "the heavy cardboard box",
+        "the wooden picnic bench",
+        "the full backpack"
+      ],
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "benny",
+        "emoji": "🏋️",
+        "subEmoji": "📦",
+        "sceneDesc": "小熊 Benny 雙手用力把地上的紙箱抬起來"
+      },
+      "exampleEn": "Benny can lift that heavy box very easily.",
+      "exampleZh": "Benny 可以很輕鬆地把那個重箱子舉起來。",
+      "tags": [
+        "action",
+        "sport"
+      ]
+    },
+    {
+      "id": "w_600_lose",
+      "word": "lose",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/luːz/",
+      "meaningZh": "遺失；弄丟",
+      "secondaryMeaningZh": "（動詞）輸掉比賽",
+      "forms": {
+        "base": "lose",
+        "past": "lost",
+        "pastParticiple": "lost",
+        "presentParticiple": "losing",
+        "thirdPerson": "loses"
+      },
+      "objects": [
+        "the tiny house key",
+        "a bright blue glove",
+        "the yellow bus ticket"
+      ],
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "leo",
+        "emoji": "🔎",
+        "subEmoji": "🔑",
+        "sceneDesc": "著急地打開背包到處尋找不見的鑰匙"
+      },
+      "exampleEn": "Try not to lose your bus ticket again.",
+      "exampleZh": "試著不要再把你的公車票弄丟了。",
+      "tags": [
+        "action",
+        "sport"
+      ]
+    },
+    {
+      "id": "w_600_mix",
+      "word": "mix",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/mɪks/",
+      "meaningZh": "混合；攪拌",
+      "forms": {
+        "base": "mix",
+        "past": "mixed",
+        "pastParticiple": "mixed",
+        "presentParticiple": "mixing",
+        "thirdPerson": "mixes"
+      },
+      "objects": [
+        "the sweet cake batter",
+        "red and yellow paint",
+        "the fresh green salad"
+      ],
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "bella",
+        "emoji": "🥣",
+        "subEmoji": "🥄",
+        "sceneDesc": "在大碗裡用湯匙把麵粉、牛奶與蛋均勻拌開"
+      },
+      "exampleEn": "We mix milk and flour in the bowl.",
+      "exampleZh": "我們在碗裡把牛奶和麵粉混合在一起。",
+      "tags": [
+        "action",
+        "food"
+      ]
+    },
+    {
+      "id": "w_600_pay",
+      "word": "pay",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/peɪ/",
+      "meaningZh": "付款；支付",
+      "secondaryMeaningZh": "（名詞）薪水",
+      "forms": {
+        "base": "pay",
+        "past": "paid",
+        "pastParticiple": "paid",
+        "presentParticiple": "paying",
+        "thirdPerson": "pays"
+      },
+      "objects": [
+        "the lunch bill",
+        "the subway fare",
+        "the snack bill"
+      ],
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": null,
+        "emoji": "💳",
+        "subEmoji": "🧾",
+        "sceneDesc": "在商店櫃檯拿出零錢或悠遊卡結帳買單"
+      },
+      "exampleEn": "Dad paid for our dinner at the cafe.",
+      "exampleZh": "爸爸在咖啡廳付了我們的晚餐錢。",
+      "tags": [
+        "action",
+        "shopping"
+      ]
+    },
+    {
+      "id": "w_600_point",
+      "word": "point",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/pɔɪnt/",
+      "meaningZh": "指；指出",
+      "secondaryMeaningZh": "（名詞）重點；分數",
+      "forms": {
+        "base": "point",
+        "past": "pointed",
+        "pastParticiple": "pointed",
+        "presentParticiple": "pointing",
+        "thirdPerson": "points"
+      },
+      "objects": [
+        "at the bright star",
+        "to the wooden door",
+        "at the city map"
+      ],
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "👉",
+        "subEmoji": "🗺️",
+        "sceneDesc": "伸出食指清楚指示牆上地圖裡的目標位置"
+      },
+      "exampleEn": "Ollie points at the island on the map.",
+      "exampleZh": "Ollie 指著地圖上的那座島嶼。",
+      "tags": [
+        "action",
+        "school"
+      ]
+    },
+    {
+      "id": "w_600_pour",
+      "word": "pour",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/pɔːr/",
+      "meaningZh": "倒；傾倒",
+      "forms": {
+        "base": "pour",
+        "past": "poured",
+        "pastParticiple": "poured",
+        "presentParticiple": "pouring",
+        "thirdPerson": "pours"
+      },
+      "objects": [
+        "cold apple juice",
+        "some warm milk",
+        "the fresh orange tea"
+      ],
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "benny",
+        "emoji": "🫖",
+        "subEmoji": "☕",
+        "sceneDesc": "拿起水壺穩穩地把熱茶注入白色馬克杯"
+      },
+      "exampleEn": "Benny pours warm milk into his blue mug.",
+      "exampleZh": "Benny 把溫牛奶倒進他的藍色馬克杯。",
+      "tags": [
+        "action",
+        "food"
+      ]
+    },
+    {
+      "id": "w_600_rest",
+      "word": "rest",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/rest/",
+      "meaningZh": "休息；歇息",
+      "secondaryMeaningZh": "（名詞）其餘部分",
+      "forms": {
+        "base": "rest",
+        "past": "rested",
+        "pastParticiple": "rested",
+        "presentParticiple": "resting",
+        "thirdPerson": "rests"
+      },
+      "objects": [
+        "under the tall oak tree",
+        "on the soft living room sofa",
+        "by the quiet river"
+      ],
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "benny",
+        "emoji": "😌",
+        "subEmoji": "🌳",
+        "sceneDesc": "在涼爽的大樹樹蔭下閉目養神恢復體力"
+      },
+      "exampleEn": "Let us rest under this cool green tree.",
+      "exampleZh": "我們在這棵涼爽的綠樹下休息一下吧。",
+      "tags": [
+        "action",
+        "health"
+      ]
+    },
+    {
+      "id": "w_600_sweep",
+      "word": "sweep",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/swiːp/",
+      "meaningZh": "掃地；清掃",
+      "forms": {
+        "base": "sweep",
+        "past": "swept",
+        "pastParticiple": "swept",
+        "presentParticiple": "sweeping",
+        "thirdPerson": "sweeps"
+      },
+      "objects": [
+        "the dusty wooden floor",
+        "the dry yellow leaves",
+        "the bright kitchen tiles"
+      ],
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "bella",
+        "emoji": "🧹",
+        "subEmoji": "🍂",
+        "sceneDesc": "拿著長柄掃把將地板上的落葉與灰塵集中"
+      },
+      "exampleEn": "Bella sweeps the floor after art class.",
+      "exampleZh": "Bella 在美術課後掃地。",
+      "tags": [
+        "action",
+        "home"
+      ]
+    },
+    {
+      "id": "w_600_tie",
+      "word": "tie",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/taɪ/",
+      "meaningZh": "綁；繫緊",
+      "secondaryMeaningZh": "（名詞）領帶；平手",
+      "forms": {
+        "base": "tie",
+        "past": "tied",
+        "pastParticiple": "tied",
+        "presentParticiple": "tying",
+        "thirdPerson": "ties"
+      },
+      "objects": [
+        "the white shoelaces",
+        "a pretty red ribbon",
+        "the brown gift string"
+      ],
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "leo",
+        "emoji": "👟",
+        "subEmoji": "🎀",
+        "sceneDesc": "蹲下來把運動鞋的兩條鞋帶打一個蝴蝶結"
+      },
+      "exampleEn": "Leo learned to tie his shoes by himself.",
+      "exampleZh": "Leo 學會了自己綁鞋帶。",
+      "tags": [
+        "action",
+        "clothes"
+      ]
+    },
+    {
+      "id": "w_600_turn",
+      "word": "turn",
+      "scoreTier": 600,
+      "pos": "verb",
+      "phonetic": "/tɜːrn/",
+      "meaningZh": "轉動；轉彎",
+      "secondaryMeaningZh": "（名詞）輪流；轉彎",
+      "forms": {
+        "base": "turn",
+        "past": "turned",
+        "pastParticiple": "turned",
+        "presentParticiple": "turning",
+        "thirdPerson": "turns"
+      },
+      "objects": [
+        "the crisp book page",
+        "the brass door handle",
+        "the round wooden wheel"
+      ],
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "ollie",
+        "emoji": "↪️",
+        "subEmoji": "📖",
+        "sceneDesc": "在街口跟著箭頭指標向左轉或翻開下一頁"
+      },
+      "exampleEn": "Turn the page to read the next story.",
+      "exampleZh": "翻開這一頁來閱讀下一個故事。",
+      "tags": [
+        "action",
+        "city"
+      ]
+    },
+    {
+      "id": "w_600_afraid",
+      "word": "afraid",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/əˈfreɪd/",
+      "meaningZh": "恐懼的；擔心的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "night",
+        "buddy": "benny",
+        "emoji": "😨",
+        "subEmoji": "⚡",
+        "sceneDesc": "聽見窗外打雷聲時抱緊枕頭顯得有點膽怯"
+      },
+      "exampleEn": "Do not be afraid of the dark room.",
+      "exampleZh": "不要害怕黑暗的房間。",
+      "tags": [
+        "feeling",
+        "character"
+      ]
+    },
+    {
+      "id": "w_600_bored",
+      "word": "bored",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/bɔːrd/",
+      "meaningZh": "無聊的；厭煩的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "leo",
+        "emoji": "🥱",
+        "subEmoji": "🕰️",
+        "sceneDesc": "托著下巴盯著時鐘等下雨天放晴出去玩"
+      },
+      "exampleEn": "Leo felt bored on the rainy Sunday afternoon.",
+      "exampleZh": "Leo 在下雨的星期日下午覺得好無聊。",
+      "tags": [
+        "feeling",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_cloudy",
+      "word": "cloudy",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/ˈklaʊ.di/",
+      "meaningZh": "多雲的；陰天的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": null,
+        "emoji": "☁️",
+        "subEmoji": "🌥️",
+        "sceneDesc": "天空飄滿厚厚灰白色雲層擋住了耀眼太陽"
+      },
+      "exampleEn": "It looks cloudy, so bring your jacket today.",
+      "exampleZh": "今天看起來陰陰的，所以帶上你的外套吧。",
+      "tags": [
+        "weather",
+        "nature"
+      ]
+    },
+    {
+      "id": "w_600_deep",
+      "word": "deep",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/diːp/",
+      "meaningZh": "深的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "ocean",
+        "buddy": null,
+        "emoji": "🌊",
+        "subEmoji": "🐋",
+        "sceneDesc": "湛藍的大海向下延伸直到看不見底的海床"
+      },
+      "exampleEn": "Whales swim happily in the deep blue ocean.",
+      "exampleZh": "鯨魚在深藍色的海洋裡快樂游泳。",
+      "tags": [
+        "nature",
+        "ocean"
+      ]
+    },
+    {
+      "id": "w_600_expensive",
+      "word": "expensive",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/ɪkˈspen.sɪv/",
+      "meaningZh": "昂貴的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "ollie",
+        "emoji": "💎",
+        "subEmoji": "🏷️",
+        "sceneDesc": "櫥窗裡標價數字很高的閃亮珠寶與相機"
+      },
+      "exampleEn": "That shiny camera is too expensive for me.",
+      "exampleZh": "那台閃亮的照相機對我來說太貴了。",
+      "tags": [
+        "shopping",
+        "quality"
+      ]
+    },
+    {
+      "id": "w_600_fair",
+      "word": "fair",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/fer/",
+      "meaningZh": "公平的；公正的",
+      "secondaryMeaningZh": "（名詞）園遊會；市集",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "⚖️",
+        "subEmoji": "🍰",
+        "sceneDesc": "用天平將蛋糕平均切成一樣大小分給大家"
+      },
+      "exampleEn": "Sharing the cookies equally is fair for everyone.",
+      "exampleZh": "平均分享餅乾對每個人來說都很公平。",
+      "tags": [
+        "character",
+        "social"
+      ]
+    },
+    {
+      "id": "w_600_favorite",
+      "word": "favorite",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/ˈfeɪ.vər.ɪt/",
+      "meaningZh": "最喜歡的；心愛的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "bella",
+        "emoji": "💖",
+        "subEmoji": "⭐",
+        "sceneDesc": "從許多玩具中挑選抱起貼有愛心貼紙的那個"
+      },
+      "exampleEn": "Green is Pip's favorite color this summer.",
+      "exampleZh": "綠色是 Pip 今年夏天最喜歡的顏色。",
+      "tags": [
+        "feeling",
+        "quality"
+      ]
+    },
+    {
+      "id": "w_600_funny",
+      "word": "funny",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/ˈfʌn.i/",
+      "meaningZh": "好笑的；滑稽的",
+      "secondaryMeaningZh": "（形容詞）古怪的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "benny",
+        "emoji": "🤣",
+        "subEmoji": "🤡",
+        "sceneDesc": "小熊聽完逗趣笑話後捧腹大笑得合不攏嘴"
+      },
+      "exampleEn": "Ollie tells a funny joke to make us laugh.",
+      "exampleZh": "Ollie 說了一個好笑的笑話逗我們笑。",
+      "tags": [
+        "feeling",
+        "character"
+      ]
+    },
+    {
+      "id": "w_600_huge",
+      "word": "huge",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/hjuːdʒ/",
+      "meaningZh": "巨大的；龐大的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "forest",
+        "buddy": null,
+        "emoji": "🦕",
+        "subEmoji": "🌲",
+        "sceneDesc": "博物館裡比大樹還要高大的巨大恐龍模型"
+      },
+      "exampleEn": "We saw a huge dinosaur model in the museum.",
+      "exampleZh": "我們在博物館看到一座巨大的恐龍模型。",
+      "tags": [
+        "size",
+        "quality"
+      ]
+    },
+    {
+      "id": "w_600_left",
+      "word": "left",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/left/",
+      "meaningZh": "左邊的；左側的",
+      "secondaryMeaningZh": "（形容詞）剩下的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "leo",
+        "emoji": "⬅️",
+        "subEmoji": "🧭",
+        "sceneDesc": "岔路口上醒目指向左側街道的藍色箭頭標誌"
+      },
+      "exampleEn": "The bakery is on the left side of the street.",
+      "exampleZh": "麵包店在這條街的左邊。",
+      "tags": [
+        "place",
+        "city"
+      ]
+    },
+    {
+      "id": "w_600_messy",
+      "word": "messy",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/ˈmes.i/",
+      "meaningZh": "凌亂的；雜亂的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "leo",
+        "emoji": "🗑️",
+        "subEmoji": "🧸",
+        "sceneDesc": "書桌和地板堆滿散落的紙張、積木與玩具"
+      },
+      "exampleEn": "Please clean up your messy desk before dinner.",
+      "exampleZh": "晚餐前請把你凌亂的書桌收拾乾淨。",
+      "tags": [
+        "home",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_neat",
+      "word": "neat",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/niːt/",
+      "meaningZh": "整潔的；整齊的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "bella",
+        "emoji": "✨",
+        "subEmoji": "📚",
+        "sceneDesc": "書架與文具依照大小顏色排列得井井有條"
+      },
+      "exampleEn": "Bella keeps her bedroom neat every single day.",
+      "exampleZh": "Bella 每天都把她的臥室保持得整整齊齊。",
+      "tags": [
+        "home",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_pretty",
+      "word": "pretty",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/ˈprɪt.i/",
+      "meaningZh": "漂亮的；美麗的",
+      "secondaryMeaningZh": "（副詞）相當；頗",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "bella",
+        "emoji": "🌸",
+        "subEmoji": "🎀",
+        "sceneDesc": "陽光下盛開著粉紅色花瓣的可愛春日花朵"
+      },
+      "exampleEn": "She wore a pretty pink dress to school.",
+      "exampleZh": "她穿了一件漂亮的粉紅色洋裝去上學。",
+      "tags": [
+        "quality",
+        "clothes"
+      ]
+    },
+    {
+      "id": "w_600_rainy",
+      "word": "rainy",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/ˈreɪ.ni/",
+      "meaningZh": "下雨的；多雨的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "leo",
+        "emoji": "🌧️",
+        "subEmoji": "☔",
+        "sceneDesc": "撐起黃色雨傘走在滴答落水聲不停的街道上"
+      },
+      "exampleEn": "We stay inside on a cold rainy day.",
+      "exampleZh": "我們在寒冷的下雨天待在室內。",
+      "tags": [
+        "weather",
+        "nature"
+      ]
+    },
+    {
+      "id": "w_600_ready",
+      "word": "ready",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/ˈred.i/",
+      "meaningZh": "準備好的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "🟢",
+        "subEmoji": "🎒",
+        "sceneDesc": "背好書包繫好鞋帶精神奕奕站在門口出發"
+      },
+      "exampleEn": "Pip is ready for the big camping trip.",
+      "exampleZh": "Pip 已經為大型露營之旅做好準備了。",
+      "tags": [
+        "school",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_right",
+      "word": "right",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/raɪt/",
+      "meaningZh": "右邊的；右側的",
+      "secondaryMeaningZh": "（形容詞）正確的；（名詞）權利",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": null,
+        "emoji": "➡️",
+        "subEmoji": "✅",
+        "sceneDesc": "沿著指示牌向右側人行道安心前進的路線"
+      },
+      "exampleEn": "Raise your right hand to say hello.",
+      "exampleZh": "舉起你的右手打招呼。",
+      "tags": [
+        "place",
+        "school"
+      ]
+    },
+    {
+      "id": "w_600_salty",
+      "word": "salty",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/ˈsɔːl.ti/",
+      "meaningZh": "鹹的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "benny",
+        "emoji": "🧂",
+        "subEmoji": "🍟",
+        "sceneDesc": "撒上細白海鹽剛炸好的金黃酥脆薯條味道"
+      },
+      "exampleEn": "This hot soup tastes a little salty today.",
+      "exampleZh": "這碗熱湯今天喝起來有點鹹。",
+      "tags": [
+        "food",
+        "quality"
+      ]
+    },
+    {
+      "id": "w_600_scared",
+      "word": "scared",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/skerd/",
+      "meaningZh": "害怕的；驚嚇的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "night",
+        "buddy": "bella",
+        "emoji": "😱",
+        "subEmoji": "👻",
+        "sceneDesc": "看到窗影搖晃時嚇得縮進被窩裡不敢探頭"
+      },
+      "exampleEn": "The little cat was scared of the loud thunder.",
+      "exampleZh": "小貓很害怕響亮的雷聲。",
+      "tags": [
+        "feeling",
+        "character"
+      ]
+    },
+    {
+      "id": "w_600_shy",
+      "word": "shy",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/ʃaɪ/",
+      "meaningZh": "害羞的；內向的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "bella",
+        "emoji": "😊",
+        "subEmoji": "🫣",
+        "sceneDesc": "初次見面時臉頰微紅輕輕躲在媽媽身後微笑"
+      },
+      "exampleEn": "The shy rabbit peeks out from the grass.",
+      "exampleZh": "害羞的小兔子從草叢裡探出頭來。",
+      "tags": [
+        "character",
+        "feeling"
+      ]
+    },
+    {
+      "id": "w_600_sleepy",
+      "word": "sleepy",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/ˈsliː.pi/",
+      "meaningZh": "想睡的；愛睏的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "night",
+        "buddy": "benny",
+        "emoji": "😴",
+        "subEmoji": "🛏️",
+        "sceneDesc": "小熊揉著眼睛打哈欠準備鑽進溫暖被窩裡"
+      },
+      "exampleEn": "Benny looks very sleepy after the long hike.",
+      "exampleZh": "Benny 在長途健行後看起來非常想睡。",
+      "tags": [
+        "health",
+        "feeling"
+      ]
+    },
+    {
+      "id": "w_600_smart",
+      "word": "smart",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/smɑːrt/",
+      "meaningZh": "聰明的；機智的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "💡",
+        "subEmoji": "🦉",
+        "sceneDesc": "貓頭鷹 Ollie 靈光一閃迅速解開困難謎題"
+      },
+      "exampleEn": "That smart parrot can say ten words.",
+      "exampleZh": "那隻聰明的鸚鵡會說十個單字。",
+      "tags": [
+        "school",
+        "character"
+      ]
+    },
+    {
+      "id": "w_600_sunny",
+      "word": "sunny",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/ˈsʌn.i/",
+      "meaningZh": "晴朗的；陽光普照的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "leo",
+        "emoji": "☀️",
+        "subEmoji": "🌻",
+        "sceneDesc": "萬里無雲的藍天灑下金色溫暖的明亮日光"
+      },
+      "exampleEn": "Let us go swimming this warm sunny afternoon.",
+      "exampleZh": "我們這個溫暖晴朗的下午去游泳吧。",
+      "tags": [
+        "weather",
+        "nature"
+      ]
+    },
+    {
+      "id": "w_600_thirsty",
+      "word": "thirsty",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/ˈθɜːr.sti/",
+      "meaningZh": "口渴的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "leo",
+        "emoji": "🥵",
+        "subEmoji": "🚰",
+        "sceneDesc": "運動完滿頭大汗迫不及待想喝一大杯涼水"
+      },
+      "exampleEn": "After soccer practice, Leo feels very thirsty.",
+      "exampleZh": "足球練習結束後，Leo 覺得非常口渴。",
+      "tags": [
+        "health",
+        "feeling"
+      ]
+    },
+    {
+      "id": "w_600_tiny",
+      "word": "tiny",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/ˈtaɪ.ni/",
+      "meaningZh": "微小的；極小的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "forest",
+        "buddy": null,
+        "emoji": "🐜",
+        "subEmoji": "🔍",
+        "sceneDesc": "拿著放大鏡才能仔細看清楚葉片上的小螞蟻"
+      },
+      "exampleEn": "A tiny ant climbs up the green leaf.",
+      "exampleZh": "一隻微小的螞蟻爬上綠色的樹葉。",
+      "tags": [
+        "size",
+        "nature"
+      ]
+    },
+    {
+      "id": "w_600_windy",
+      "word": "windy",
+      "scoreTier": 600,
+      "pos": "adj",
+      "phonetic": "/ˈwɪn.di/",
+      "meaningZh": "多風的；刮風的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "mountain",
+        "buddy": null,
+        "emoji": "🌬️",
+        "subEmoji": "🪁",
+        "sceneDesc": "強風呼呼吹彎樹枝正好適合在草坡放風箏"
+      },
+      "exampleEn": "It is windy enough to fly a kite today.",
+      "exampleZh": "今天風夠大，剛好可以放風箏。",
+      "tags": [
+        "weather",
+        "nature"
+      ]
+    },
+    {
+      "id": "w_600_almost",
+      "word": "almost",
+      "scoreTier": 600,
+      "pos": "adv",
+      "phonetic": "/ˈɔːl.moʊst/",
+      "meaningZh": "幾乎；差不多",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "⏳",
+        "subEmoji": "🧩",
+        "sceneDesc": "拼圖只剩下最後一片就快要全部完成了"
+      },
+      "exampleEn": "Pip almost finished his fun puzzle game yesterday.",
+      "exampleZh": "Pip 昨天差不多完成了他好玩的拼圖遊戲。",
+      "tags": [
+        "degree",
+        "time"
+      ]
+    },
+    {
+      "id": "w_600_inside",
+      "word": "inside",
+      "scoreTier": 600,
+      "pos": "adv",
+      "phonetic": "/ˌɪnˈsaɪd/",
+      "meaningZh": "在裡面；向內",
+      "secondaryMeaningZh": "（介系詞）在……裡面",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "benny",
+        "emoji": "🏠",
+        "subEmoji": "📥",
+        "sceneDesc": "下雨時走進溫暖乾燥的屋內空間躲雨休息"
+      },
+      "exampleEn": "Come inside quickly because it is raining now.",
+      "exampleZh": "快點進來裡面，因為現在正在下雨。",
+      "tags": [
+        "place",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_maybe",
+      "word": "maybe",
+      "scoreTier": 600,
+      "pos": "adv",
+      "phonetic": "/ˈmeɪ.bi/",
+      "meaningZh": "也許；可能",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "🤔",
+        "subEmoji": "💭",
+        "sceneDesc": "歪著頭輕摸下巴思考一件尚未確定的事情"
+      },
+      "exampleEn": "Maybe we can visit the zoo next Saturday.",
+      "exampleZh": "也許我們下週六可以去動物園玩。",
+      "tags": [
+        "thinking",
+        "degree"
+      ]
+    },
+    {
+      "id": "w_600_outside",
+      "word": "outside",
+      "scoreTier": 600,
+      "pos": "adv",
+      "phonetic": "/ˌaʊtˈsaɪd/",
+      "meaningZh": "在外面；向外",
+      "secondaryMeaningZh": "（介系詞）在……外面",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "leo",
+        "emoji": "🏞️",
+        "subEmoji": "📤",
+        "sceneDesc": "推開大門走到陽光閃耀的寬闊戶外草地上"
+      },
+      "exampleEn": "The children love to play outside after lunch.",
+      "exampleZh": "孩子們喜歡在午餐後到外面玩耍。",
+      "tags": [
+        "place",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_really",
+      "word": "really",
+      "scoreTier": 600,
+      "pos": "adv",
+      "phonetic": "/ˈriː.ə.li/",
+      "meaningZh": "真正地；非常",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "bella",
+        "emoji": "🤩",
+        "subEmoji": "🍰",
+        "sceneDesc": "眼睛發亮豎起大拇指稱讚蛋糕確實好吃"
+      },
+      "exampleEn": "This chocolate cake tastes really sweet and soft.",
+      "exampleZh": "這個巧克力蛋糕吃起來真的又甜又軟。",
+      "tags": [
+        "degree",
+        "feeling"
+      ]
+    },
+    {
+      "id": "w_600_sometimes",
+      "word": "sometimes",
+      "scoreTier": 600,
+      "pos": "adv",
+      "phonetic": "/ˈsʌm.taɪmz/",
+      "meaningZh": "有時候；偶爾",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "leo",
+        "emoji": "📆",
+        "subEmoji": "🚲",
+        "sceneDesc": "月曆上偶爾標記著週末騎車去公園的圖示"
+      },
+      "exampleEn": "Sometimes Dad rides his bicycle to the market.",
+      "exampleZh": "有時候爸爸會騎腳踏車去市場。",
+      "tags": [
+        "time",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_still",
+      "word": "still",
+      "scoreTier": 600,
+      "pos": "adv",
+      "phonetic": "/stɪl/",
+      "meaningZh": "仍然；還是",
+      "secondaryMeaningZh": "（形容詞）靜止的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "night",
+        "buddy": "benny",
+        "emoji": "🕯️",
+        "subEmoji": "📖",
+        "sceneDesc": "天黑了卻依然坐在書桌前專心地翻閱繪本"
+      },
+      "exampleEn": "Pip is still reading his book at nine.",
+      "exampleZh": "Pip 在九點時仍然在讀他的書。",
+      "tags": [
+        "time",
+        "manner"
+      ]
+    },
+    {
+      "id": "w_600_tomorrow",
+      "word": "tomorrow",
+      "scoreTier": 600,
+      "pos": "adv",
+      "phonetic": "/təˈmɑːr.oʊ/",
+      "meaningZh": "明天",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "ollie",
+        "emoji": "⏭️",
+        "subEmoji": "🌅",
+        "sceneDesc": "指著月曆上緊接在今天之後的那一天日期"
+      },
+      "exampleEn": "We will fly a kite in the park tomorrow.",
+      "exampleZh": "我們明天要去公園放風箏。",
+      "tags": [
+        "time",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_usually",
+      "word": "usually",
+      "scoreTier": 600,
+      "pos": "adv",
+      "phonetic": "/ˈjuː.ʒu.ə.li/",
+      "meaningZh": "通常；平常",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "bella",
+        "emoji": "⏰",
+        "subEmoji": "🥛",
+        "sceneDesc": "習慣性在固定時間起床刷牙喝牛奶的規律日常"
+      },
+      "exampleEn": "I usually drink warm milk before bedtime.",
+      "exampleZh": "我通常在睡覺前喝一杯溫牛奶。",
+      "tags": [
+        "time",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_yesterday",
+      "word": "yesterday",
+      "scoreTier": 600,
+      "pos": "adv",
+      "phonetic": "/ˈjes.tər.deɪ/",
+      "meaningZh": "昨天",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "leo",
+        "emoji": "⏮️",
+        "subEmoji": "📸",
+        "sceneDesc": "翻看相簿回憶緊接在今天之前發生的趣事"
+      },
+      "exampleEn": "Benny planted a tiny sunflower seed yesterday.",
+      "exampleZh": "Benny 昨天種下了一顆小小的向日葵種子。",
+      "tags": [
+        "time",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_600_another",
+      "word": "another",
+      "scoreTier": 600,
+      "pos": "det",
+      "phonetic": "/əˈnʌð.ər/",
+      "meaningZh": "另一個；再一個",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "benny",
+        "emoji": "➕",
+        "subEmoji": "🍪",
+        "sceneDesc": "盤子旁再多端上一塊不同口味的香脆點心"
+      },
+      "exampleEn": "May I have another sweet apple slice please?",
+      "exampleZh": "請問我可以再拿另一片甜蘋果嗎？",
+      "tags": [
+        "function",
+        "determiner"
+      ],
+      "theme": "function_grammar"
+    },
+    {
+      "id": "w_600_each",
+      "word": "each",
+      "scoreTier": 600,
+      "pos": "det",
+      "phonetic": "/iːtʃ/",
+      "meaningZh": "每一個；各自的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "1️⃣",
+        "subEmoji": "🎁",
+        "sceneDesc": "把小禮物逐一發放給班上的個別小朋友"
+      },
+      "exampleEn": "Each student receives a bright golden star sticker.",
+      "exampleZh": "每位學生都獲得一張閃亮的金星星貼紙。",
+      "tags": [
+        "function",
+        "determiner"
+      ],
+      "theme": "function_grammar"
+    },
+    {
+      "id": "w_600_until",
+      "word": "until",
+      "scoreTier": 600,
+      "pos": "conj",
+      "phonetic": "/ənˈtɪl/",
+      "meaningZh": "直到……為止",
+      "secondaryMeaningZh": "（介系詞）直到",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "night",
+        "buddy": "ollie",
+        "emoji": "🛑",
+        "subEmoji": "🕰️",
+        "sceneDesc": "時鐘指針一路前進停在八點的約定時間點"
+      },
+      "exampleEn": "Wait here until the green bus arrives.",
+      "exampleZh": "在這裡等到綠色公車到達為止。",
+      "tags": [
+        "function",
+        "conjunction"
+      ],
+      "theme": "function_grammar"
+    },
+    {
+      "id": "w_600_while",
+      "word": "while",
+      "scoreTier": 600,
+      "pos": "conj",
+      "phonetic": "/waɪl/",
+      "meaningZh": "當……的時候",
+      "secondaryMeaningZh": "（連接詞）然而；（名詞）一會兒",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "bella",
+        "emoji": "🔄",
+        "subEmoji": "🎧",
+        "sceneDesc": "一邊聽著輕快旋律一邊拿著畫筆快樂彩繪"
+      },
+      "exampleEn": "Bella sings softly while she waters the flowers.",
+      "exampleZh": "Bella 在澆花的時候輕聲唱歌。",
+      "tags": [
+        "function",
+        "conjunction"
+      ],
+      "theme": "function_grammar"
+    },
+    {
+      "id": "w_600_across",
+      "word": "across",
+      "scoreTier": 600,
+      "pos": "prep",
+      "phonetic": "/əˈkrɔːs/",
+      "meaningZh": "橫越；在……對面",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "leo",
+        "emoji": "🌉",
+        "subEmoji": "↔️",
+        "sceneDesc": "沿著寬敞的橋樑從河流這一岸走到另一岸"
+      },
+      "exampleEn": "The little bridge goes across the quiet river.",
+      "exampleZh": "那座小橋橫越安靜的河流。",
+      "tags": [
+        "function",
+        "preposition"
+      ],
+      "theme": "function_grammar"
+    },
+    {
+      "id": "w_600_could",
+      "word": "could",
+      "scoreTier": 600,
+      "pos": "modal",
+      "phonetic": "/kʊd/",
+      "meaningZh": "可以；能夠（委婉）",
+      "secondaryMeaningZh": "（助動詞）過去式能夠；禮貌請求",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "🙏",
+        "subEmoji": "❓",
+        "sceneDesc": "禮貌地開口請教同伴是否願意伸出援手幫忙"
+      },
+      "exampleEn": "Could you help me open this heavy window?",
+      "exampleZh": "你可以幫我打開這扇沉重的窗戶嗎？",
+      "tags": [
+        "function",
+        "auxiliary"
+      ],
+      "theme": "function_grammar"
+    }
+  ]
+}

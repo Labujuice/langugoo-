@@ -196,12 +196,12 @@ def main():
 
             page.goto(base_url, wait_until="networkidle")
             page.wait_for_selector("#onboard-name-input")
-            # Wait for 6 shards + 5 builtin packs = 563 / 7000
-            page.wait_for_function("() => document.querySelector('.stage-footer')?.textContent.includes('563 / 7000')")
+            # Wait for 10 shards + 5 builtin packs = 1000 / 7000
+            page.wait_for_function("() => document.querySelector('.stage-footer')?.textContent.includes('1000 / 7000')")
 
             # 1. Onboarding: v0.7 badge, age mode toggle (junior/senior), BUG-05, zero-scroll + mobile 390x844
             header_text = page.locator(".top-bar").inner_text()
-            assert "v0.7" in header_text, f"Expected v0.7 badge in Onboarding header, got: {header_text}"
+            assert "v0.8" in header_text, f"Expected v0.8 badge in Onboarding header, got: {header_text}"
             assert_all_buttons_accessible(page, "onboarding")
 
             for w, h, label in [(1280, 720, "1280x720"), (1920, 1080, "1920x1080"), (1024, 768, "1024x768")]:
@@ -260,12 +260,12 @@ def main():
             page.click('[data-action="placement-finish"]')
             page.wait_for_selector('[data-action="go-stage2"]')
 
-            # Verify Lobby: 8 Daily Quests (0/8), 563 / 7000 shards, Langugoo v0.7, v0.7 localStorage fields
+            # Verify Lobby: 8 Daily Quests (0/8), 1000 / 7000 shards, Langugoo v0.8, v0.7 localStorage fields
             assert page.locator(".daily-quests-card").is_visible()
             assert page.locator(".quest-chip").count() == 8, "Lobby Daily Quests must show all 8 activities"
             assert "今日領獎進度 (0/8)" in page.content()
-            assert "Langugoo v0.7" in page.locator(".brand-chip").inner_text()
-            assert "563 / 7000" in page.locator(".stage-footer").inner_text()
+            assert "Langugoo v0.8" in page.locator(".brand-chip").inner_text()
+            assert "1000 / 7000" in page.locator(".stage-footer").inner_text()
             assert_all_buttons_accessible(page, "lobby")
 
             raw_ls = json.loads(page.evaluate("() => localStorage.getItem('langugoo_persistent_data')"))
@@ -288,7 +288,7 @@ def main():
             page.set_viewport_size({"width": 1280, "height": 720})
             page.evaluate("() => window.dispatchEvent(new Event('resize'))")
             page.wait_for_timeout(120)
-            print("  ✅ Onboarding (v0.7, age mode) -> 12-Q Adaptive Placement -> Lobby (563/7000, 0/8 quests, Mobile 390) verified")
+            print("  ✅ Onboarding (v0.8, age mode) -> 12-Q Adaptive Placement -> Lobby (1000/7000, 0/8 quests, Mobile 390) verified")
 
             # 3. BUG-01, BUG-03, BUG-04, BUG-05 in Lobby & Modals
             # BUG-01: Clicking streak pill on 0-day profile opens Streak Info modal (NOT "斷簽了" gag)
@@ -628,7 +628,7 @@ def main():
             assert coins_after_s3 == coins_before_s3 + 25
             print("  ✅ Stage 3 tiered lock + Parent unlockAllTenses + scored accuracy + non-spoiler Ollie hint verified")
 
-            # 7. Parent Weekly Report (📊 學習成效週報) + CEFR table + Sample Pack import (563 -> 588 / 7000)
+            # 7. Parent Weekly Report (📊 學習成效週報) + CEFR table + Sample Pack import (1000 -> 1025 / 7000)
             page.click('[data-action="go-lobby"]')
             solve_parent_gate_in_page(page)
             page.click('[data-action="parent-tab"][data-tab="report"]')
@@ -644,13 +644,13 @@ def main():
             assert "Pre-A1" in report_text and "Cambridge YLE Starters" in report_text
             page.screenshot(path=str(SHOT_DIR / "v07_weekly_report.png"))
 
-            # VocabDB tab -> import sample pack (+25 words -> 588 / 7000)
+            # VocabDB tab -> import sample pack (+25 words -> 1025 / 7000)
             page.click('[data-action="parent-tab"][data-tab="vocabdb"]')
             assert_all_buttons_accessible(page, "parent_dash_vocabdb")
-            assert "563 / 7000" in page.locator(".modal-body").inner_text()
+            assert "1000 / 7000" in page.locator(".modal-body").inner_text()
             page.click('[data-action="load-sample-pack"]')
-            page.wait_for_function("() => document.querySelector('.modal-body')?.innerText.includes('588 / 7000')")
-            assert "588 / 7000" in page.locator(".modal-body").inner_text()
+            page.wait_for_function("() => document.querySelector('.modal-body')?.innerText.includes('1025 / 7000')")
+            assert "1025 / 7000" in page.locator(".modal-body").inner_text()
 
             # Settings tab -> preview freeze gag animation
             page.click('[data-action="parent-tab"][data-tab="settings"]')
@@ -658,14 +658,14 @@ def main():
             page.click('[data-action="preview-freeze-gag"]')
             assert page.locator(".pip-shiver").is_visible()
             page.click('[data-action="close-freeze-gag"]')
-            print("  ✅ Parent Weekly Report + CEFR table + Sample pack import (563 -> 588 / 7000) + Freeze Gag verified")
+            print("  ✅ Parent Weekly Report + CEFR table + Sample pack import (1000 -> 1025 / 7000) + Freeze Gag verified")
 
             assert len(errors) == 0, f"Unexpected browser console/page errors: {errors}"
             browser.close()
     finally:
         server.shutdown()
 
-    print("\n🎉 All Playwright v0.7 E2E acceptance checks passed with 0 errors!")
+    print("\n🎉 All Playwright v0.8 E2E acceptance checks passed with 0 errors!")
 
 
 if __name__ == "__main__":
