@@ -763,7 +763,18 @@
       });
 
       const prevVerbId = this.currentQuestion && this.currentQuestion.verb ? this.currentQuestion.verb.id : null;
-      const verb = verbs.find((v) => v.id !== prevVerbId) || verbs[0] || global.LangugooVocabDB.vocabDB.getWordById('w_450_play');
+      const mistakeIds = new Set(
+        profile && profile.flashcardProgress && Array.isArray(profile.flashcardProgress.mistakeIds)
+          ? profile.flashcardProgress.mistakeIds
+          : []
+      );
+      const mistakeVerbs = verbs.filter((v) => v && v.id !== prevVerbId && mistakeIds.has(v.id));
+      let verb = null;
+      if (mistakeVerbs.length > 0 && Math.random() < 0.4) {
+        verb = mistakeVerbs[Math.floor(Math.random() * mistakeVerbs.length)];
+      } else {
+        verb = verbs.find((v) => v.id !== prevVerbId) || verbs[0] || global.LangugooVocabDB.vocabDB.getWordById('w_450_play');
+      }
 
       const subjIdx = Math.floor(Math.random() * tense.subjects.length);
       const timeIdx = Math.floor(Math.random() * tense.timeOptions.length);
@@ -1319,6 +1330,18 @@
         } else {
           if (res.errorSlot !== 'missing') {
             this.mistakesOnQuestion += 1;
+            if (
+              this.mistakesOnQuestion >= 2 &&
+              q && q.verb && q.verb.id &&
+              profile && profile.flashcardProgress
+            ) {
+              if (!Array.isArray(profile.flashcardProgress.mistakeIds)) {
+                profile.flashcardProgress.mistakeIds = [];
+              }
+              if (!profile.flashcardProgress.mistakeIds.includes(q.verb.id)) {
+                profile.flashcardProgress.mistakeIds.push(q.verb.id);
+              }
+            }
           }
           if (res.errorSlot && Object.prototype.hasOwnProperty.call(this.slotMistakes, res.errorSlot)) {
             this.slotMistakes[res.errorSlot] += 1;

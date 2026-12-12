@@ -1517,10 +1517,16 @@
           tier: fp.currentScoreTier || 450,
           cardIds: mergedIds,
           completedIds: (fp.todaySession && Array.isArray(fp.todaySession.completedIds))
-            ? fp.todaySession.completedIds.filter((id) => !priorityIds.includes(id))
+            ? fp.todaySession.completedIds.filter((id) => mergedIds.includes(id) && !priorityIds.includes(id))
             : [],
           rewardClaimed: !Storage.isDailyRewardAvailable(profile, 'stage2_flashcards', today)
         };
+        if (this.app.stage2) {
+          this.app.stage2.isFlipped = false;
+          this.app.stage2.hasFlipped = false;
+          this.app.stage2.recallState = null;
+          this.app.stage2.wrongReviewWordId = null;
+        }
         this.activeModal = null;
         this.app.currentView = 'stage2';
         this.app.storage.save();

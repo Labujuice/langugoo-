@@ -146,13 +146,13 @@
 
 ### 三、30 年英語教育專家 P0 & P1 核心升級規格
 
-#### 1. P0-2：65 個核心功能詞補齊與詞性體系擴充
+#### 1. P0-2：67 個核心功能詞補齊與詞性體系擴充
 - **教育痛點**：v0.6.0 幾乎全為實詞（名詞/動詞/形容詞/副詞），缺少代名詞、介系詞、疑問詞與連接詞，兒童無法組成真實日常英語語流。
 - **v0.7.0 規格**：
   - `VALID_POS` 擴充至 9 大詞性：`['noun', 'verb', 'adj', 'adv', 'pron', 'prep', 'modal', 'det', 'conj']`，並輸出中文標籤對照 `POS_LABELS_ZH`。
-  - 新增 `data/shards/shard_450_function_words.json`（40 個 450 級必備功能詞：`I/you/he/she/it/we/they/me/my/your/our/this/that`、`what/where/when/who/why/how`、`in/on/under/near/with/for/to/at`、`a/an/the/some/every`、`am/is/are/do/does/can/will`、`and/but/or`）。
+  - 新增 `data/shards/shard_450_function_words.json`（42 個 450 級必備功能詞：`I/you/he/she/it/we/they/me/my/your/our/this/that`、`what/where/when/who/why/how`、`in/on/under/near/with/for/to/at`、`a/an/the/some/every`、`am/is/are/do/does/can/will`、`and/but/or` 等）。
   - 新增 `data/shards/shard_600_function_words.json`（25 個 600 級功能詞：`him/her/us/them/his/their/these/those/which/whose`、`behind/between/into/over/from/by`、`was/were/did/must/should`、`because/so/if/both`）。
-  - 總列管詞彙由 520 字擴充至 **585 字**，維持 100% 通過 4 大列管檢核與 `< 1.5 MB` 靜態包限制。
+  - 總列管詞彙由 520 字擴充至 **588 字**（563 內建+分片 + 25 範例擴充包），維持 100% 通過 4 大列管檢核與 `< 1.5 MB` 靜態包限制。
 
 #### 2. P0-3：12 題同詞性自適應定級測驗（POS-Clean Adaptive Placement Test）
 - **教育痛點**：v0.6.0 僅 5 題樣本過小、選項旁直接印出 `(${opt.pos})` 詞性標籤且未統一誘答選項詞性，導致兒童看 `(verb)` 即可猜中答案。

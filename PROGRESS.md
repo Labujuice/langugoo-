@@ -1,25 +1,25 @@
 # Langugoo 開發進度追蹤（Progress Tracker）
 
-> **當前版本階段：`v0.7.0` 專家評鑑與 QA 強化衝刺中（Milestone 2 `v0.6.0-beta` 65% 已完成；Milestone 2.5 `v0.7.0` 目標 78%）**
+> **當前版本階段：`v0.7.0` 專家評鑑與 QA 強化已完成（Milestone 2 `v0.6.0-beta` 65% 已完成；Milestone 2.5 `v0.7.0` ✅ 已完成 78%）**
 > 最後更新：2026-12-12
 
 ---
 
-## 模組完成度總覽（v0.6.0 基線 → v0.7.0 升級）
+## 模組完成度總覽（v0.7.0 已完成）
 
 | 模組領域 | 狀態 | 完成度 | 說明 |
 | --- | --- | --- | --- |
 | 1280×720 無捲軸自適應視窗 (`AC-01`) & 手機直式排版 | ✅ 已完成 | 95% | `>=700px` 零捲軸縮放＋`<700px` 手機直式排版完成；`v0.7.0` 補齊 21 個圖示按鈕 `aria-label` 與頁首版號顯示 |
-| 永續存檔 Schema v6 與分析引擎 (`AC-02`, `AC-07`) | 🚧 升級中 | 95% | 維持相容 `CURRENT_SCHEMA_VERSION = 6`；`v0.7.0` 新增 8 項每日獎勵、年齡層 (`junior`/`senior`)、7 日學習週報分析、真實 Ease 調整 SM-2 與 `sessionStorage` 斷線續玩 |
-| Web Audio 合成器、`ITTSProvider` 與口說跟讀 | 🚧 升級中 | 95% | 2 首八音盒 BGM + SFX + `0.72x` Phonics 完成；`v0.7.0` 新增 `SpeakingRecorder` (`MediaRecorder` 跟讀錄音與回放) |
+| 永續存檔 Schema v6 與分析引擎 (`AC-02`, `AC-07`) | ✅ 已完成 | 95% | 維持相容 `CURRENT_SCHEMA_VERSION = 6`；`v0.7.0` 新增 8 項每日獎勵（含 `stage1Progress.listening` 預設值）、年齡層 (`junior`/`senior`)、7 日學習週報分析、真實 Ease 調整 SM-2 與 `sessionStorage` 斷線續玩 |
+| Web Audio 合成器、`ITTSProvider` 與口說跟讀 | ✅ 已完成 | 95% | 2 首八音盒 BGM + SFX + `0.72x` Phonics 完成；`v0.7.0` 新增 `SpeakingRecorder` (`MediaRecorder` 跟讀錄音與回放) |
 | Pip 10 層 SVG 紙娃娃與夥伴軍團 (`AC-03`) | ✅ 已完成 | 100% | 7 大特徵、首次免費＋150 金幣整容券、即時服飾穿戴、4 動物夥伴 |
-| 連勝火焰與 8 天凍結搞笑動畫 (`AC-04`) | 🚧 微調中 | 98% | 修復 BUG-01：0 天連勝點擊 🔥 改顯示說明彈窗，僅真實斷簽護盾消耗或後台測試觸發凍結動畫 |
-| 起司商店 & 星星貼紙盲盒/場景畫布 | 🚧 微調中 | 80% | 修復 BUG-04：金幣或星星不足時點擊給予明確 Toast 引導 |
-| 7,000 字資料庫 (`VocabDB`) + CEFR 對齊 + 功能詞分片 | 🚧 擴容中 | 55% | 由 520 字擴充至 **585 字**（+65 個功能詞分片）、9 大詞性、`CEFR_TIER_STANDARDS`、15+ 多義字 `secondaryMeaningZh` 與全動詞搭配詞審核 |
-| 階段一：六大感官互動樂園（新增聽句選圖） | 🚧 升級中 | 90% | 拼字／記憶翻牌／英文數詞數理／Canvas 描寫／2P 對戰完成；`v0.7.0` 新增第 6 模式「`🎧 聽句選圖` (`stage1_listening`)」 |
-| 階段二：黃金分階單字卡 + Box 分層提取 (`AC-05`) | 🚧 升級中 | 90% | 主動回想＋同輪重考完成；`v0.7.0` 升級 `box 1→4+` 四階提取模式、主題式新字導入、隱藏未翻面 DOM 答案（BUG-07）與清晰精熟拆分（BUG-02） |
-| 階段三：六大時態積木工坊 (`AC-06`) | 🚧 升級中 | 85% | 6 大時態＋SVO/SVC 受詞積木＋鎖定主詞＋不爆雷教練完成；`v0.7.0` 導入依分級漸進解鎖時態（`getUnlockedTensesForProfile`）與錯題加權 |
-| 12 題自適應定級、家長安全門與學習週報 | 🚧 升級中 | 92% | `v0.7.0` 升級 12 題 POS-Clean 自適應定級測驗、修復頁首切換器（BUG-03）、新增「📊 家長學習成效週報」與一鍵全開時態 |
+| 連勝火焰與 8 天凍結搞笑動畫 (`AC-04`) | ✅ 已完成 | 98% | 修復 BUG-01：0 天連勝點擊 🔥 改顯示說明彈窗，僅真實斷簽護盾消耗或後台測試觸發凍結動畫 |
+| 起司商店 & 星星貼紙盲盒/場景畫布 | ✅ 已完成 | 80% | 修復 BUG-04：金幣或星星不足時點擊給予明確 Toast 引導 |
+| 7,000 字資料庫 (`VocabDB`) + CEFR 對齊 + 功能詞分片 | ✅ 已完成 | 55% | 由 520 字擴充至 **588 字**（563 內建+分片 + 25 範例擴充包；含 **67 核心功能詞 `42 + 25`**）、9 大詞性、`CEFR_TIER_STANDARDS`、51 多義字 `secondaryMeaningZh` 與全動詞搭配詞審核 |
+| 階段一：六大感官互動樂園（新增聽句選圖） | ✅ 已完成 | 90% | 拼字／記憶翻牌／英文數詞數理／Canvas 描寫／2P 對戰完成；`v0.7.0` 新增第 6 模式「`🎧 聽句選圖` (`stage1_listening`)」 |
+| 階段二：黃金分階單字卡 + Box 分層提取 (`AC-05`) | ✅ 已完成 | 90% | 主動回想＋同輪重考完成；`v0.7.0` 升級 `box 1→4+` 四階提取模式、主題式新字導入、隱藏未翻面 DOM 答案（BUG-07）、清晰精熟拆分（BUG-02）與解鎖時同步時態狀態 |
+| 階段三：六大時態積木工坊 (`AC-06`) | ✅ 已完成 | 85% | 6 大時態＋SVO/SVC 受詞積木＋鎖定主詞＋不爆雷教練完成；`v0.7.0` 導入依分級漸進解鎖時態（`getUnlockedTensesForProfile`）、錯題加權與混合/不及物動詞干擾項過濾 |
+| 12 題自適應定級、家長安全門與學習週報 | ✅ 已完成 | 92% | `v0.7.0` 升級 12 題 POS-Clean 自適應定級測驗、修復頁首切換器（BUG-03）、新增「📊 家長學習成效週報」與一鍵全開時態 |
 | GitHub Actions 自動部署 (`AC-08`) | ✅ 已完成 | 100% | 推送 `main` 自動驗證字庫、單元測試並部署至 GitHub Pages |
 
 ---
@@ -54,19 +54,19 @@
   - [x] 相容 Schema v6 擴充：`DAILY_REWARD_KEYS` 增至 8 項（含 `stage1_listening`）、`ageGroup` (`junior`/`senior`)、`parentSettings.unlockAllTenses`、`analytics.dailyHistory`、`getWeeklyAnalyticsSummary`、`getUnlockedTensesForProfile`、`getMasteryBreakdown`
   - [x] `updateCardSM2` 實作真實 Ease 調整間隔：`Math.max(1, Math.round(base * (next.ease / 2.5)))`
   - [x] `SpeakingRecorder` (`MediaRecorder` 跟讀錄音＋播放，無麥克風環境安全回傳 `{ ok, reason }`)
-- [ ] **字庫 CEFR 標準、65 功能詞與動詞搭配詞審核 (`js/vocab_db.js`, `data/shards/*.json`)**：
-  - [ ] `CEFR_TIER_STANDARDS`、9 大詞性 (`VALID_POS` + `POS_LABELS_ZH`)、`secondaryMeaningZh` (15+ 多義字)
-  - [ ] `shard_450_function_words.json` (40 字) + `shard_600_function_words.json` (25 字)，總計 585 字且 `< 1.5 MB`
-  - [ ] 全動詞 `objects` 搭配詞（修正 `speak`, `listen`, `talk`, `smile` 等）與 Stage 3 干擾項過濾
-- [ ] **階段一／二／三專家級教學深化 (`js/stage1_games.js`, `js/stage2_flashcards.js`, `js/stage3_tenses.js`)**：
-  - [ ] 階段一第 6 模式「句子聽力理解 (`🎧 聽句選圖`)」
-  - [ ] 階段二 Box 分層回想（認義 ➔ 盲聽 ➔ 拼寫 ➔ 中翻英）、主題式新字導入、Speaking Shadowing 按鈕、BUG-02 清晰精熟拆分、BUG-07 翻面前不渲染背面答案
-  - [ ] 階段三依等級分階解鎖時態（`450/600/750/850`＋家長全開開關）與錯題加權
-- [ ] **12 題 POS-Clean 自適應定級、家長週報與 BUG-01..06 修復 (`js/lobby_and_parent.js`, `js/app.js`, `css/styles.css`, `index.html`)**：
-  - [ ] 12 題同詞性自適應定級（無 `(pos)` 標籤洩漏）
-  - [ ] 家長「📊 學習成效週報」、`junior`/`senior` 年齡切換、時態全開開關
-  - [ ] BUG-01 (🔥 連勝說明)、BUG-03 (頁首檔案切換按鈕)、BUG-04 (不足金幣/星星提示)、BUG-05 (21 個 `aria-label`)、BUG-06 (`sessionStorage` 重整續玩)、`?v=0.7.0` 快取更新
-- [ ] **全站驗證**：通過 `node tests/unit_tests.mjs`、`node scripts/vocab_db_tool.mjs --validate --gen-md --stats` 與 `python3 tests/e2e_acceptance.py`
+- [x] **字庫 CEFR 標準、67 功能詞與動詞搭配詞審核 (`js/vocab_db.js`, `data/shards/*.json`)**：
+  - [x] `CEFR_TIER_STANDARDS`、9 大詞性 (`VALID_POS` + `POS_LABELS_ZH`)、`secondaryMeaningZh` (51 多義字)
+  - [x] `shard_450_function_words.json` (42 字) + `shard_600_function_words.json` (25 字)，總計 **588 字**（563 內建+分片 + 25 範例擴充包）且 `< 1.5 MB`
+  - [x] 全動詞 `objects` 搭配詞（修正 `speak`, `listen`, `talk`, `smile` 等）與 Stage 3 干擾項過濾（混合/不及物動詞排除介系詞與副詞干擾項）
+- [x] **階段一／二／三專家級教學深化 (`js/stage1_games.js`, `js/stage2_flashcards.js`, `js/stage3_tenses.js`)**：
+  - [x] 階段一第 6 模式「句子聽力理解 (`🎧 聽句選圖`)」
+  - [x] 階段二 Box 分層回想（認義 ➔ 盲聽 ➔ 拼寫 ➔ 中翻英）、主題式新字導入、Speaking Shadowing 按鈕、BUG-02 清晰精熟拆分、BUG-07 翻面前不渲染背面答案
+  - [x] 階段三依等級分階解鎖時態（`450/600/750/850`＋家長全開開關）與錯題加權（`mistakeIds` 優先抽題 + 單題錯 `>=2` 次寫入）
+- [x] **12 題 POS-Clean 自適應定級、家長週報與 BUG-01..06 修復 (`js/lobby_and_parent.js`, `js/app.js`, `css/styles.css`, `index.html`)**：
+  - [x] 12 題同詞性自適應定級（無 `(pos)` 標籤洩漏）
+  - [x] 家長「📊 學習成效週報」、`junior`/`senior` 年齡切換、時態全開開關
+  - [x] BUG-01 (🔥 連勝說明)、BUG-03 (頁首檔案切換按鈕)、BUG-04 (不足金幣/星星提示)、BUG-05 (21 個 `aria-label`)、BUG-06 (`sessionStorage` 重整續玩)、`?v=0.7.0` 快取更新
+- [x] **全站驗證**：通過 `node tests/unit_tests.mjs`、`node scripts/vocab_db_tool.mjs --validate --gen-md --stats` 與 `python3 tests/e2e_acceptance.py`
 
 ---
 
