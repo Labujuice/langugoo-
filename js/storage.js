@@ -2,10 +2,33 @@
   'use strict';
 
   const STORAGE_KEY = 'langugoo_persistent_data';
-  const CURRENT_SCHEMA_VERSION = 5;
+  const CURRENT_SCHEMA_VERSION = 6;
   const MAX_PROFILES = 4;
   const SM2_BOX_INTERVALS = [1, 2, 4, 7, 15]; // boxes 1..5 in days
   const VALID_TIERS = [450, 600, 750, 850, 900];
+  const LEARNING_BOX_THRESHOLD = 2;
+  const MASTERY_BOX_THRESHOLD = 3;
+  const TIER_UNLOCK_MASTERY_PCT = 60;
+  const DAILY_REWARD_KEYS = [
+    'stage1_spelling',
+    'stage1_memory',
+    'stage1_math',
+    'stage1_tracing',
+    'stage1_battle2p',
+    'stage2_flashcards',
+    'stage3_tenses'
+  ];
+
+  function createDefaultDailyRewards(todayStr = getTodayDateStr()) {
+    const claimed = {};
+    for (const key of DAILY_REWARD_KEYS) {
+      claimed[key] = false;
+    }
+    return {
+      date: todayStr,
+      claimed
+    };
+  }
 
   function getTodayDateStr(now = new Date()) {
     const y = now.getFullYear();
@@ -75,6 +98,7 @@
       createdAt: nowIso,
       lastActiveAt: nowIso,
       hasCustomizedInitial: false,
+      placementCompleted: false,
       appearance: {
         furColor: '#F4C98A',
         eyeStyle: 'sparkle',
@@ -106,7 +130,10 @@
         coins: 80,
         dailyStars: 0,
         lastStarDate: todayStr,
-        blindBoxesOpened: 0
+        blindBoxesOpened: 0,
+        xp: 0,
+        comboBest: 0,
+        dailyRewards: createDefaultDailyRewards(todayStr)
       },
       streak: {
         count: 0,
@@ -118,7 +145,9 @@
       },
       flashcardProgress: {
         currentScoreTier: 450,
+        unlockedTiers: [450],
         cards: {},
+        mistakeIds: [],
         todaySession: {
           date: todayStr,
           tier: 450,
@@ -130,7 +159,7 @@
         crownAwardedAt: null
       },
       tenseProgress: {
-        unlockedTenses: ['present_simple', 'present_continuous'],
+        unlockedTenses: ['present_simple', 'present_continuous', 'past_simple', 'past_continuous', 'past_perfect', 'future_simple'],
         stats: {
           present_simple: { played: 0, correct: 0, stars: 0 },
           present_continuous: { played: 0, correct: 0, stars: 0 },
@@ -187,7 +216,7 @@
     return 450;
   }
 
-  function migrateProfileToV5(rawProfile, todayStr = getTodayDateStr()) {
+  function migrateProfileToV6(rawProfile, todayStr = getTodayDateStr()) {
     if (!isPlainObject(rawProfile)) return createDefaultProfile({}, todayStr);
 
     const p = { ...rawProfile };
@@ -224,18 +253,60 @@
       delete p.words;
     }
 
+    if (
+      p.placementCompleted === undefined &&
+      isPlainObject(p.flashcardProgress) &&
+      typeof p.flashcardProgress.placementCompleted === 'boolean'
+    ) {
+      p.placementCompleted = p.flashcardProgress.placementCompleted;
+    }
+
+    const hadDailyRewards = Boolean(isPlainObject(p.economy) && isPlainObject(p.economy.dailyRewards));
+    const hadUnlockedTiers = Boolean(
+      isPlainObject(p.flashcardProgress) && Array.isArray(p.flashcardProgress.unlockedTiers)
+    );
+
     const hydrated = createDefaultProfile(p, todayStr);
+    hydrated.placementCompleted = Boolean(hydrated.placementCompleted);
     hydrated.flashcardProgress.currentScoreTier = normalizeTier(
       hydrated.flashcardProgress.currentScoreTier
     );
+
+    const unlockedSet = new Set([450]);
+    for (const t of hydrated.flashcardProgress.unlockedTiers || []) {
+      const nt = Number(t);
+      if ([450, 600, 750, 850].includes(nt)) unlockedSet.add(nt);
+    }
+    if (!hadUnlockedTiers && [600, 750, 850].includes(hydrated.flashcardProgress.currentScoreTier)) {
+      unlockedSet.add(hydrated.flashcardProgress.currentScoreTier);
+    }
+    hydrated.flashcardProgress.unlockedTiers = Array.from(unlockedSet).sort((a, b) => a - b);
+
+    hydrated.flashcardProgress.mistakeIds = Array.from(
+      new Set((hydrated.flashcardProgress.mistakeIds || []).filter((id) => typeof id === 'string' && id.length > 0))
+    );
+
     hydrated.streak.shields = Math.max(0, Math.min(2, Number(hydrated.streak.shields) || 0));
     hydrated.economy.dailyStars = Math.max(0, Math.min(5, Number(hydrated.economy.dailyStars) || 0));
+    hydrated.economy.xp = Math.max(0, Number(hydrated.economy.xp) || 0);
+    hydrated.economy.comboBest = Math.max(0, Number(hydrated.economy.comboBest) || 0);
 
-    // Reset daily stars if date rolled over
+    // Carry over same-day v5 stage2 claim so v5->v6 upgrade doesn't double-reward today
+    if (
+      !hadDailyRewards &&
+      hydrated.flashcardProgress.todaySession &&
+      hydrated.flashcardProgress.todaySession.date === todayStr &&
+      hydrated.flashcardProgress.todaySession.rewardClaimed === true
+    ) {
+      hydrated.economy.dailyRewards.claimed.stage2_flashcards = true;
+    }
+
+    // Reset daily stars, daily rewards, and screen time if date rolled over
     if (hydrated.economy.lastStarDate !== todayStr) {
       hydrated.economy.dailyStars = 0;
       hydrated.economy.lastStarDate = todayStr;
     }
+    ensureDailyRewards(hydrated, todayStr);
     if (hydrated.screenTime.date !== todayStr) {
       hydrated.screenTime.usedSecondsToday = 0;
       hydrated.screenTime.date = todayStr;
@@ -245,9 +316,9 @@
   }
 
   /**
-   * Progressive Migration Pipeline: v1 -> v2 -> v3 -> v4 -> v5
+   * Progressive Migration Pipeline: v1 -> v2 -> v3 -> v4 -> v5 -> v6
    */
-  function migrateToV5(rawData, todayStr = getTodayDateStr()) {
+  function migrateToV6(rawData, todayStr = getTodayDateStr()) {
     if (!isPlainObject(rawData)) {
       return createDefaultRootState(todayStr);
     }
@@ -257,7 +328,7 @@
 
     // Step v1 -> v2: wrap flat single-user object into profiles[]
     if (ver < 2 || (!Array.isArray(working.profiles) && (working.name || working.playerName || working.coins !== undefined || working.words))) {
-      const legacyProfile = migrateProfileToV5(working, todayStr);
+      const legacyProfile = migrateProfileToV6(working, todayStr);
       working = {
         schemaVersion: 2,
         activeProfileId: legacyProfile.id,
@@ -279,13 +350,13 @@
       ver = 4;
     }
 
-    // Step v4 -> v5: 450-850 tier normalization, 850 crown, tier5 lock, makeoverTickets
+    // Step v4 -> v5 -> v6: tier normalization, dailyRewards, xp/comboBest, unlockedTiers, mistakeIds, placementCompleted
     const base = createDefaultRootState(todayStr);
     const merged = deepMergeDefaults(base, working);
     merged.schemaVersion = CURRENT_SCHEMA_VERSION;
 
     const rawProfiles = Array.isArray(working.profiles) ? working.profiles : [];
-    merged.profiles = rawProfiles.slice(0, MAX_PROFILES).map((rp) => migrateProfileToV5(rp, todayStr));
+    merged.profiles = rawProfiles.slice(0, MAX_PROFILES).map((rp) => migrateProfileToV6(rp, todayStr));
 
     if (merged.profiles.length > 0) {
       const hasActive = merged.profiles.some((p) => p.id === merged.activeProfileId);
@@ -298,6 +369,151 @@
 
     merged.updatedAt = new Date().toISOString();
     return merged;
+  }
+
+  // Backwards-compatible aliases
+  const migrateProfileToV5 = migrateProfileToV6;
+  const migrateToV5 = migrateToV6;
+
+  /**
+   * Ensure profile.economy.dailyRewards exists and resets cleanly whenever date != todayStr.
+   */
+  function ensureDailyRewards(profile, todayStr = getTodayDateStr()) {
+    if (!isPlainObject(profile)) return null;
+    if (!isPlainObject(profile.economy)) {
+      profile.economy = {
+        coins: 80,
+        dailyStars: 0,
+        lastStarDate: todayStr,
+        blindBoxesOpened: 0,
+        xp: 0,
+        comboBest: 0,
+        dailyRewards: createDefaultDailyRewards(todayStr)
+      };
+    }
+    if (profile.economy.lastStarDate !== todayStr) {
+      profile.economy.dailyStars = 0;
+      profile.economy.lastStarDate = todayStr;
+    }
+    if (!isPlainObject(profile.economy.dailyRewards) || profile.economy.dailyRewards.date !== todayStr) {
+      profile.economy.dailyRewards = createDefaultDailyRewards(todayStr);
+    } else {
+      if (!isPlainObject(profile.economy.dailyRewards.claimed)) {
+        profile.economy.dailyRewards.claimed = createDefaultDailyRewards(todayStr).claimed;
+      } else {
+        for (const key of DAILY_REWARD_KEYS) {
+          if (typeof profile.economy.dailyRewards.claimed[key] !== 'boolean') {
+            profile.economy.dailyRewards.claimed[key] = Boolean(profile.economy.dailyRewards.claimed[key]);
+          }
+        }
+      }
+    }
+    return profile.economy.dailyRewards;
+  }
+
+  /**
+   * Check whether a daily activity reward is still available for todayStr.
+   */
+  function isDailyRewardAvailable(profile, activityKey, todayStr = getTodayDateStr()) {
+    if (!isPlainObject(profile) || !activityKey) return false;
+    const dr = ensureDailyRewards(profile, todayStr);
+    if (!dr || !isPlainObject(dr.claimed)) return false;
+    return !Boolean(dr.claimed[activityKey]);
+  }
+
+  /**
+   * Grant once-per-day activity reward (coins, dailyStars capped at 5, xp = coins * 2).
+   * Subsequent plays on the same day do NOT grant coins/stars and return alreadyClaimed: true.
+   */
+  function claimDailyActivityReward(profile, activityKey, coins = 0, stars = 0, todayStr = getTodayDateStr()) {
+    if (!isPlainObject(profile) || !activityKey) {
+      return { granted: false, coinsAwarded: 0, starsAwarded: 0, alreadyClaimed: false };
+    }
+    const dr = ensureDailyRewards(profile, todayStr);
+    if (!dr.claimed[activityKey]) {
+      dr.claimed[activityKey] = true;
+      const coinAmt = Math.max(0, Number(coins) || 0);
+      const starAmt = Math.max(0, Number(stars) || 0);
+      const xpAmt = coinAmt * 2;
+
+      profile.economy.coins = (Number(profile.economy.coins) || 0) + coinAmt;
+      profile.economy.xp = (Number(profile.economy.xp) || 0) + xpAmt;
+
+      const prevStars = Math.max(0, Math.min(5, Number(profile.economy.dailyStars) || 0));
+      const nextStars = Math.min(5, prevStars + starAmt);
+      profile.economy.dailyStars = nextStars;
+      profile.economy.lastStarDate = todayStr;
+
+      return {
+        granted: true,
+        coinsAwarded: coinAmt,
+        starsAwarded: nextStars - prevStars,
+        xpAwarded: xpAmt
+      };
+    }
+
+    return {
+      granted: false,
+      coinsAwarded: 0,
+      starsAwarded: 0,
+      alreadyClaimed: true
+    };
+  }
+
+  /**
+   * Mastery status helpers:
+   * - box >= 2 => learning
+   * - box >= 3 => mastered (requires repeated verified recall, NOT 1-click self-eval)
+   */
+  function isWordLearning(cardRecord) {
+    return Boolean(cardRecord && Number(cardRecord.box) >= LEARNING_BOX_THRESHOLD);
+  }
+
+  function isWordMastered(cardRecord) {
+    return Boolean(cardRecord && Number(cardRecord.box) >= MASTERY_BOX_THRESHOLD);
+  }
+
+  function getWordMasteryStatus(cardRecord) {
+    if (!cardRecord) return 'new';
+    const box = Number(cardRecord.box) || 0;
+    if (box >= MASTERY_BOX_THRESHOLD) return 'mastered';
+    if (box >= LEARNING_BOX_THRESHOLD) return 'learning';
+    return 'new';
+  }
+
+  function readMasteryPct(tierMasteryMap, tierKey) {
+    if (!tierMasteryMap) return 0;
+    const val = tierMasteryMap[tierKey] !== undefined ? tierMasteryMap[tierKey] : tierMasteryMap[String(tierKey)];
+    if (typeof val === 'number') return val;
+    if (isPlainObject(val) && typeof val.pct === 'number') return val.pct;
+    return 0;
+  }
+
+  /**
+   * Tier Progression Gate:
+   * - 450 is always unlocked.
+   * - 900 requires profile.parentSettings.tier5Unlocked === true.
+   * - Tiers in profile.flashcardProgress.unlockedTiers are unlocked (e.g. Placement Test or prior graduation).
+   * - Otherwise 600 requires 450 mastery >= 60%; 750 requires 600 >= 60%; 850 requires 750 >= 60%.
+   */
+  function isTierUnlocked(profile, tier, tierMasteryMap = {}) {
+    const t = Number(tier);
+    if (t === 450) return true;
+    if (t === 900) {
+      return Boolean(profile && profile.parentSettings && profile.parentSettings.tier5Unlocked === true);
+    }
+    if (
+      profile &&
+      profile.flashcardProgress &&
+      Array.isArray(profile.flashcardProgress.unlockedTiers) &&
+      profile.flashcardProgress.unlockedTiers.includes(t)
+    ) {
+      return true;
+    }
+    if (t === 600) return readMasteryPct(tierMasteryMap, 450) >= TIER_UNLOCK_MASTERY_PCT;
+    if (t === 750) return readMasteryPct(tierMasteryMap, 600) >= TIER_UNLOCK_MASTERY_PCT;
+    if (t === 850) return readMasteryPct(tierMasteryMap, 750) >= TIER_UNLOCK_MASTERY_PCT;
+    return false;
   }
 
   /**
@@ -413,7 +629,7 @@
           return initial;
         }
         const parsed = JSON.parse(rawStr);
-        const migrated = migrateToV5(parsed, todayStr);
+        const migrated = migrateToV6(parsed, todayStr);
         this.state = migrated;
         this.save();
         return migrated;
@@ -450,6 +666,11 @@
       if (!prof) return null;
       this.state.activeProfileId = prof.id;
       prof.lastActiveAt = new Date().toISOString();
+      ensureDailyRewards(prof, todayStr);
+      if (prof.screenTime && prof.screenTime.date !== todayStr) {
+        prof.screenTime.usedSecondsToday = 0;
+        prof.screenTime.date = todayStr;
+      }
       const streakStatus = reconcileStreakOnOpen(prof, todayStr);
       this.save();
       return { profile: prof, streakStatus };
@@ -520,7 +741,7 @@
       }
 
       if (parsed.exportType === 'single_profile' && isPlainObject(parsed.profile)) {
-        const migratedProf = migrateProfileToV5(parsed.profile, todayStr);
+        const migratedProf = migrateProfileToV6(parsed.profile, todayStr);
         const existing = this.state.profiles.find((p) => p.id === migratedProf.id);
         return {
           kind: 'single_profile',
@@ -532,7 +753,7 @@
 
       const rawFull = parsed.exportType === 'full_backup' && isPlainObject(parsed.data) ? parsed.data : parsed;
       if (Array.isArray(rawFull.profiles) || rawFull.schemaVersion || rawFull.version || rawFull.playerName) {
-        const migratedFull = migrateToV5(rawFull, todayStr);
+        const migratedFull = migrateToV6(rawFull, todayStr);
         const conflicts = migratedFull.profiles.filter((mp) =>
           this.state.profiles.some((ep) => ep.id === mp.id)
         );
@@ -627,14 +848,28 @@
     MAX_PROFILES,
     SM2_BOX_INTERVALS,
     VALID_TIERS,
+    LEARNING_BOX_THRESHOLD,
+    MASTERY_BOX_THRESHOLD,
+    TIER_UNLOCK_MASTERY_PCT,
+    DAILY_REWARD_KEYS,
     getTodayDateStr,
     addDays,
     daysBetween,
     deepMergeDefaults,
+    createDefaultDailyRewards,
     createDefaultProfile,
     createDefaultRootState,
     migrateProfileToV5,
     migrateToV5,
+    migrateProfileToV6,
+    migrateToV6,
+    ensureDailyRewards,
+    isDailyRewardAvailable,
+    claimDailyActivityReward,
+    isWordLearning,
+    isWordMastered,
+    getWordMasteryStatus,
+    isTierUnlocked,
     reconcileStreakOnOpen,
     recordDailyCompletion,
     updateCardSM2,

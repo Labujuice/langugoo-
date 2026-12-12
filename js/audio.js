@@ -123,6 +123,15 @@
       });
     }
 
+    speakPhonicsOrSlow(word, opts = {}) {
+      if (!word) return Promise.resolve(false);
+      return this.speak(String(word), {
+        lang: 'en-US',
+        ...opts,
+        rate: opts.rate || 0.72
+      });
+    }
+
     stop() {
       if (this.activeProvider) this.activeProvider.stop();
     }
@@ -286,6 +295,31 @@
       [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => {
         this.playTone(n, 0.24, { type: 'triangle', volume: 0.09, delay: idx * 0.09 });
       });
+    }
+
+    playCombo(level = 1) {
+      if (!this.sfxEnabled) return;
+      const lv = Math.max(1, Math.min(10, Number(level) || 1));
+      const baseFreq = 523.25 * Math.pow(2, (lv - 1) / 12);
+      this.playTone(baseFreq, 0.12, { type: 'triangle', volume: 0.075, delay: 0 });
+      this.playTone(baseFreq * 1.25, 0.14, { type: 'sine', volume: 0.065, delay: 0.055 });
+      this.playTone(baseFreq * 1.5, 0.2, { type: 'triangle', volume: 0.07, delay: 0.11 });
+      if (lv >= 5) {
+        this.playTone(baseFreq * 2, 0.22, { type: 'sine', volume: 0.06, delay: 0.16 });
+      }
+    }
+
+    playStarFanfare() {
+      if (!this.sfxEnabled) return;
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+      notes.forEach((n, idx) => {
+        this.playTone(n, idx === notes.length - 1 ? 0.34 : 0.16, {
+          type: 'triangle',
+          volume: 0.085,
+          delay: idx * 0.075
+        });
+      });
+      this.playTone(1046.5, 0.34, { type: 'sine', volume: 0.06, delay: 0.3 });
     }
 
     playFreezeShiver() {

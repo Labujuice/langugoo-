@@ -244,7 +244,7 @@ html, body {
 .stages-column {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   min-height: 0;
 }
 
@@ -252,12 +252,12 @@ html, body {
   flex: 1;
   background: #FFFFFF;
   border: 3px solid var(--border-warm);
-  border-radius: 24px;
-  padding: 16px 20px;
+  border-radius: 22px;
+  padding: 12px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   box-shadow: var(--shadow-card);
   transition: transform 0.16s ease, border-color 0.16s ease;
 }
@@ -289,8 +289,8 @@ html, body {
 /* Flashcard 3D Flip */
 .flashcard-wrap {
   perspective: 1200px;
-  width: 640px;
-  height: 410px;
+  width: 660px;
+  height: 405px;
   margin: 0 auto;
   cursor: pointer;
 }
@@ -315,11 +315,12 @@ html, body {
   border: 4px solid #FCD34D;
   border-radius: 28px;
   box-shadow: 0 12px 32px rgba(74, 53, 37, 0.14);
-  padding: 20px 26px;
+  padding: 16px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
+  overflow-y: auto;
 }
 
 .flashcard-face.back {
@@ -343,11 +344,34 @@ html, body {
   gap: 16px;
 }
 
+.stage1-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  min-height: 0;
+}
+
+.stage1-hub-grid .panel-card {
+  padding: 14px;
+}
+
+.battle-grid {
+  display: grid;
+  grid-template-columns: 1fr 290px 1fr;
+  gap: 14px;
+  min-height: 0;
+}
+
+.tracing-layout {
+  min-height: 0;
+}
+
 .memory-board {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 12px;
   max-width: 820px;
+  width: 100%;
   margin: 0 auto;
 }
 
@@ -402,10 +426,11 @@ html, body {
   transition: transform 0.12s ease;
 }
 
-.block-chip:hover { transform: translateY(-2px); }
+.block-chip:hover:not(:disabled) { transform: translateY(-2px); }
 .block-chip.subject { background: #DBEAFE; border-color: #3B82F6; color: #1E40AF; }
 .block-chip.aux { background: #EDE9FE; border-color: #8B5CF6; color: #5B21B6; }
 .block-chip.verb { background: #DCFCE7; border-color: #22C55E; color: #166534; }
+.block-chip.object { background: #FFEDD5; border-color: #F97316; color: #9A3412; }
 .block-chip.time { background: #FEF3C7; border-color: #F59E0B; color: #92400E; }
 .block-chip.selected { outline: 3px solid #F43F5E; transform: scale(1.04); }
 
@@ -553,3 +578,438 @@ html, body {
   position: sticky;
   top: 0;
 }
+
+/* Toast Banner */
+.toast-banner {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1E293B;
+  color: #FFFFFF;
+  padding: 7px 18px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 13px;
+  z-index: 90;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  max-width: calc(100% - 24px);
+  text-align: center;
+}
+
+/* Onboarding & Traits */
+.onboarding-shell {
+  height: 100%;
+  justify-content: space-between;
+  min-height: 0;
+}
+
+.onboarding-grid {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 20px;
+  flex: 1;
+  margin-top: 8px;
+  min-height: 0;
+}
+
+.traits-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.trait-box {
+  background: #FFFBF2;
+  border: 2px solid #FDE68A;
+  border-radius: 14px;
+  padding: 8px 10px;
+}
+
+.trait-box-full {
+  grid-column: 1 / -1;
+}
+
+/* Placement Test */
+.placement-shell {
+  height: 100%;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 0;
+}
+
+.placement-card {
+  flex: 1;
+  align-items: center;
+  justify-content: space-around;
+  gap: 12px;
+  min-height: 0;
+}
+
+.placement-result-card {
+  max-width: 640px;
+  width: 100%;
+  margin: auto;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.placement-prompt-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.placement-scene-box {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2.5px solid #FDE68A;
+  background: #FFFDF7;
+}
+
+.placement-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(210px, 280px));
+  gap: 12px;
+  width: 100%;
+  max-width: 580px;
+}
+
+.placement-option-btn {
+  min-height: 54px;
+  font-size: 17px;
+  padding: 10px 16px;
+  justify-content: space-between;
+}
+
+.placement-option-btn.correct {
+  background: #DCFCE7;
+  border-color: #22C55E;
+  color: #166534;
+}
+
+.placement-option-btn.wrong {
+  background: #FFE4E6;
+  border-color: #F43F5E;
+  color: #9F1239;
+}
+
+.placement-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 13px;
+  background: #E2E8F0;
+  color: #475569;
+}
+
+.placement-dot.active {
+  background: #0EA5E9;
+  color: #FFFFFF;
+  transform: scale(1.1);
+}
+
+.placement-dot.ok {
+  background: #22C55E;
+  color: #FFFFFF;
+}
+
+.placement-dot.bad {
+  background: #F43F5E;
+  color: #FFFFFF;
+}
+
+.placement-tier-banner {
+  background: #FEF3C7;
+  border: 2.5px solid #F59E0B;
+  border-radius: 16px;
+  padding: 10px 22px;
+  font-size: 20px;
+  color: #92400E;
+}
+
+/* Daily Quests Checklist */
+.daily-quests-card {
+  background: #FFFFFF;
+  border: 2.5px solid #FDE68A;
+  border-radius: 20px;
+  padding: 9px 14px;
+  box-shadow: 0 4px 12px rgba(74, 53, 37, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.daily-quests-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.quest-chip {
+  border: 2px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 5px 4px;
+  background: #FFFDF7;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.quest-chip:hover {
+  transform: translateY(-1px);
+  border-color: #F59E0B;
+}
+
+.quest-chip.claimed {
+  background: #ECFDF5;
+  border-color: #4ADE80;
+  color: #166534;
+}
+
+.quest-chip.pending {
+  background: #FFFBEB;
+  border-color: #FCD34D;
+  color: #92400E;
+}
+
+.quest-status-badge {
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.trait-opt-btn {
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+.quest-hint-text {
+  font-size: 12px;
+}
+
+.stage-portal-desc {
+  margin: 0;
+  font-size: 13px;
+}
+
+.placement-pos-tag {
+  font-size: 13px;
+}
+
+/* True Mobile Portrait Mode (<700px && portrait) */
+#app-stage.mobile-portrait {
+  width: 100vw;
+  height: 100dvh;
+  max-width: 100vw;
+  transform: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#app-stage.mobile-portrait .top-bar {
+  height: auto;
+  min-height: 56px;
+  padding: 8px 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#app-stage.mobile-portrait .hud-pills {
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#app-stage.mobile-portrait .stage-main {
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 14px 18px;
+}
+
+#app-stage.mobile-portrait .stage-main > .col {
+  height: auto !important;
+  min-height: auto !important;
+  flex: 0 0 auto;
+}
+
+#app-stage.mobile-portrait .stage-footer {
+  height: auto;
+  min-height: 36px;
+  padding: 6px 12px;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+}
+
+#app-stage.mobile-portrait .btn,
+#app-stage.mobile-portrait .hud-pill,
+#app-stage.mobile-portrait .block-chip,
+#app-stage.mobile-portrait .placement-option-btn,
+#app-stage.mobile-portrait .trait-opt-btn {
+  min-height: 44px;
+  font-size: 15px !important;
+}
+
+#app-stage.mobile-portrait p,
+#app-stage.mobile-portrait label,
+#app-stage.mobile-portrait input,
+#app-stage.mobile-portrait select,
+#app-stage.mobile-portrait .muted,
+#app-stage.mobile-portrait .speech-bubble,
+#app-stage.mobile-portrait .quest-hint-text,
+#app-stage.mobile-portrait .stage-portal-desc,
+#app-stage.mobile-portrait .placement-pos-tag {
+  font-size: 15px !important;
+}
+
+#app-stage.mobile-portrait .lobby-grid,
+#app-stage.mobile-portrait .onboarding-grid,
+#app-stage.mobile-portrait .traits-grid,
+#app-stage.mobile-portrait .game-grid-3,
+#app-stage.mobile-portrait .stage1-hub-grid,
+#app-stage.mobile-portrait .shop-grid,
+#app-stage.mobile-portrait .customizer-grid,
+#app-stage.mobile-portrait .battle-grid,
+#app-stage.mobile-portrait .placement-options-grid {
+  grid-template-columns: 1fr !important;
+  grid-template-rows: auto !important;
+  grid-auto-rows: auto !important;
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: auto !important;
+  align-items: start;
+  gap: 14px;
+}
+
+#app-stage.mobile-portrait .panel-card,
+#app-stage.mobile-portrait .stages-column,
+#app-stage.mobile-portrait .stage-portal-card,
+#app-stage.mobile-portrait .placement-card,
+#app-stage.mobile-portrait .onboarding-shell,
+#app-stage.mobile-portrait .placement-shell {
+  flex: none !important;
+  height: auto !important;
+  min-height: auto !important;
+}
+
+#app-stage.mobile-portrait .pip-stage-card {
+  gap: 12px;
+}
+
+#app-stage.mobile-portrait .daily-quests-row {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+#app-stage.mobile-portrait .quest-chip {
+  min-height: 44px;
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 8px 12px;
+  font-size: 15px !important;
+}
+
+#app-stage.mobile-portrait .stage-portal-card {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 14px;
+}
+
+#app-stage.mobile-portrait .stage-portal-card .btn-lg {
+  width: 100%;
+}
+
+#app-stage.mobile-portrait .battle-grid > :nth-child(2) {
+  order: -1;
+}
+
+#app-stage.mobile-portrait .memory-board {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+}
+
+#app-stage.mobile-portrait .mem-card {
+  height: 96px;
+  font-size: 15px;
+}
+
+#app-stage.mobile-portrait .flashcard-wrap {
+  width: 100%;
+  max-width: 100%;
+  height: 470px;
+}
+
+#app-stage.mobile-portrait .flashcard-face {
+  padding: 12px;
+}
+
+#app-stage.mobile-portrait .modal-backdrop {
+  position: fixed;
+  inset: 0;
+  padding: 8px;
+}
+
+#app-stage.mobile-portrait .modal-card {
+  width: 100%;
+  max-width: 100%;
+  max-height: 92dvh;
+  border-radius: 20px;
+}
+
+#app-stage.mobile-portrait .modal-header {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 14px;
+}
+
+#app-stage.mobile-portrait .modal-body {
+  padding: 12px 14px;
+  overflow-x: hidden;
+}
+
+#app-stage.mobile-portrait .scene-canvas-box {
+  height: 240px;
+}
+
+#app-stage.mobile-portrait .family-card {
+  width: 100% !important;
+  max-width: 340px;
+}
+
+#app-stage.mobile-portrait .panel-card,
+#app-stage.mobile-portrait .stage-portal-card,
+#app-stage.mobile-portrait .flashcard-wrap,
+#app-stage.mobile-portrait .memory-board,
+#app-stage.mobile-portrait .tense-slot-row,
+#app-stage.mobile-portrait .speech-bubble,
+#app-stage.mobile-portrait input,
+#app-stage.mobile-portrait select,
+#app-stage.mobile-portrait canvas {
+  max-width: 100%;
+}
+
+#app-stage.mobile-portrait svg {
+  max-width: 100%;
+  height: auto;
+}
+

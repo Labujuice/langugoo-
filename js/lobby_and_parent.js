@@ -18,6 +18,7 @@
       this.randomSampleResult = [];
       this.buddyList = ['leo', 'ollie', 'benny', 'bella'];
       this.buddyIdx = 0;
+      this.placementSession = null;
     }
 
     renderOnboarding() {
@@ -26,34 +27,177 @@
         const def = global.LangugooStorage.createDefaultProfile();
         this.draftAppearance = def.appearance;
       }
-      const pipSvg = Avatar.renderPipSVG(this.draftAppearance, { size: 210, idle: true });
+      const pipSvg = Avatar.renderPipSVG(this.draftAppearance, { size: 200, idle: true });
       const traitRows = this._renderTraitControls(this.draftAppearance, 'onboard-trait');
 
       return `
-        <div class="col" style="height:100%; justify-content:space-between;">
-          <div class="row-between">
+        <div class="col onboarding-shell">
+          <div class="row-between" style="flex-wrap:wrap;">
             <div>
-              <h1 style="margin:0; font-size:28px;">🐭 歡迎來到 Langugoo！首次免費捏出你的專屬小老鼠 Pip</h1>
+              <h1 style="margin:0; font-size:26px;">🐭 歡迎來到 Langugoo！首次免費捏出你的專屬小老鼠 Pip</h1>
               <p class="muted" style="margin:4px 0 0;">Play, Collect, Master English! 首次建立檔案可免費自訂 7 大外貌特徵喔！</p>
             </div>
             <button class="btn btn-soft btn-sm" data-action="open-parent-gate">⚙️ 家長匯入舊檔</button>
           </div>
 
-          <div class="lobby-grid" style="grid-template-columns:360px 1fr; flex:1; margin-top:8px;">
+          <div class="onboarding-grid">
             <div class="panel-card pip-stage-card">
               <span class="badge-tag green">✨ 首次捏臉完全免費</span>
               <div>${pipSvg}</div>
               <div style="width:100%;">
                 <label style="font-size:14px; font-weight:800; display:block; margin-bottom:6px;">幫小主人取個暱稱：</label>
-                <input id="onboard-name-input" type="text" maxlength="14" value="${this.draftName || '小奇'}"
+                <input id="onboard-name-input" type="text" maxlength="14" value="${this.app.escapeHtml(this.draftName || '小奇')}"
                   style="width:100%; padding:10px 14px; border-radius:14px; border:2.5px solid #F59E0B; font-size:17px; font-weight:800;" />
               </div>
-              <button class="btn btn-leaf btn-lg" style="width:100%;" data-action="create-first-profile">🚀 完成捏臉，開始冒險！</button>
+              <button class="btn btn-leaf btn-lg" style="width:100%;" data-action="create-first-profile">🚀 完成捏臉，進行定級測驗！</button>
             </div>
 
             <div class="panel-card" style="justify-content:center;">
               <h3 style="margin:0 0 12px;">🎨 自訂 7 大外貌特徵（毛色／眼睛／鼻子／鼻毛／嘴巴／臉蛋／尾巴）</h3>
               ${traitRows}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    startPlacementTest() {
+      const VocabDB = global.LangugooVocabDB.vocabDB;
+      const tierPlan = [450, 450, 600, 750, 850];
+      const usedIds = [];
+      const questions = [];
+
+      for (const tier of tierPlan) {
+        let picked = VocabDB.drawRandomWords({ tier, count: 1, excludeIds: usedIds });
+        if (!picked.length) {
+          picked = VocabDB.drawRandomWords({ maxTier: 850, count: 1, excludeIds: usedIds });
+        }
+        const target = picked[0];
+        if (!target) continue;
+        usedIds.push(target.id);
+
+        const sameTierPool = VocabDB.drawRandomWords({
+          tier: target.scoreTier,
+          count: 10,
+          excludeIds: [target.id]
+        });
+        const fallbackPool = VocabDB.drawRandomWords({
+          maxTier: 850,
+          count: 16,
+          excludeIds: [target.id]
+        });
+
+        const distractors = [];
+        const seenMeanings = new Set([target.meaningZh]);
+        for (const cand of [...sameTierPool, ...fallbackPool]) {
+          if (distractors.length >= 3) break;
+          if (!cand || seenMeanings.has(cand.meaningZh)) continue;
+          seenMeanings.add(cand.meaningZh);
+          distractors.push(cand);
+        }
+
+        const options = global.LangugooVocabDB.cryptoShuffle([target, ...distractors]);
+        questions.push({
+          target,
+          options,
+          answeredId: null,
+          isCorrect: null
+        });
+      }
+
+      this.placementSession = {
+        questions,
+        index: 0,
+        score: 0,
+        locked: false,
+        finished: questions.length === 0,
+        recommendedTier: 450,
+        unlockedTiers: [450]
+      };
+
+      if (questions[0] && global.LangugooAudio && global.LangugooAudio.ttsManager) {
+        global.LangugooAudio.ttsManager.speak(questions[0].target.word);
+      }
+    }
+
+    renderPlacementTest(profile) {
+      if (!this.placementSession) {
+        this.startPlacementTest();
+      }
+      const s = this.placementSession;
+      const Avatar = global.LangugooAvatar;
+
+      if (s.finished) {
+        const pipSvg = Avatar.renderPipSVG(profile.appearance, { size: 150, idle: true });
+        return `
+          <div class="col placement-shell">
+            <div class="panel-card placement-result-card">
+              <div>${pipSvg}</div>
+              <span class="badge-tag green" style="font-size:14px;">🎯 定級評估完成</span>
+              <h2 style="margin:0; font-size:26px;">太棒了，${this.app.escapeHtml(profile.name)}！你答對了 ${s.score} / ${s.questions.length} 題</h2>
+              <div class="placement-tier-banner">
+                推薦起始分級：<strong>${s.recommendedTier} 分級</strong>
+              </div>
+              <div class="row" style="justify-content:center; flex-wrap:wrap;">
+                ${s.unlockedTiers.map((t) => `<span class="badge-tag blue">🔓 ${t} 分級已解鎖</span>`).join('')}
+              </div>
+              <p class="muted" style="margin:0; font-size:14px;">
+                分級標準：0–2 題 ➔ 450 基礎｜3 題 ➔ 600 生活｜4 題 ➔ 750 進階｜5 題 ➔ 850 達人
+              </p>
+              <button class="btn btn-leaf btn-lg" data-action="placement-finish">🚀 歡迎進入 Langugoo 大廳！</button>
+            </div>
+          </div>`;
+      }
+
+      const q = s.questions[s.index];
+      const sceneSvg = global.LangugooSceneIllustrator.renderWordScene(q.target, profile.appearance, { width: 250, height: 155 });
+      const dotsHtml = s.questions.map((item, idx) => {
+        const cls = idx === s.index ? 'active' : item.answeredId ? (item.isCorrect ? 'ok' : 'bad') : '';
+        return `<span class="placement-dot ${cls}">${idx + 1}</span>`;
+      }).join('');
+
+      const optionsHtml = q.options.map((opt) => {
+        let stateCls = '';
+        if (q.answeredId) {
+          if (opt.id === q.target.id) stateCls = 'correct';
+          else if (opt.id === q.answeredId) stateCls = 'wrong';
+        }
+        return `
+          <button class="btn btn-soft placement-option-btn ${stateCls}" ${s.locked ? 'disabled' : ''}
+            data-action="placement-answer" data-id="${opt.id}">
+            <span>${this.app.escapeHtml(opt.meaningZh)}</span>
+            <span class="muted placement-pos-tag">(${opt.pos})</span>
+          </button>`;
+      }).join('');
+
+      return `
+        <div class="col placement-shell">
+          <div class="row-between" style="flex-wrap:wrap;">
+            <div>
+              <h2 style="margin:0; font-size:24px;">🎯 測驗定級（5 題快速評估）</h2>
+              <p class="muted" style="margin:3px 0 0;">幫 ${this.app.escapeHtml(profile.name)} 配對最適合的起始等級，也可直接跳過從 450 啟航！</p>
+            </div>
+            <button class="btn btn-soft btn-sm" data-action="placement-skip">先從 450 啟航跳過測驗 ➔</button>
+          </div>
+
+          <div class="panel-card placement-card">
+            <div class="row-between" style="width:100%; flex-wrap:wrap;">
+              <div class="row placement-progress-dots">${dotsHtml}</div>
+              <span class="badge-tag blue">第 ${s.index + 1} / ${s.questions.length} 題 · ${q.target.scoreTier} 分等級字彙</span>
+            </div>
+
+            <div class="placement-prompt-row">
+              <div class="placement-scene-box">${sceneSvg}</div>
+              <div class="col" style="align-items:center; text-align:center;">
+                <div style="font-size:34px; font-weight:900; color:#3B2818;">${this.app.escapeHtml(q.target.word)}</div>
+                <div class="muted" style="font-size:15px;">${this.app.escapeHtml(q.target.phonetic)}</div>
+                <button class="btn btn-primary btn-sm" data-action="placement-speak" data-word="${this.app.escapeHtml(q.target.word)}">🔊 聽英語發音</button>
+              </div>
+            </div>
+
+            <div style="font-size:16px; font-weight:800; color:#92400E;">👇 請選出最適合的中文意思：</div>
+
+            <div class="placement-options-grid">
+              ${optionsHtml}
             </div>
           </div>
         </div>`;
@@ -65,7 +209,7 @@
       const cards = profiles.map((p) => {
         const pipSvg = Avatar.renderPipSVG(p.appearance, { size: 135, idle: true });
         return `
-          <div class="panel-card text-center" style="width:240px; gap:8px; cursor:pointer; align-items:center;"
+          <div class="panel-card text-center family-card" style="width:240px; gap:8px; cursor:pointer; align-items:center;"
             data-action="select-family-profile" data-id="${p.id}">
             <div>${pipSvg}</div>
             <div style="font-size:20px; font-weight:900;">${this.app.escapeHtml(p.name)}</div>
@@ -79,7 +223,7 @@
       }).join('');
 
       const addCard = profiles.length < 4
-        ? `<div class="panel-card text-center" style="width:220px; justify-content:center; align-items:center; border-style:dashed; cursor:pointer;"
+        ? `<div class="panel-card text-center family-card" style="width:220px; justify-content:center; align-items:center; border-style:dashed; cursor:pointer;"
              data-action="start-new-profile">
              <div style="font-size:48px;">➕</div>
              <div style="font-size:17px; font-weight:800;">新增兒童檔案</div>
@@ -88,9 +232,9 @@
         : '';
 
       return `
-        <div class="col" style="height:100%; justify-content:center; align-items:center; gap:24px;">
+        <div class="col family-shell" style="height:100%; justify-content:center; align-items:center; gap:24px;">
           <div class="text-center">
-            <h1 style="margin:0; font-size:34px;">🐭 Langugoo 小老鼠家族選擇頁</h1>
+            <h1 style="margin:0; font-size:32px;">🐭 Langugoo 小老鼠家族選擇頁</h1>
             <p class="muted" style="margin:6px 0 0;">每個檔案擁有獨立的小老鼠造型、起司金幣、貼紙畫布與 450–850 記憶箱！</p>
           </div>
           <div class="row" style="justify-content:center; gap:18px; flex-wrap:wrap;">
@@ -103,10 +247,13 @@
 
     renderLobby(profile) {
       const Avatar = global.LangugooAvatar;
+      const Storage = global.LangugooStorage;
+      Storage.ensureDailyRewards(profile);
+
       const buddyId = this.buddyList[this.buddyIdx % this.buddyList.length];
       const buddyNames = { leo: '貓咪 Leo', ollie: '貓頭鷹 Ollie', benny: '小熊 Benny', bella: '兔子 Bella' };
-      const pipSvg = Avatar.renderPipSVG(profile.appearance, { size: 225, idle: true });
-      const buddySvg = Avatar.renderBuddySVG(buddyId, 118);
+      const pipSvg = Avatar.renderPipSVG(profile.appearance, { size: 215, idle: true });
+      const buddySvg = Avatar.renderBuddySVG(buddyId, 112);
 
       const fp = profile.flashcardProgress;
       const todayDone = (fp.todaySession && fp.todaySession.completedIds) ? fp.todaySession.completedIds.length : 0;
@@ -115,10 +262,37 @@
         tier5Unlocked: profile.parentSettings.tier5Unlocked
       });
 
+      const dailyQuests = [
+        { key: 'stage1_spelling', label: '拚字', icon: '🔤', target: 'stage1:spelling' },
+        { key: 'stage1_memory', label: '翻牌', icon: '🃏', target: 'stage1:memory' },
+        { key: 'stage1_math', label: '數理', icon: '🔢', target: 'stage1:math' },
+        { key: 'stage1_tracing', label: '描寫', icon: '✍️', target: 'stage1:tracing' },
+        { key: 'stage1_battle2p', label: '對戰', icon: '⚔️', target: 'stage1:battle2p' },
+        { key: 'stage2_flashcards', label: '單字卡', icon: '📇', target: 'stage2' },
+        { key: 'stage3_tenses', label: '時態', icon: '🧱', target: 'stage3' }
+      ];
+
+      let claimedCount = 0;
+      const questChipsHtml = dailyQuests.map((q) => {
+        const isAvailable = Storage.isDailyRewardAvailable(profile, q.key);
+        const isClaimed = !isAvailable;
+        if (isClaimed) claimedCount += 1;
+        return `
+          <button class="quest-chip ${isClaimed ? 'claimed' : 'pending'}" data-action="lobby-go-quest" data-target="${q.target}"
+            title="${isClaimed ? '今日已領獎，可繼續免費練習' : '點擊前往完成並領取今日獎勵'}">
+            <span>${q.icon} ${q.label}</span>
+            <span class="quest-status-badge">${isClaimed ? '✅' : '待領獎'}</span>
+          </button>`;
+      }).join('');
+
+      const xp = (profile.economy && profile.economy.xp) || 0;
+      const comboBest = (profile.economy && profile.economy.comboBest) || 0;
+      const s2Available = Storage.isDailyRewardAvailable(profile, 'stage2_flashcards');
+
       return `
         <div class="lobby-grid">
           <div class="panel-card pip-stage-card">
-            <div class="row-between" style="width:100%;">
+            <div class="row-between" style="width:100%; flex-wrap:wrap;">
               <span class="badge-tag ${fp.has850Crown ? 'green' : ''}">
                 ${fp.has850Crown ? '👑 850 少年英語達人' : `🐭 ${this.app.escapeHtml(profile.name)} 的小屋`}
               </span>
@@ -142,30 +316,48 @@
           </div>
 
           <div class="stages-column">
+            <div class="daily-quests-card">
+              <div class="row-between" style="flex-wrap:wrap; gap:6px;">
+                <div class="row" style="gap:8px; flex-wrap:wrap;">
+                  <strong style="font-size:14px;">📋 今日領獎進度 (${claimedCount}/7)</strong>
+                  <span class="badge-tag blue">⚡ XP ${xp}</span>
+                  <span class="badge-tag purple">🔥 最高連擊 ${comboBest}</span>
+                </div>
+                <span class="muted quest-hint-text">每項每日限領 1 次，之後無限免費練習</span>
+              </div>
+              <div class="daily-quests-row">
+                ${questChipsHtml}
+              </div>
+            </div>
+
             <div class="stage-portal-card stage1">
-              <div class="col" style="gap:4px;">
-                <div class="row"><span class="badge-tag">階段一 · 基礎感官樂園</span><span class="badge-tag green">3 大遊戲已開放</span></div>
-                <h2 style="margin:2px 0; font-size:22px;">🎮 基礎認知與感官互動</h2>
-                <p class="muted" style="margin:0; font-size:14px;">聽音拼字、卡通記憶翻牌、英語數理邏輯（隨機出題）</p>
+              <div class="col" style="gap:3px;">
+                <div class="row" style="flex-wrap:wrap;"><span class="badge-tag">階段一 · 基礎感官樂園</span><span class="badge-tag green">5 大遊戲已開放</span></div>
+                <h2 style="margin:2px 0; font-size:21px;">🎮 基礎認知與感官互動</h2>
+                <p class="muted stage-portal-desc">聽音拼字、記憶翻牌、英語數理、A–Z 軌跡描寫、雙人同屏對戰</p>
               </div>
               <button class="btn btn-primary btn-lg" data-action="go-stage1">進入樂園 ➜</button>
             </div>
 
             <div class="stage-portal-card stage2">
-              <div class="col" style="gap:4px; flex:1;">
-                <div class="row"><span class="badge-tag green">階段二 · SM-2 核心記憶</span><span class="badge-tag blue">目前 ${fp.currentScoreTier} 分級</span></div>
-                <h2 style="margin:2px 0; font-size:22px;">📇 黃金分階目標單字卡</h2>
-                <p class="muted" style="margin:0; font-size:13px;">450 ➔ 600 ➔ 750 ➔ 850 少年英語達人畢業皇冠（今日 ${todayDone}/${todayTotal} 張 · 完了領 +30 🧀）</p>
-                <div class="progress-track" style="max-width:340px; margin-top:4px;"><div class="progress-fill" style="width:${Math.round((todayDone / todayTotal) * 100)}%;"></div></div>
+              <div class="col" style="gap:3px; flex:1;">
+                <div class="row" style="flex-wrap:wrap;">
+                  <span class="badge-tag green">階段二 · SM-2 核心記憶</span>
+                  <span class="badge-tag blue">目前 ${fp.currentScoreTier} 分級</span>
+                  <span class="badge-tag ${s2Available ? '' : 'green'}">${s2Available ? '待領 +30 🧀' : '✅ 今日獎勵已領'}</span>
+                </div>
+                <h2 style="margin:2px 0; font-size:21px;">📇 黃金分階目標單字卡</h2>
+                <p class="muted stage-portal-desc">450 ➔ 600 ➔ 750 ➔ 850 達人皇冠（今日 ${todayDone}/${todayTotal} 張 · 主動回想解鎖）</p>
+                <div class="progress-track" style="max-width:340px; margin-top:2px;"><div class="progress-fill" style="width:${Math.round((todayDone / todayTotal) * 100)}%;"></div></div>
               </div>
               <button class="btn btn-leaf btn-lg" data-action="go-stage2">開始抽卡 ➜</button>
             </div>
 
             <div class="stage-portal-card stage3">
-              <div class="col" style="gap:4px;">
-                <div class="row"><span class="badge-tag blue">階段三 · 文法積木工坊</span><span class="badge-tag purple">2 大時態搶先玩</span></div>
-                <h2 style="margin:2px 0; font-size:22px;">🧱 六大時態積木拼組工坊</h2>
-                <p class="muted" style="margin:0; font-size:14px;">直連 ${dbStats.byPos.verb} 個資料庫動詞三態＋顏色積木＋貓頭鷹 Ollie 即時糾錯</p>
+              <div class="col" style="gap:3px;">
+                <div class="row" style="flex-wrap:wrap;"><span class="badge-tag blue">階段三 · 文法積木工坊</span><span class="badge-tag purple">6 大時態全解鎖</span></div>
+                <h2 style="margin:2px 0; font-size:21px;">🧱 六大時態積木拼組工坊</h2>
+                <p class="muted stage-portal-desc">直連 ${dbStats.byPos.verb} 個資料庫動詞三態＋受詞積木＋貓頭鷹 Ollie 引導式糾錯</p>
               </div>
               <button class="btn btn-sky btn-lg" data-action="go-stage3">拼組造句 ➜</button>
             </div>
@@ -298,15 +490,15 @@
         const opts = traits[key].map((opt) => {
           const val = opt.hex || opt.id;
           const active = appearance[key] === val;
-          return `<button class="btn btn-sm ${active ? 'btn-primary' : 'btn-soft'}" style="padding:5px 10px; font-size:13px;" data-action="${actionName}" data-trait="${key}" data-val="${val}">
+          return `<button class="btn btn-sm trait-opt-btn ${active ? 'btn-primary' : 'btn-soft'}" data-action="${actionName}" data-trait="${key}" data-val="${val}">
             ${opt.hex ? `<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${opt.hex};border:1px solid #3B2818;"></span>` : ''}
             ${opt.label}
           </button>`;
         }).join('');
-        const spanStyle = key === 'furColor' ? 'grid-column: 1 / -1;' : '';
-        return `<div style="${spanStyle} background:#FFFBF2; border:2px solid #FDE68A; border-radius:14px; padding:8px 10px;"><div style="font-weight:800; font-size:13px; margin-bottom:5px;">${labels[key]}</div><div class="row" style="flex-wrap:wrap; gap:6px;">${opts}</div></div>`;
+        const cls = key === 'furColor' ? 'trait-box trait-box-full' : 'trait-box';
+        return `<div class="${cls}"><div style="font-weight:800; font-size:13px; margin-bottom:5px;">${labels[key]}</div><div class="row" style="flex-wrap:wrap; gap:6px;">${opts}</div></div>`;
       }).join('');
-      return `<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">${blocks}</div>`;
+      return `<div class="traits-grid">${blocks}</div>`;
     }
 
     _renderCustomizerModal(profile) {
@@ -510,10 +702,34 @@
           </div>`;
       } else if (profile) {
         const st = profile.screenTime;
+        const fp = profile.flashcardProgress;
         const tier5On = profile.parentSettings.tier5Unlocked;
+        const childTiers = [450, 600, 750, 850];
+        const unlockedList = Array.isArray(fp.unlockedTiers) ? fp.unlockedTiers : [450];
+        const allTiersUnlocked = childTiers.every((t) => unlockedList.includes(t));
+        const availableTiers = tier5On ? [...childTiers, 900] : childTiers;
+
         bodyHtml = `
           <div class="col">
-            <div class="row-between" style="padding:12px; border:2px solid #E2E8F0; border-radius:14px;">
+            <div class="row-between" style="padding:12px; border:2px solid #E2E8F0; border-radius:14px; flex-wrap:wrap; gap:10px;">
+              <div>
+                <strong>🎯 家長／測試快速分級切換與全分級解鎖</strong>
+                <div class="muted" style="font-size:12px;">
+                  目前分級：<strong>${fp.currentScoreTier} 分</strong> ｜ 已解鎖：${unlockedList.join(' / ')}
+                </div>
+              </div>
+              <div class="row" style="flex-wrap:wrap; gap:6px;">
+                ${availableTiers.map((t) => `
+                  <button class="btn btn-sm ${fp.currentScoreTier === t ? 'btn-primary' : 'btn-soft'}"
+                    data-action="parent-set-tier" data-tier="${t}">${t}${t === 900 ? '+' : ''}</button>`).join('')}
+                <button class="btn btn-sm ${allTiersUnlocked ? 'btn-leaf' : 'btn-sky'}" data-action="parent-unlock-all-tiers">
+                  ${allTiersUnlocked ? '🔓 已解鎖全分級 (點此恢復漸進)' : '🔓 一鍵解鎖 450–850 全分級'}
+                </button>
+                <button class="btn btn-sm btn-soft" data-action="parent-start-placement">🎯 重測 5 題定級</button>
+              </div>
+            </div>
+
+            <div class="row-between" style="padding:12px; border:2px solid #E2E8F0; border-radius:14px; flex-wrap:wrap; gap:10px;">
               <div>
                 <strong>🔒 Tier 5 (900+ 成人商務字庫) 解鎖開關</strong>
                 <div class="muted" style="font-size:12px;">兒童模式預設封存艱澀商業字彙；國中以上進階學習者可於此開啟。</div>
@@ -523,17 +739,17 @@
               </button>
             </div>
 
-            <div class="row-between" style="padding:12px; border:2px solid #E2E8F0; border-radius:14px;">
+            <div class="row-between" style="padding:12px; border:2px solid #E2E8F0; border-radius:14px; flex-wrap:wrap; gap:10px;">
               <div>
                 <strong>⏱️ 每日螢幕時間上限（今日已用 ${Math.floor(st.usedSecondsToday / 60)} 分 ${st.usedSecondsToday % 60} 秒）</strong>
                 <div class="muted" style="font-size:12px;">目前上限：${st.dailyLimitMinutes} 分鐘</div>
               </div>
-              <div class="row">
+              <div class="row" style="flex-wrap:wrap;">
                 ${[15, 30, 45, 60].map((m) => `<button class="btn btn-sm ${st.dailyLimitMinutes === m ? 'btn-primary' : 'btn-soft'}" data-action="set-screentime" data-min="${m}">${m} 分</button>`).join('')}
               </div>
             </div>
 
-            <div class="row-between" style="padding:12px; border:2px solid #E2E8F0; border-radius:14px;">
+            <div class="row-between" style="padding:12px; border:2px solid #E2E8F0; border-radius:14px; flex-wrap:wrap; gap:10px;">
               <div>
                 <strong>🥶 8 天連勝凍結搞笑動畫測試／預覽（AC-04）</strong>
                 <div class="muted" style="font-size:12px;">檢視斷簽消耗護盾時 Pip 臉色發青、流鼻涕與發抖的解凍動畫。</div>
@@ -615,10 +831,107 @@
         this.app.storage.createProfile(name, this.draftAppearance || {});
         this.draftAppearance = null;
         this.draftName = '';
-        this.app.currentView = 'lobby';
+        this.startPlacementTest();
+        this.app.currentView = 'placement';
         Audio.audioSynth.playVictory();
         this.app.render();
         return true;
+      }
+
+      if (action === 'placement-speak') {
+        Audio.ttsManager.speak(el.dataset.word);
+        return true;
+      }
+
+      if (action === 'placement-skip' && profile) {
+        profile.flashcardProgress.currentScoreTier = 450;
+        profile.flashcardProgress.unlockedTiers = [450];
+        profile.flashcardProgress.todaySession.cardIds = [];
+        profile.placementCompleted = true;
+        this.placementSession = null;
+        this.app.storage.save();
+        this.app.currentView = 'lobby';
+        this.app.showToast(`🐭 歡迎 ${profile.name}！已從 450 基礎啟航級開始冒險！`);
+        return true;
+      }
+
+      if (action === 'placement-answer' && profile && this.placementSession) {
+        const s = this.placementSession;
+        if (s.locked || s.finished) return true;
+        const q = s.questions[s.index];
+        if (!q) return true;
+
+        s.locked = true;
+        q.answeredId = el.dataset.id;
+        q.isCorrect = q.answeredId === q.target.id;
+        if (q.isCorrect) {
+          s.score += 1;
+          Audio.audioSynth.playCorrect();
+        } else {
+          Audio.audioSynth.playWrong();
+        }
+        this.app.render();
+
+        setTimeout(() => {
+          if (!this.placementSession) return;
+          if (s.index + 1 < s.questions.length) {
+            s.index += 1;
+            s.locked = false;
+            const nextQ = s.questions[s.index];
+            if (nextQ) Audio.ttsManager.speak(nextQ.target.word);
+          } else {
+            s.finished = true;
+            s.locked = false;
+            let recTier = 450;
+            if (s.score === 3) recTier = 600;
+            else if (s.score === 4) recTier = 750;
+            else if (s.score >= 5) recTier = 850;
+            const unlocked = [450, 600, 750, 850].filter((t) => t <= recTier);
+            s.recommendedTier = recTier;
+            s.unlockedTiers = unlocked;
+
+            profile.flashcardProgress.currentScoreTier = recTier;
+            profile.flashcardProgress.unlockedTiers = Array.from(
+              new Set([...(profile.flashcardProgress.unlockedTiers || [450]), ...unlocked])
+            ).sort((a, b) => a - b);
+            profile.flashcardProgress.todaySession.cardIds = [];
+            profile.placementCompleted = true;
+            this.app.storage.save();
+            Audio.audioSynth.playVictory();
+          }
+          this.app.render();
+        }, 550);
+        return true;
+      }
+
+      if (action === 'placement-finish' && profile) {
+        const tier = (this.placementSession && this.placementSession.recommendedTier) || profile.flashcardProgress.currentScoreTier;
+        this.placementSession = null;
+        this.app.currentView = 'lobby';
+        this.app.showToast(`🎉 歡迎 ${profile.name}！已定級為 ${tier} 分級，開始冒險吧！`);
+        return true;
+      }
+
+      if (action === 'lobby-go-quest') {
+        const target = el.dataset.target || '';
+        if (target === 'stage2') {
+          this.app.currentView = 'stage2';
+          this.app.render();
+          return true;
+        }
+        if (target === 'stage3') {
+          this.app.currentView = 'stage3';
+          this.app.render();
+          return true;
+        }
+        if (target.startsWith('stage1:')) {
+          const mode = target.split(':')[1];
+          this.app.currentView = 'stage1';
+          this.app.stage1.mode = 'hub';
+          const handled = this.app.stage1.handleAction(`s1-start-${mode}`, el);
+          if (!handled) this.app.render();
+          return true;
+        }
       }
 
       if (action === 'select-family-profile') {
@@ -854,6 +1167,51 @@
             this.app.render();
           })
           .catch((err) => this.app.showToast(`❌ 匯入失敗：${err.message}`));
+        return true;
+      }
+
+      if (action === 'parent-set-tier' && profile) {
+        const tier = Number(el.dataset.tier);
+        if (tier === 900 && !profile.parentSettings.tier5Unlocked) return true;
+        const fp = profile.flashcardProgress;
+        fp.currentScoreTier = tier;
+        const childTiers = [450, 600, 750, 850];
+        const unlockedSet = new Set(Array.isArray(fp.unlockedTiers) ? fp.unlockedTiers : [450]);
+        childTiers.filter((t) => t <= tier).forEach((t) => unlockedSet.add(t));
+        fp.unlockedTiers = Array.from(unlockedSet).sort((a, b) => a - b);
+        if (fp.todaySession) fp.todaySession.cardIds = [];
+        Audio.audioSynth.playClick();
+        this.app.storage.save();
+        this.app.showToast(`🎯 已切換至 ${tier}${tier === 900 ? '+' : ''} 分級！`);
+        return true;
+      }
+
+      if (action === 'parent-unlock-all-tiers' && profile) {
+        const fp = profile.flashcardProgress;
+        const allChild = [450, 600, 750, 850];
+        const current = Array.isArray(fp.unlockedTiers) ? fp.unlockedTiers : [450];
+        const isAll = allChild.every((t) => current.includes(t));
+        if (isAll) {
+          fp.unlockedTiers = [450];
+          if (fp.currentScoreTier > 450 && fp.currentScoreTier < 900) {
+            fp.currentScoreTier = 450;
+            if (fp.todaySession) fp.todaySession.cardIds = [];
+          }
+          this.app.showToast('🔒 已恢復漸進式分級解鎖（前一級掌握達 60% 解鎖）');
+        } else {
+          fp.unlockedTiers = [450, 600, 750, 850];
+          this.app.showToast('🔓 已一鍵解鎖 450–850 全部兒童分級！');
+        }
+        Audio.audioSynth.playClick();
+        this.app.storage.save();
+        return true;
+      }
+
+      if (action === 'parent-start-placement' && profile) {
+        this.activeModal = null;
+        this.startPlacementTest();
+        this.app.currentView = 'placement';
+        this.app.render();
         return true;
       }
 

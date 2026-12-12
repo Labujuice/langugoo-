@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "targetTotalWords": 7000,
+  "updatedAt": "2026-12-12",
+  "shards": [
+    {
+      "packId": "shard_450_daily_v1",
+      "title": "450 分日常核心擴充包 (Daily Life Shard)",
+      "tier": 450,
+      "version": "1.0.0",
+      "wordCount": 100,
+      "url": "data/shards/shard_450_daily.json"
+    },
+    {
+      "packId": "shard_600_life_v1",
+      "title": "600 分生活探索擴充包 (Explorer Life Shard)",
+      "tier": 600,
+      "version": "1.0.0",
+      "wordCount": 90,
+      "url": "data/shards/shard_600_life.json"
+    },
+    {
+      "packId": "shard_750_world_v1",
+      "title": "750 分世界視野擴充包 (Builder World Shard)",
+      "tier": 750,
+      "version": "1.0.0",
+      "wordCount": 90,
+      "url": "data/shards/shard_750_world.json"
+    },
+    {
+      "packId": "shard_850_master_v1",
+      "title": "850 分少年達人擴充包 (Champion Master Shard)",
+      "tier": 850,
+      "version": "1.0.0",
+      "wordCount": 80,
+      "url": "data/shards/shard_850_master.json"
+    }
+  ]
+}

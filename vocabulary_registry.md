@@ -1,199 +1,559 @@
 # Langugoo 450–850 分階核心列管單字總冊 (`vocabulary_registry.md`)
 
 > 本文件由 `scripts/vocab_db_tool.mjs` 與資料庫 `VocabDB` 自動同步生成與校驗，嚴格遵守 Master PRD v2.2 第三章四大列管規範。
-> **總字庫目標**：`7000 字`（目前資料庫首批已列管：`160 字`，內建核心 135 字 ＋ 擴充包 25 字）。
+> **總字庫目標**：`7000 字`（目前已列管：`520 字` ＝ 內建核心 135 字 ＋ 分片字庫 360 字 ＋ 擴充包 25 字）。
 
 ## 分階規模與進度總覽
 
 | 分數分級 | 定位 | 當前已列管數 | 最終目標數 | 狀態 |
 | --- | --- | ---: | ---: | --- |
-| **450 分 (Tier 1)** | 兒童基礎啟航級 Starter | 55 | 1200 | ✅ 預設起點（含擴充包） |
-| **600 分 (Tier 2)** | 生活應用級 Explorer | 30 | 1300 | ✅ 兒童開放 |
-| **750 分 (Tier 3)** | 進階表達級 Builder | 30 | 2000 | ✅ 兒童開放 |
-| **850 分 (Tier 4)** | 少年英語達人滿級 Champion | 30 | 2000 | ✅ 80% 掌握頒發皇冠 |
+| **450 分 (Tier 1)** | 兒童基礎啟航級 Starter | 155 | 1200 | ✅ 預設起點（含分片與擴充包） |
+| **600 分 (Tier 2)** | 生活應用級 Explorer | 120 | 1300 | ✅ 60% 掌握解鎖 |
+| **750 分 (Tier 3)** | 進階表達級 Builder | 120 | 2000 | ✅ 60% 掌握解鎖 |
+| **850 分 (Tier 4)** | 少年英語達人滿級 Champion | 110 | 2000 | ✅ 80% 掌握頒發皇冠 |
 | **900+ 分 (Tier 5)** | 成人商務封存庫 Archive | 15 | 500 | 🔒 兒童模式預設封存 |
 
-## 450 分 — 基礎啟航級 (Starter)（共 55 字）
+## 450 分 — 基礎啟航級 (Starter)（共 155 字）
 
-| 列管編號 (`id`) | 單字 | 詞性 / 音標 | 中文釋義 | 動詞三態 (`base / past / p.p. / V-ing`) | 字義關聯插畫場景 (`illustrationSpec`) | 雙語情境例句 |
-| --- | --- | --- | --- | --- | --- | --- |
-| `w_450_apple` | **apple** | `noun` /ˈæp.əl/ | 蘋果 | — | [meadow] Pip 與 Bella 在草地一起看紅蘋果 | Pip gives Bella a sweet red apple. — Pip 送給 Bella 一顆香甜的紅蘋果。 |
-| `w_450_banana` | **banana** | `noun` /bəˈnæn.ə/ | 香蕉 | — | [kitchen] Pip 與 Benny 在廚房分享黃色香蕉 | Benny peels a yellow banana for lunch. — Benny 午餐時剝了一根黃色香蕉。 |
-| `w_450_cheese` | **cheese** | `noun` /tʃiːz/ | 起司 | — | [kitchen] Pip 開心地抱著金黃色起司 | Pip loves eating golden cheese every morning. — Pip 每天早上都喜歡吃金黃色的起司。 |
-| `w_450_cat` | **cat** | `noun` /kæt/ | 貓咪 | — | [meadow] 貓咪 Leo 在草地上揮手 | Our orange cat Leo chases a butterfly. — 我們的橘色貓咪 Leo 追著蝴蝶跑。 |
-| `w_450_dog` | **dog** | `noun` /dɔːɡ/ | 小狗 | — | [meadow] 草地上開心地搖尾巴的小狗 | The friendly dog wags its tail happily. — 友善的小狗開心地搖著尾巴。 |
-| `w_450_bird` | **bird** | `noun` /bɜːrd/ | 小鳥 | — | [forest] 小鳥在森林樹梢唱歌 | A little blue bird sings in the tall tree. — 一隻藍色小鳥在高高的樹上唱歌。 |
-| `w_450_fish` | **fish** | `noun` /fɪʃ/ | 魚 | — | [ocean] 藍色海裡吹泡泡的小魚 | The orange fish swims in the clear water. — 橘色的小魚在清澈的水裡游泳。 |
-| `w_450_sun` | **sun** | `noun` /sʌn/ | 太陽 | — | [meadow] 溫暖的太陽照耀著向日葵草地 | The bright sun shines in the blue sky. — 明亮的太陽在藍藍的天空中閃耀。 |
-| `w_450_moon` | **moon** | `noun` /muːn/ | 月亮 | — | [night] Pip 與 Ollie 在星空下看彎彎的月亮 | We see a glowing yellow moon at night. — 我們在夜晚看到一輪發光的黃月亮。 |
-| `w_450_water` | **water** | `noun` /ˈwɔː.tər/ | 水 | — | [kitchen] Pip 倒了一杯清涼的水 | Please drink plenty of fresh water after running. — 跑完步後請多喝新鮮的水。 |
-| `w_450_book` | **book** | `noun` /bʊk/ | 書本 | — | [classroom] Pip 與 Ollie 一起翻開圖畫書 | Pip reads a colorful picture book in class. — Pip 在教室裡讀一本彩色圖畫書。 |
-| `w_450_school` | **school** | `noun` /skuːl/ | 學校 | — | [classroom] Pip 與 Leo 揹書包去學校上學 | Pip walks to school with his friend Leo. — Pip 和好朋友 Leo 一起走路上學。 |
-| `w_450_friend` | **friend** | `noun` /frend/ | 朋友 | — | [meadow] Pip 與兔子 Bella 手牽手成為好朋友 | Bella is my best friend in Langugoo town. — Bella 是我在 Langugoo 小鎮最好的朋友。 |
-| `w_450_family` | **family** | `noun` /ˈfæm.əl.i/ | 家人 | — | [kitchen] 溫馨的家裡大家團聚在一起 | My family eats dinner together every evening. — 我的家人每天晚上一起吃晚餐。 |
-| `w_450_happy` | **happy** | `adj` /ˈhæp.i/ | 開心的 | — | [meadow] Pip 與 Leo 開懷大笑跳躍 | Pip feels very happy on his birthday! — Pip 在生日這天感到非常開心！ |
-| `w_450_big` | **big** | `adj` /bɪɡ/ | 大的 | — | [meadow] 大大的大象和小小的 Pip 形成對比 | Benny carries a big box of tasty apples. — Benny 抱著一個裝滿美味蘋果的大箱子。 |
-| `w_450_small` | **small** | `adj` /smɔːl/ | 小的 | — | [meadow] 小巧可愛的草莓在 Pip 手裡 | Pip holds a small strawberry in his paws. — Pip 用小爪子拿著一顆小小的草莓。 |
-| `w_450_red` | **red** | `adj` /red/ | 紅色的 | — | [meadow] 天空中飄著紅色氣球 | Bella holds a bright red balloon. — Bella 拿著一顆鮮豔的紅色氣球。 |
-| `w_450_blue` | **blue** | `adj` /bluː/ | 藍色的 | — | [ocean] 藍色的海浪與藍色帽子 | Pip wears his favorite blue baseball cap. — Pip 戴著他最喜歡的藍色棒球帽。 |
-| `w_450_share` | **share** | `verb` /ʃer/ | 分享 | share / shared / shared / sharing | [kitchen] Pip 把起司切一半分享給 Benny | Pip and Benny share a yummy piece of cheese. — Pip 和 Benny 一起分享美味的起司。 |
-| `w_450_run` | **run** | `verb` /rʌn/ | 跑步 | run / ran / run / running | [meadow] Pip 在草地上迎風奔跑 | Pip and Leo run across the green park. — Pip 和 Leo 在綠色公園裡跑步。 |
-| `w_450_jump` | **jump** | `verb` /dʒʌmp/ | 跳躍 | jump / jumped / jumped / jumping | [meadow] Pip 學兔子 Bella 向上跳高高 | Bella and Pip jump over the tiny puddle. — Bella 和 Pip 一起跳過小水窪。 |
-| `w_450_eat` | **eat** | `verb` /iːt/ | 吃 | eat / ate / eaten / eating | [kitchen] Pip 與 Benny 在餐桌大口吃披薩 | We eat warm vegetable soup in the kitchen. — 我們在廚房裡吃熱呼呼的蔬菜湯。 |
-| `w_450_drink` | **drink** | `verb` /drɪŋk/ | 喝 | drink / drank / drunk / drinking | [kitchen] Pip 拿著吸管喝新鮮牛奶 | Pip drinks a glass of cold milk before bed. — Pip 睡前會喝一杯冰牛奶。 |
-| `w_450_sleep` | **sleep** | `verb` /sliːp/ | 睡覺 | sleep / slept / slept / sleeping | [night] 月亮出來了，Pip 蓋上棉被睡覺 | The tired kitten sleeps under a soft blanket. — 累壞的小貓在柔軟的毯子下睡覺。 |
-| `w_450_read` | **read** | `verb` /riːd/ | 閱讀 | read / read / read / reading | [classroom] Ollie 戴眼鏡陪 Pip 閱讀故事書 | Pip reads three short English stories today. — Pip 今天讀了三篇簡短的英文故事。 |
-| `w_450_write` | **write** | `verb` /raɪt/ | 寫字 | write / wrote / written / writing | [classroom] Pip 握著鉛筆在筆記本寫下字母 | I write my name neatly on the notebook. — 我整齊地在筆記本上寫下我的名字。 |
-| `w_450_play` | **play** | `verb` /pleɪ/ | 玩耍 | play / played / played / playing | [meadow] Pip 和 Leo 在公園踢足球玩耍 | Children play soccer together after school. — 小朋友放學後一起踢足球玩耍。 |
-| `w_450_smile` | **smile** | `verb` /smaɪl/ | 微笑 | smile / smiled / smiled / smiling | [meadow] Pip 對著相機露出甜甜的微笑 | Bella smiles warmly when she sees her friends. — Bella 看到朋友時露出溫暖的微笑。 |
-| `w_450_walk` | **walk** | `verb` /wɔːk/ | 走路 | walk / walked / walked / walking | [forest] Pip 與 Benny 在森林步道散步 | They walk slowly along the sunny forest path. — 他們沿著陽光灑落的森林小徑慢慢散步。 |
-| `w_450_rabbit` | **rabbit** | `noun` /ˈræb.ɪt/ | 兔子 | — | [meadow] 長耳朵的兔子 Bella 啃著胡蘿蔔 | A white rabbit hops happily on the grass. — 一隻小白兔在草地上開心地跳躍。 |
-| `w_450_bear` | **bear** | `noun` /ber/ | 熊 | — | [forest] 小熊 Benny 抱著最喜歡的蜂蜜罐 | The brown bear Benny loves sweet honey. — 棕色小熊 Benny 最愛吃甜甜的蜂蜜。 |
-| `w_450_owl` | **owl** | `noun` /aʊl/ | 貓頭鷹 | — | [night] 貓頭鷹 Ollie 夜晚在樹枝上看月亮 | A wise owl sits quietly on the high branch. — 一隻聰明的貓頭鷹安靜地坐在高枝上。 |
-| `w_450_frog` | **frog** | `noun` /frɔːɡ/ | 青蛙 | — | [forest] 綠色青蛙蹲在大荷葉上呱呱叫 | The green frog jumps onto a big lotus leaf. — 綠色小青蛙跳到一片大荷葉上。 |
-| `w_450_duck` | **duck** | `noun` /dʌk/ | 鴨子 | — | [ocean] 黃色小鴨排隊在水面游水 | Three yellow ducks swim across the pond. — 三隻小黃鴨游過池塘。 |
-| `w_450_tree` | **tree** | `noun` /triː/ | 大樹 | — | [meadow] 茂盛的綠色大樹遮住太陽提供陰涼 | Pip rests under the cool green tree. — Pip 在涼爽的綠樹下乘涼休息。 |
-| `w_450_flower` | **flower** | `noun` /ˈflaʊ.ər/ | 花朵 | — | [meadow] 粉紅花朵吸引蜜蜂在草地盛開 | Bella smells a pink flower in the garden. — Bella 在花園裡聞一朵粉紅色的花。 |
-| `w_450_rain` | **rain** | `noun` /reɪn/ | 雨；雨水 | — | [meadow] 撐起黃色雨傘迎接清涼的小雨 | Pip opens his yellow umbrella in the rain. — Pip 在雨中撐開他的黃色雨傘。 |
-| `w_450_snow` | **snow** | `noun` /snoʊ/ | 雪；雪花 | — | [mountain] Pip 與 Benny 在白雪堆裡堆雪人 | Soft white snow covers the winter hill. — 鬆軟的白雪覆蓋了冬天的山丘。 |
-| `w_450_star` | **star** | `noun` /stɑːr/ | 星星 | — | [night] 夜空中一閃一閃亮晶晶的星星 | Look at that shining star in the night sky! — 看看夜空中那顆閃耀的星星！ |
-| `w_450_butterfly` | **butterfly** | `noun` /ˈbʌt̬.ər.flaɪ/ | 蝴蝶 | — | [meadow] 美麗蝴蝶停在黃色花瓣上 | A blue butterfly lands on a yellow daisy. — 一隻藍色蝴蝶停在黃色雛菊上。 |
-| `w_450_bee` | **bee** | `noun` /biː/ | 蜜蜂 | — | [meadow] 勤勞小蜜蜂嗡嗡嗡採花蜜 | The busy bee collects sweet nectar from flowers. — 忙碌的小蜜蜂從花朵採集甜美的花蜜。 |
-| `w_450_turtle` | **turtle** | `noun` /ˈtɜːr.t̬əl/ | 烏龜 | — | [ocean] 慢吞吞的小烏龜爬上沙灘曬太陽 | A baby turtle crawls slowly toward the ocean. — 一隻小烏龜慢慢爬向大海。 |
-| `w_450_whale` | **whale** | `noun` /weɪl/ | 鯨魚 | — | [ocean] 巨大藍鯨在海面噴出高高的水柱 | The friendly whale sprays water high into the air. — 友善的鯨魚把水柱高高噴向空中。 |
-| `w_450_grass` | **grass** | `noun` /ɡræs/ | 青草；草地 | — | [meadow] 柔軟翠綠的草地上露出可愛腳印 | The green grass feels soft under our feet. — 綠色的草地踩起來好柔軟。 |
-| `w_450_wind` | **wind** | `noun` /wɪnd/ | 風 | — | [meadow] 涼風吹起風車與風箏轉呀轉 | The cool autumn wind blows the orange leaves. — 涼爽的秋風吹動著橘色樹葉。 |
-| `w_450_dance` | **dance** | `verb` /dæns/ | 跳舞 | dance / danced / danced / dancing | [meadow] Pip 和 Bella 隨著音樂擺動跳舞 | Pip and Bella dance happily to the music. — Pip 和 Bella 跟著音樂開心地跳舞。 |
-| `w_450_wash` | **wash** | `verb` /wɑːʃ/ | 清洗；洗手 | wash / washed / washed / washing | [kitchen] 用肥皂搓出好多泡泡洗乾淨手 | Always wash your paws before eating cheese! — 吃起司前一定要洗乾淨小手爪喔！ |
-| `w_450_help` | **help** | `verb` /help/ | 幫忙 | help / helped / helped / helping | [kitchen] Pip 幫忙 Benny 一起搬起沉重的水果籃 | Pip helps Benny carry the heavy apple basket. — Pip 幫忙 Benny 提重重的蘋果籃。 |
-| `w_450_laugh` | **laugh** | `verb` /læf/ | 大笑 | laugh / laughed / laughed / laughing | [meadow] 聽到搞笑故事大家都哈哈大笑 | Everyone laughs at Pip’s funny shivering face! — 大家看到 Pip 搞笑的發抖臉都哈哈大笑！ |
-| `w_450_clean` | **clean** | `adj` /kliːn/ | 乾淨的 | — | [classroom] 擦得閃閃發亮一塵不染的桌面 | Our classroom table looks bright and clean. — 我們教室的桌子看起來既明亮又乾淨。 |
-| `w_450_fast` | **fast** | `adj` /fæst/ | 快速的 | — | [meadow] 像閃電一樣飛奔的快速小貓 Leo | Leo is a very fast runner on sports day. — Leo 在運動會上是個跑得非常快的選手。 |
-| `w_450_sweet` | **sweet** | `adj` /swiːt/ | 甜的；可愛的 | — | [kitchen] 淋上蜂蜜的香甜紅草莓 | These ripe summer strawberries are very sweet. — 這些熟透的夏天草莓吃起來非常甜。 |
-| `w_450_cute` | **cute** | `adj` /kjuːt/ | 可愛的 | — | [meadow] 眨著亮晶晶大眼睛的超可愛表情 | Pip looks super cute in his new red beret! — Pip 戴上新的紅貝雷帽看起來超可愛！ |
-| `w_450_yellow` | **yellow** | `adj` /ˈjel.oʊ/ | 黃色的 | — | [meadow] 陽光下金黃燦爛的向日葵花田 | Cheese and sunflowers are bright yellow. — 起司和向日葵都是亮晶晶的黃色。 |
+| 列管編號 (`id`) | 單字 | 詞性 / 音標 | 中文釋義 | 動詞變化 (`base / past / p.p. / V-ing / 3rd`) | Stage 3 受詞片語 (`objects`) | 字義關聯插畫場景 (`illustrationSpec`) | 雙語情境例句 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `w_450_apple` | **apple** | `noun` /ˈæp.əl/ | 蘋果 | — | — | [meadow] Pip 與 Bella 在草地一起看紅蘋果 | Pip gives Bella a sweet red apple. — Pip 送給 Bella 一顆香甜的紅蘋果。 |
+| `w_450_banana` | **banana** | `noun` /bəˈnæn.ə/ | 香蕉 | — | — | [kitchen] Pip 與 Benny 在廚房分享黃色香蕉 | Benny peels a yellow banana for lunch. — Benny 午餐時剝了一根黃色香蕉。 |
+| `w_450_cheese` | **cheese** | `noun` /tʃiːz/ | 起司 | — | — | [kitchen] Pip 開心地抱著金黃色起司 | Pip loves eating golden cheese every morning. — Pip 每天早上都喜歡吃金黃色的起司。 |
+| `w_450_cat` | **cat** | `noun` /kæt/ | 貓咪 | — | — | [meadow] 貓咪 Leo 在草地上揮手 | Our orange cat Leo chases a butterfly. — 我們的橘色貓咪 Leo 追著蝴蝶跑。 |
+| `w_450_dog` | **dog** | `noun` /dɔːɡ/ | 小狗 | — | — | [meadow] 草地上開心地搖尾巴的小狗 | The friendly dog wags its tail happily. — 友善的小狗開心地搖著尾巴。 |
+| `w_450_bird` | **bird** | `noun` /bɜːrd/ | 小鳥 | — | — | [forest] 小鳥在森林樹梢唱歌 | A little blue bird sings in the tall tree. — 一隻藍色小鳥在高高的樹上唱歌。 |
+| `w_450_fish` | **fish** | `noun` /fɪʃ/ | 魚 | — | — | [ocean] 藍色海裡吹泡泡的小魚 | The orange fish swims in the clear water. — 橘色的小魚在清澈的水裡游泳。 |
+| `w_450_sun` | **sun** | `noun` /sʌn/ | 太陽 | — | — | [meadow] 溫暖的太陽照耀著向日葵草地 | The bright sun shines in the blue sky. — 明亮的太陽在藍藍的天空中閃耀。 |
+| `w_450_moon` | **moon** | `noun` /muːn/ | 月亮 | — | — | [night] Pip 與 Ollie 在星空下看彎彎的月亮 | We see a glowing yellow moon at night. — 我們在夜晚看到一輪發光的黃月亮。 |
+| `w_450_water` | **water** | `noun` /ˈwɔː.tər/ | 水 | — | — | [kitchen] Pip 倒了一杯清涼的水 | Please drink plenty of fresh water after running. — 跑完步後請多喝新鮮的水。 |
+| `w_450_book` | **book** | `noun` /bʊk/ | 書本 | — | — | [classroom] Pip 與 Ollie 一起翻開圖畫書 | Pip reads a colorful picture book in class. — Pip 在教室裡讀一本彩色圖畫書。 |
+| `w_450_school` | **school** | `noun` /skuːl/ | 學校 | — | — | [classroom] Pip 與 Leo 揹書包去學校上學 | Pip walks to school with his friend Leo. — Pip 和好朋友 Leo 一起走路上學。 |
+| `w_450_friend` | **friend** | `noun` /frend/ | 朋友 | — | — | [meadow] Pip 與兔子 Bella 手牽手成為好朋友 | Bella is my best friend in Langugoo town. — Bella 是我在 Langugoo 小鎮最好的朋友。 |
+| `w_450_family` | **family** | `noun` /ˈfæm.əl.i/ | 家人 | — | — | [kitchen] 溫馨的家裡大家團聚在一起 | My family eats dinner together every evening. — 我的家人每天晚上一起吃晚餐。 |
+| `w_450_happy` | **happy** | `adj` /ˈhæp.i/ | 開心的 | — | — | [meadow] Pip 與 Leo 開懷大笑跳躍 | Pip feels very happy on his birthday! — Pip 在生日這天感到非常開心！ |
+| `w_450_big` | **big** | `adj` /bɪɡ/ | 大的 | — | — | [meadow] 大大的大象和小小的 Pip 形成對比 | A big gentle elephant stands beside tiny Pip. — 一隻大大的溫馴大象站在小小的 Pip 旁邊。 |
+| `w_450_small` | **small** | `adj` /smɔːl/ | 小的 | — | — | [meadow] 小巧可愛的草莓在 Pip 手裡 | Pip holds a small strawberry in his paws. — Pip 用小爪子拿著一顆小小的草莓。 |
+| `w_450_red` | **red** | `adj` /red/ | 紅色的 | — | — | [meadow] 天空中飄著紅色氣球 | Bella holds a bright red balloon. — Bella 拿著一顆鮮豔的紅色氣球。 |
+| `w_450_blue` | **blue** | `adj` /bluː/ | 藍色的 | — | — | [ocean] 藍色的海浪與藍色帽子 | Pip wears his favorite blue baseball cap. — Pip 戴著他最喜歡的藍色棒球帽。 |
+| `w_450_share` | **share** | `verb` /ʃer/ | 分享 | share / shared / shared / sharing / shares | a piece of cheese · some fresh apples · colorful toys | [kitchen] Pip 把起司切一半分享給 Benny | Pip and Benny share a yummy piece of cheese. — Pip 和 Benny 一起分享美味的起司。 |
+| `w_450_run` | **run** | `verb` /rʌn/ | 跑步 | run / ran / run / running / runs | across the green park · around the playground · along the sunny path | [meadow] Pip 在草地上迎風奔跑 | Pip and Leo run across the green park. — Pip 和 Leo 在綠色公園裡跑步。 |
+| `w_450_jump` | **jump** | `verb` /dʒʌmp/ | 跳躍 | jump / jumped / jumped / jumping / jumps | over the small puddle · onto the soft mat · into the pile of leaves | [meadow] Pip 學兔子 Bella 向上跳高高 | Bella and Pip jump over the tiny puddle. — Bella 和 Pip 一起跳過小水窪。 |
+| `w_450_eat` | **eat** | `verb` /iːt/ | 吃 | eat / ate / eaten / eating / eats | warm cheese pizza · fresh fruit salad · sweet red apples | [kitchen] Pip 與 Benny 在餐桌大口吃披薩 | Pip and Benny eat warm cheese pizza in the kitchen. — Pip 和 Benny 在廚房吃熱呼呼的起司披薩。 |
+| `w_450_drink` | **drink** | `verb` /drɪŋk/ | 喝 | drink / drank / drunk / drinking / drinks | a glass of cold milk · fresh apple juice · plenty of clean water | [kitchen] Pip 拿著吸管喝新鮮牛奶 | Pip drinks a glass of cold milk before bed. — Pip 睡前會喝一杯冰牛奶。 |
+| `w_450_sleep` | **sleep** | `verb` /sliːp/ | 睡覺 | sleep / slept / slept / sleeping / sleeps | in a soft bed · under a warm blanket · on a cozy pillow | [night] 月亮出來了，Pip 蓋上棉被睡覺 | The tired kitten sleeps under a soft blanket. — 累壞的小貓在柔軟的毯子下睡覺。 |
+| `w_450_read` | **read** | `verb` /riːd/ | 閱讀 | read / read / read / reading / reads | a picture book · three short stories · a funny comic | [classroom] Ollie 戴眼鏡陪 Pip 閱讀故事書 | Pip reads three short English stories today. — Pip 今天讀了三篇簡短的英文故事。 |
+| `w_450_write` | **write** | `verb` /raɪt/ | 寫字 | write / wrote / written / writing / writes | three new words · a short thank-you note · a neat story | [classroom] Pip 握著鉛筆在筆記本寫下字母 | I write my name neatly in my notebook. — 我整齊地在筆記本上寫下我的名字。 |
+| `w_450_play` | **play** | `verb` /pleɪ/ | 玩耍 | play / played / played / playing / plays | a fun soccer game · board games with friends · music on the drum | [meadow] Pip 和 Leo 在公園踢足球玩耍 | Children play soccer together after school. — 小朋友放學後一起踢足球玩耍。 |
+| `w_450_smile` | **smile** | `verb` /smaɪl/ | 微笑 | smile / smiled / smiled / smiling / smiles | at good friends · for the class photo · with a happy heart | [meadow] Pip 對著相機露出甜甜的微笑 | Bella smiles warmly when she sees her friends. — Bella 看到朋友時露出溫暖的微笑。 |
+| `w_450_walk` | **walk** | `verb` /wɔːk/ | 走路 | walk / walked / walked / walking / walks | along the forest path · to school with friends · around the quiet pond | [forest] Pip 與 Benny 在森林步道散步 | They walk slowly along the sunny forest path. — 他們沿著陽光灑落的森林小徑慢慢散步。 |
+| `w_450_bread` | **bread** | `noun` /bred/ | 麵包 | — | — | [kitchen] 桌上剛烤好的香噴噴吐司麵包 | Pip puts butter on warm bread for breakfast. — Pip 早餐在熱呼呼的麵包上塗奶油。 |
+| `w_450_milk` | **milk** | `noun` /mɪlk/ | 牛奶 | — | — | [kitchen] 一杯香濃白牛奶配餅乾 | Leo drinks fresh milk with his morning cookies. — Leo 早上配著餅乾喝新鮮牛奶。 |
+| `w_450_egg` | **egg** | `noun` /eɡ/ | 雞蛋 | — | — | [kitchen] 籃子裡圓滾滾的白色雞蛋 | Mom cooks a sunny egg in the frying pan. — 媽媽在平底鍋裡煎了一顆太陽蛋。 |
+| `w_450_cake` | **cake** | `noun` /keɪk/ | 蛋糕 | — | — | [kitchen] 插著蠟燭的草莓奶油蛋糕 | Bella shares a sweet birthday cake with Pip. — Bella 和 Pip 一起分享甜甜的生日蛋糕。 |
+| `w_450_rice` | **rice** | `noun` /raɪs/ | 米飯 | — | — | [kitchen] 冒著熱氣的白米飯碗 | We eat a warm bowl of rice at dinner. — 我們晚餐吃一碗熱騰騰的白米飯。 |
+| `w_450_juice` | **juice** | `noun` /dʒuːs/ | 果汁 | — | — | [kitchen] 用吸管喝冰涼的橘子果汁 | This cold orange juice tastes very fresh. — 這杯冰柳橙汁喝起來非常新鮮。 |
+| `w_450_cup` | **cup** | `noun` /kʌp/ | 杯子 | — | — | [kitchen] 印有小星星圖案的陶瓷杯 | Pip holds a yellow cup with both paws. — Pip 用雙爪捧著一個黃色杯子。 |
+| `w_450_spoon` | **spoon** | `noun` /spuːn/ | 湯匙 | — | — | [kitchen] 放在玉米濃湯碗旁的銀色湯匙 | Use a clean spoon to eat your warm soup. — 用乾淨的湯匙喝你的熱湯。 |
+| `w_450_table` | **table** | `noun` /ˈteɪ.bəl/ | 桌子 | — | — | [kitchen] 擺滿水果點心的木頭餐桌 | Fresh apples sit on the round wooden table. — 新鮮蘋果擺在圓圓的木頭桌子上。 |
+| `w_450_chair` | **chair** | `noun` /tʃer/ | 椅子 | — | — | [classroom] 教室書桌前的可愛小椅子 | Please push your chair under the desk nicely. — 請把你的椅子好好推回書桌底下。 |
+| `w_450_bed` | **bed** | `noun` /bed/ | 床 | — | — | [night] 鋪著雲朵棉被的舒適小床 | Pip goes to bed at nine o'clock every night. — Pip 每天晚上九點準時上床睡覺。 |
+| `w_450_door` | **door** | `noun` /dɔːr/ | 門 | — | — | [city] 漆成亮黃色的木頭大門 | Benny knocks politely on the wooden front door. — Benny 有禮貌地輕敲木頭前門。 |
+| `w_450_window` | **window** | `noun` /ˈwɪn.doʊ/ | 窗戶 | — | — | [meadow] 陽光從敞開的窗戶照進房間 | Look out the window at the sunny garden! — 往窗外看看那座陽光普照的花園！ |
+| `w_450_house` | **house** | `noun` /haʊs/ | 房子 | — | — | [meadow] 紅色屋頂與煙囪的溫馨小屋 | Pip lives in a cozy house near the park. — Pip 住在公園旁邊一間溫馨的房子裡。 |
+| `w_450_room` | **room** | `noun` /ruːm/ | 房間 | — | — | [kitchen] 擺滿玩具與故事書的整潔房間 | Leo keeps his bedroom tidy and bright. — Leo 把他的臥室整理得乾淨又明亮。 |
+| `w_450_bag` | **bag** | `noun` /bæɡ/ | 袋子；書包 | — | — | [classroom] 裝著課本和蘋果的手提袋 | Bella puts her crayons inside her blue bag. — Bella 把她的蠟筆放進藍色袋子裡。 |
+| `w_450_pen` | **pen** | `noun` /pen/ | 原子筆；鋼筆 | — | — | [classroom] 桌上的藍色原子筆與筆記紙 | Ollie writes notes with a blue ink pen. — Ollie 用藍墨水筆寫筆記。 |
+| `w_450_pencil` | **pencil** | `noun` /ˈpen.səl/ | 鉛筆 | — | — | [classroom] 削得尖尖的黃色木頭鉛筆 | Draw a neat circle with your yellow pencil. — 用你的黃色鉛筆畫一個整齊的圓形。 |
+| `w_450_paper` | **paper** | `noun` /ˈpeɪ.pər/ | 紙張 | — | — | [classroom] 桌上一疊潔白平坦的圖畫紙 | Fold the colored paper to make a small boat. — 把色紙摺起來做成一艘小船。 |
+| `w_450_clock` | **clock** | `noun` /klɑːk/ | 時鐘 | — | — | [classroom] 掛在教室牆上的大圓時鐘 | The classroom clock shows eight thirty now. — 教室的時鐘現在顯示八點半。 |
+| `w_450_hat` | **hat** | `noun` /hæt/ | 帽子 | — | — | [meadow] 戴上遮陽草帽去草地野餐 | Pip wears a cute straw hat in the sunshine. — Pip 在陽光下戴著一頂可愛草帽。 |
+| `w_450_shoe` | **shoe** | `noun` /ʃuː/ | 鞋子 | — | — | [meadow] 綁好鞋帶準備跑步的運動鞋 | Tie each running shoe before the race starts. — 比賽開始前把每隻運動鞋綁好鞋帶。 |
+| `w_450_coat` | **coat** | `noun` /koʊt/ | 外套；大衣 | — | — | [mountain] 下雪天穿上的保暖厚外套 | Put on your warm coat before going outside. — 出門前先穿上你溫暖的外套。 |
+| `w_450_shirt` | **shirt** | `noun` /ʃɜːrt/ | 襯衫；上衣 | — | — | [city] 疊得整齊的條紋藍上衣 | Leo wears a clean white shirt to school. — Leo 穿著乾淨的白色襯衫去上學。 |
+| `w_450_ball` | **ball** | `noun` /bɔːl/ | 球 | — | — | [meadow] 草地上彈跳的彩色皮球 | Kick the round ball across the green field. — 把圓球踢過綠色的草地。 |
+| `w_450_kite` | **kite** | `noun` /kaɪt/ | 風箏 | — | — | [meadow] 乘著微風飄揚的長尾巴風箏 | Pip holds the string of a red paper kite. — Pip 牽著一個紅色紙風箏的線。 |
+| `w_450_toy` | **toy** | `noun` /tɔɪ/ | 玩具 | — | — | [kitchen] 玩具箱裡的小熊玩偶與積木 | Put every toy back into the wooden box. — 把每一個玩具放回木頭箱子裡。 |
+| `w_450_bus` | **bus** | `noun` /bʌs/ | 公車；巴士 | — | — | [city] 載小朋友去學校的黃色校車 | The yellow school bus stops at the corner. — 黃色校車停在街角。 |
+| `w_450_car` | **car** | `noun` /kɑːr/ | 汽車 | — | — | [city] 行駛在陽光街道上的紅色小汽車 | Dad drives a blue car down the quiet street. — 爸爸開著藍色汽車經過安靜的街道。 |
+| `w_450_bike` | **bike** | `noun` /baɪk/ | 腳踏車 | — | — | [meadow] 鈴鐺響叮噹的兩輪腳踏車 | Pip rides his small bike around the park. — Pip 騎著他的小腳踏車繞公園一圈。 |
+| `w_450_boat` | **boat** | `noun` /boʊt/ | 小船 | — | — | [ocean] 在平靜藍色湖面滑行的小木船 | Benny rows a wooden boat across the lake. — Benny 划著木頭小船渡過湖面。 |
+| `w_450_ship` | **ship** | `noun` /ʃɪp/ | 大船；輪船 | — | — | [ocean] 乘風破浪航向大海的白色大船 | A giant white ship sails across the deep sea. — 一艘巨大的白色輪船航行在大海上。 |
+| `w_450_park` | **park** | `noun` /pɑːrk/ | 公園 | — | — | [meadow] 有溜滑梯與大樹的快樂公園 | Friends meet at the sunny park after lunch. — 朋友們午餐後在陽光公園見面。 |
+| `w_450_garden` | **garden** | `noun` /ˈɡɑːr.dən/ | 花園；菜園 | — | — | [meadow] 種滿鬱金香與小番茄的美麗花園 | Bella waters bright tulips in her garden. — Bella 在她的花園裡幫鮮豔的鬱金香澆水。 |
+| `w_450_hand` | **hand** | `noun` /hænd/ | 手 | — | — | [classroom] 熱情舉手打招呼的小手掌 | Raise your hand when you know the answer. — 當你知道答案時請舉手。 |
+| `w_450_foot` | **foot** | `noun` /fʊt/ | 腳 | — | — | [meadow] 踩在軟綿綿草地上的可愛小腳丫 | Pip taps one foot to the happy music. — Pip 隨著快樂的音樂輕輕踏著腳。 |
+| `w_450_eye` | **eye** | `noun` /aɪ/ | 眼睛 | — | — | [meadow] 閃閃發亮仔細觀察世界的大眼睛 | Ollie winks one big eye with a smile. — Ollie 微笑著眨了眨一隻大眼睛。 |
+| `w_450_ear` | **ear** | `noun` /ɪr/ | 耳朵 | — | — | [meadow] 豎起長長耳朵仔細聽聲音的 Bella | Bella lifts each long ear to hear the bird. — Bella 豎起長耳朵聽小鳥唱歌。 |
+| `w_450_nose` | **nose** | `noun` /noʊz/ | 鼻子 | — | — | [meadow] 用粉紅小鼻子聞花朵香味 | Pip wiggles his little pink nose near cheese. — Pip 靠近起司時會動動他的粉紅小鼻子。 |
+| `w_450_mouth` | **mouth** | `noun` /maʊθ/ | 嘴巴 | — | — | [kitchen] 張開嘴巴準備吃甜美草莓 | Open your mouth wide at the friendly dentist. — 在親切的牙醫那裡把嘴巴張大大。 |
+| `w_450_face` | **face** | `noun` /feɪs/ | 臉龐 | — | — | [kitchen] 早上洗完臉清爽亮晶晶的笑臉 | Wash your face with cool water every morning. — 每天早上用清涼的水洗臉。 |
+| `w_450_head` | **head** | `noun` /hed/ | 頭 | — | — | [meadow] 戴著棒球帽點頭說好的小頭 | Pip nods his head to say yes. — Pip 點點頭表示同意。 |
+| `w_450_boy` | **boy** | `noun` /bɔɪ/ | 男孩 | — | — | [classroom] 揹書包開朗揮手的小男孩 | The cheerful boy waves to his teacher. — 這位開朗的小男孩向老師揮手。 |
+| `w_450_girl` | **girl** | `noun` /ɡɜːrl/ | 女孩 | — | — | [meadow] 拿著彩色畫筆微笑的小女孩 | The little girl paints a sunny rainbow. — 小女孩畫了一道陽光彩虹。 |
+| `w_450_baby` | **baby** | `noun` /ˈbeɪ.bi/ | 嬰兒；小寶寶 | — | — | [kitchen] 在搖籃裡咯咯笑的可愛小寶寶 | The cute baby giggles at the red rattle. — 可愛的小寶寶看著紅色搖鈴咯咯笑。 |
+| `w_450_open` | **open** | `verb` /ˈoʊ.pən/ | 打開 | open / opened / opened / opening / opens | the picture book · the wooden door · a gift box | [classroom] 打開魔法故事書準備閱讀 | Pip opens the colorful storybook on his desk. — Pip 打開書桌上的彩色故事書。 |
+| `w_450_close` | **close** | `verb` /kloʊz/ | 關上 | close / closed / closed / closing / closes | the classroom window · the heavy door · the wooden box | [kitchen] 輕輕關上木門與窗戶 | Please close the window when the wind blows. — 起風時請把窗戶關起來。 |
+| `w_450_sit` | **sit** | `verb` /sɪt/ | 坐下 | sit / sat / sat / sitting / sits | on the soft mat · on a wooden chair · under the green tree | [classroom] 端正坐在小椅子上專心聽課 | Students sit quietly on the soft reading mat. — 學生們安靜地坐在柔軟的閱讀墊上。 |
+| `w_450_stand` | **stand** | `verb` /stænd/ | 站立 | stand / stood / stood / standing / stands | in a neat line · near the front door · beside best friends | [classroom] 挺直身體排成整齊的隊伍 | We stand in a neat line before lunch. — 午餐前我們站成一排整齊的隊伍。 |
+| `w_450_look` | **look** | `verb` /lʊk/ | 看 | look / looked / looked / looking / looks | at the bright rainbow · at the picture book · out the window | [meadow] 抬頭專注看著天空美麗彩虹 | Look at the bright rainbow above the hill! — 看看山丘上方那道明亮的彩虹！ |
+| `w_450_listen` | **listen** | `verb` /ˈlɪs.ən/ | 聆聽 | listen / listened / listened / listening / listens | to the English song · to Ollie’s story · to sweet bird sounds | [classroom] 專心聆聽音樂與故事 | Pip listens carefully to the cheerful English song. — Pip 專心聆聽這首輕快的英文歌。 |
+| `w_450_talk` | **talk** | `verb` /tɔːk/ | 說話；聊天 | talk / talked / talked / talking / talks | with happy classmates · about favorite books · during snack time | [meadow] Pip 與 Bella 在草地開心聊天 | Friends talk happily together during snack time. — 朋友們在點心時間開心地聊天。 |
+| `w_450_speak` | **speak** | `verb` /spiːk/ | 說；講 | speak / spoke / spoken / speaking / speaks | clear English words · softly in class · with a warm smile | [classroom] 拿著麥克風清楚說出英文單字 | Pip speaks clear English words with Ollie. — Pip 和 Ollie 一起說出清晰的英文單字。 |
+| `w_450_love` | **love** | `verb` /lʌv/ | 喜愛；愛 | love / loved / loved / loving / loves | golden cheese snacks · kind family members · bedtime picture books | [meadow] 冒出粉紅愛心的溫暖擁抱 | We love reading bedtime stories with our family. — 我們喜歡和家人一起讀睡前故事。 |
+| `w_450_like` | **like** | `verb` /laɪk/ | 喜歡 | like / liked / liked / liking / likes | sweet red apples · playing soccer games · sunny spring days | [kitchen] 比出大拇指表示超喜歡這份點心 | Benny likes sweet red strawberries very much. — Benny 非常喜歡香甜的紅草莓。 |
+| `w_450_want` | **want** | `verb` /wɑːnt/ | 想要 | want / wanted / wanted / wanting / wants | a warm cheese sandwich · a new picture book · a blue balloon | [kitchen] 眼睛閃閃發光看著想吃的杯子蛋糕 | Pip wants a yummy cheese sandwich for lunch. — Pip 午餐想要吃一份美味的起司三明治。 |
+| `w_450_need` | **need** | `verb` /niːd/ | 需要 | need / needed / needed / needing / needs | fresh clean water · a yellow umbrella · a sharp pencil | [meadow] 下雨天出門需要一把黃雨傘 | You need a yellow umbrella in the heavy rain. — 在大雨中你需要一把黃色雨傘。 |
+| `w_450_give` | **give** | `verb` /ɡɪv/ | 給予 | give / gave / given / giving / gives | a small gift box · a warm friendly hug · some sweet bananas | [meadow] 雙手遞上小禮物送給好朋友 | Leo gives Bella a bright pink flower. — Leo 送給 Bella 一朵鮮豔的粉紅花。 |
+| `w_450_take` | **take** | `verb` /teɪk/ | 拿；帶走 | take / took / taken / taking / takes | a small water bottle · a colorful notebook · one sweet cookie | [classroom] 出門前拿好水壺放進書包 | Remember to take your water bottle to class. — 記得把你的水壺帶去教室。 |
+| `w_450_make` | **make** | `verb` /meɪk/ | 製作；做 | make / made / made / making / makes | a paper airplane · sweet fruit salad · a birthday card | [classroom] 用色紙和剪刀做一張手工卡片 | Bella makes a colorful birthday card for Leo. — Bella 做了一張彩色生日卡片給 Leo。 |
+| `w_450_come` | **come** | `verb` /kʌm/ | 來 | come / came / come / coming / comes | to the sunny park · home before dinner · into the classroom | [meadow] 揮手邀請朋友一起來公園玩 | Please come to our picnic on Sunday! — 星期天請來參加我們的野餐吧！ |
+| `w_450_go` | **go** | `verb` /ɡoʊ/ | 去；走 | go / went / gone / going / goes | to the school library · on a nature walk · to the green park | [city] 揹著背包踏出門準備出發去學校 | Pip and Benny go to the library together. — Pip 和 Benny 一起去圖書館。 |
+| `w_450_see` | **see** | `verb` /siː/ | 看見 | see / saw / seen / seeing / sees | a bright yellow moon · two cute ducks · colorful butterflies | [night] 抬頭仰望夜空看見閃亮星星 | We see bright silver stars in the night sky. — 我們在夜空中看見閃亮的銀色星星。 |
+| `w_450_hear` | **hear** | `verb` /hɪr/ | 聽見 | hear / heard / heard / hearing / hears | a happy bird song · the gentle rain · the school bell | [forest] 在森林裡聽見小鳥清脆的叫聲 | Can you hear the little bird singing outside? — 你聽得見外面小鳥在唱歌嗎？ |
+| `w_450_stop` | **stop** | `verb` /stɑːp/ | 停止 | stop / stopped / stopped / stopping / stops | at the red light · near the big tree · to look both ways | [city] 紅燈亮起乖乖停在斑馬線前 | Cars stop safely at the bright red light. — 汽車在亮起紅燈時安全停下來。 |
+| `w_450_start` | **start** | `verb` /stɑːrt/ | 開始 | start / started / started / starting / starts | the fun spelling game · a new storybook · morning class on time | [classroom] 揮下起跑旗準備開始新遊戲 | Let's start our fun English game right now! — 我們現在就開始好玩的英文遊戲吧！ |
+| `w_450_wait` | **wait** | `verb` /weɪt/ | 等待 | wait / waited / waited / waiting / waits | at the bus stop · for best friends · patiently in line | [city] 在公車站牌下有耐心地排隊等候 | Benny waits patiently at the school bus stop. — Benny 有耐心地在校車站等待。 |
+| `w_450_find` | **find** | `verb` /faɪnd/ | 找到 | find / found / found / finding / finds | a shiny gold coin · the missing pencil · a pretty sea shell | [ocean] 在沙灘上驚喜找到閃亮貝殼 | Bella finds a pretty pink shell on the beach. — Bella 在沙灘上找到一個漂亮的粉紅貝殼。 |
+| `w_450_keep` | **keep** | `verb` /kiːp/ | 保持；保存 | keep / kept / kept / keeping / keeps | the classroom tidy · shiny stickers safe · a warm smile | [classroom] 把心愛的貼紙好好收在寶盒裡 | Pip keeps his gold stickers in a safe box. — Pip 把他的金色貼紙好好保存在盒子裡。 |
+| `w_450_put` | **put** | `verb` /pʊt/ | 放；擺放 | put / put / put / putting / puts | books on the shelf · toys in the basket · a cap on | [classroom] 把讀完的故事書放回書架上 | Put your picture books back on the shelf. — 把你的圖畫書放回書架上。 |
+| `w_450_show` | **show** | `verb` /ʃoʊ/ | 展示；給看 | show / showed / shown / showing / shows | a colorful drawing · the new toy car · a friendly smile | [classroom] 開心地向全班展示自己的畫作 | Leo shows his rainbow painting to the class. — Leo 向全班展示他的彩虹畫作。 |
+| `w_450_clap` | **clap** | `verb` /klæp/ | 拍手 | clap / clapped / clapped / clapping / claps | both hands happily · to the beat · for great friends | [classroom] 大家一起開心拍手歡呼 | Everyone claps happily after the puppet show. — 木偶劇結束後大家都開心地拍手。 |
+| `w_450_good` | **good** | `adj` /ɡʊd/ | 好的；棒的 | — | — | [classroom] 考卷拿到大金星的優異表現 | Pip did a very good job on his spelling quiz! — Pip 在拼字小考表現得非常棒！ |
+| `w_450_bad` | **bad** | `adj` /bæd/ | 壞的；糟糕的 | — | — | [city] 突然下大雨打亂野餐的糟糕天氣 | That bad storm kept us inside all afternoon. — 那場糟糕的暴風雨讓我們整個下午都待在室內。 |
+| `w_450_new` | **new** | `adj` /nuː/ | 新的 | — | — | [classroom] 亮晶晶的全新彩色背包 | Bella has a shiny new backpack for school. — Bella 有一個閃亮的新書包去上學。 |
+| `w_450_old` | **old** | `adj` /oʊld/ | 老的；舊的 | — | — | [forest] 森林裡長滿青苔的古老大樹 | Ollie lives in an old oak tree in the woods. — Ollie 住在樹林裡一棵老橡樹上。 |
+| `w_450_hot` | **hot** | `adj` /hɑːt/ | 熱的；炎熱的 | — | — | [kitchen] 剛端上桌冒出白煙的熱湯 | Wait a minute before drinking the hot soup. — 喝熱湯之前先等一下喔。 |
+| `w_450_cold` | **cold** | `adj` /koʊld/ | 冷的；冰涼的 | — | — | [mountain] 雪花飄落讓人直打哆嗦的寒冷冬天 | Wear gloves when the winter wind feels cold. — 冬天風覺得冷的時候要戴上手套。 |
+| `w_450_tall` | **tall** | `adj` /tɔːl/ | 高的 | — | — | [meadow] 脖子長長、站得比樹還高的長頸鹿 | A tall giraffe eats leaves from the high branch. — 高高的長頸鹿吃著高枝上的樹葉。 |
+| `w_450_short` | **short** | `adj` /ʃɔːrt/ | 短的；矮的 | — | — | [classroom] 畫了好多次變短短的小鉛筆 | Pip reads a short story before taking a nap. — Pip 午睡前讀一篇短短的故事。 |
+| `w_450_long` | **long** | `adj` /lɔːŋ/ | 長的 | — | — | [meadow] 一條色彩繽紛的長圍巾 | Benny knits a long striped scarf for winter. — Benny 為冬天織了一條長長的條紋圍巾。 |
+| `w_450_round` | **round** | `adj` /raʊnd/ | 圓的 | — | — | [night] 像大盤子一樣又大又圓的滿月 | The full moon looks big and round tonight. — 今晚的滿月看起來又大又圓。 |
+| `w_450_soft` | **soft** | `adj` /sɔːft/ | 柔軟的 | — | — | [night] 像雲朵一樣柔軟蓬鬆的枕頭 | Leo rests his head on a soft white pillow. — Leo 把頭靠在柔軟的白色枕頭上。 |
+| `w_450_hard` | **hard** | `adj` /hɑːrd/ | 堅硬的；困難的 | — | — | [mountain] 山坡上一塊堅硬的大石頭 | A turtle wears a hard shell on its back. — 烏龜背上背著一個堅硬的殼。 |
+| `w_450_loud` | **loud** | `adj` /laʊd/ | 大聲的 | — | — | [meadow] 咚咚咚敲出響亮鼓聲的大鼓 | The big drum makes a loud boom in the parade. — 大鼓在遊行中發出響亮的咚咚聲。 |
+| `w_450_kind` | **kind** | `adj` /kaɪnd/ | 親切的；善良的 | — | — | [meadow] 善良地把雨傘分給淋雨的小鳥 | Benny is always kind to little forest animals. — Benny 對森林裡的小動物總是很親切。 |
+| `w_450_nice` | **nice** | `adj` /naɪs/ | 美好的；友善的 | — | — | [meadow] 微風徐徐令人心情愉快的晴朗天氣 | What a nice sunny morning for a picnic! — 多麼適合野餐的美好晴朗早晨啊！ |
+| `w_450_fun` | **fun** | `adj` /fʌn/ | 有趣的；好玩的 | — | — | [meadow] 彩色氣球與旋轉木馬的好玩遊樂園 | Playing word games with friends is super fun! — 和朋友一起玩單字遊戲超級好玩！ |
+| `w_450_green` | **green** | `adj` /ɡriːn/ | 綠色的 | — | — | [forest] 森林裡一片翠綠的幸運草地 | Three green leaves grow on the tiny sprout. — 小嫩芽上長出三片綠色的葉子。 |
+| `w_450_pink` | **pink** | `adj` /pɪŋk/ | 粉紅色的 | — | — | [meadow] 春天盛開的粉紅色櫻花花瓣 | Bella wears a pretty pink ribbon on her ear. — Bella 在耳朵上戴著一條漂亮的粉紅緞帶。 |
+| `w_450_white` | **white** | `adj` /waɪt/ | 白色的 | — | — | [meadow] 藍天上純淨潔白的雲朵與小羊 | Fluffy white clouds float slowly in the sky. — 蓬鬆的白雲在天空中慢慢飄動。 |
+| `w_450_black` | **black** | `adj` /blæk/ | 黑色的 | — | — | [night] 閃亮夜空與魔術師的黑禮帽 | The little puppy has one black spot on its ear. — 這隻小狗耳朵上有一塊黑色斑點。 |
+| `w_450_now` | **now** | `adv` /naʊ/ | 現在 | — | — | [classroom] 指針正指著此刻現在的鐘面 | It is time to eat lunch right now. — 現在正是吃午餐的時候了。 |
+| `w_450_today` | **today** | `adv` /təˈdeɪ/ | 今天 | — | — | [meadow] 日曆上圈出太陽閃耀的今天 | We have a fun music class today! — 我們今天有一堂好玩的音樂課！ |
+| `w_450_here` | **here** | `adv` /hɪr/ | 在這裡 | — | — | [meadow] Bella 指著身旁的草地說就在這裡 | Come sit right here beside me on the grass. — 來坐在我旁邊這裡的草地上吧。 |
+| `w_450_there` | **there** | `adv` /ðer/ | 在那裡 | — | — | [forest] 指著遠方樹梢上那隻藍小鳥 | Look over there near the tall pine tree! — 看那邊靠近高大松樹的地方！ |
+| `w_450_well` | **well** | `adv` /wel/ | 很好地；熟練地 | — | — | [classroom] 彈吉他彈得非常棒拿到好評 | Leo plays his new guitar very well. — Leo 的新吉他彈得非常好。 |
+| `w_450_very` | **very** | `adv` /ˈver.i/ | 非常 | — | — | [meadow] 豎起大拇指表示超級無敵滿意 | This golden cheese tastes very delicious! — 這塊金黃色起司吃起來非常美味！ |
+| `w_450_soon` | **soon** | `adv` /suːn/ | 很快地；不久 | — | — | [kitchen] 烤箱計時器叮咚響餅乾很快烤好 | Our warm cookies will be ready very soon. — 我們熱呼呼的餅乾很快就要烤好了。 |
+| `w_450_again` | **again** | `adv` /əˈɡen/ | 再一次 | — | — | [meadow] 好玩到想再玩一次的循環箭頭 | That story was great, please read it again! — 那個故事太棒了，請再讀一次吧！ |
+| `w_450_rabbit` | **rabbit** | `noun` /ˈræb.ɪt/ | 兔子 | — | — | [meadow] 長耳朵的兔子 Bella 啃著胡蘿蔔 | A white rabbit hops happily on the grass. — 一隻小白兔在草地上開心地跳躍。 |
+| `w_450_bear` | **bear** | `noun` /ber/ | 熊 | — | — | [forest] 小熊 Benny 抱著最喜歡的蜂蜜罐 | The brown bear Benny loves sweet honey. — 棕色小熊 Benny 最愛吃甜甜的蜂蜜。 |
+| `w_450_owl` | **owl** | `noun` /aʊl/ | 貓頭鷹 | — | — | [night] 貓頭鷹 Ollie 夜晚在樹枝上看月亮 | A wise owl sits quietly on the high branch. — 一隻聰明的貓頭鷹安靜地坐在高枝上。 |
+| `w_450_frog` | **frog** | `noun` /frɔːɡ/ | 青蛙 | — | — | [forest] 綠色青蛙蹲在大荷葉上呱呱叫 | The green frog jumps onto a big lotus leaf. — 綠色小青蛙跳到一片大荷葉上。 |
+| `w_450_duck` | **duck** | `noun` /dʌk/ | 鴨子 | — | — | [ocean] 黃色小鴨排隊在水面游水 | Three yellow ducks swim across the pond. — 三隻小黃鴨游過池塘。 |
+| `w_450_tree` | **tree** | `noun` /triː/ | 大樹 | — | — | [meadow] 茂盛的綠色大樹遮住太陽提供陰涼 | Pip rests under the cool green tree. — Pip 在涼爽的綠樹下乘涼休息。 |
+| `w_450_flower` | **flower** | `noun` /ˈflaʊ.ər/ | 花朵 | — | — | [meadow] 粉紅花朵吸引蜜蜂在草地盛開 | Bella smells a pink flower in the garden. — Bella 在花園裡聞一朵粉紅色的花。 |
+| `w_450_rain` | **rain** | `noun` /reɪn/ | 雨；雨水 | — | — | [meadow] 撐起黃色雨傘迎接清涼的小雨 | Pip opens his yellow umbrella in the rain. — Pip 在雨中撐開他的黃色雨傘。 |
+| `w_450_snow` | **snow** | `noun` /snoʊ/ | 雪；雪花 | — | — | [mountain] Pip 與 Benny 在白雪堆裡堆雪人 | Soft white snow covers the winter hill. — 鬆軟的白雪覆蓋了冬天的山丘。 |
+| `w_450_star` | **star** | `noun` /stɑːr/ | 星星 | — | — | [night] 夜空中一閃一閃亮晶晶的星星 | Look at that shining star in the night sky! — 看看夜空中那顆閃耀的星星！ |
+| `w_450_butterfly` | **butterfly** | `noun` /ˈbʌt̬.ər.flaɪ/ | 蝴蝶 | — | — | [meadow] 美麗蝴蝶停在黃色花瓣上 | A blue butterfly lands on a yellow daisy. — 一隻藍色蝴蝶停在黃色雛菊上。 |
+| `w_450_bee` | **bee** | `noun` /biː/ | 蜜蜂 | — | — | [meadow] 勤勞小蜜蜂嗡嗡嗡採花蜜 | The busy bee collects sweet nectar from flowers. — 忙碌的小蜜蜂從花朵採集甜美的花蜜。 |
+| `w_450_turtle` | **turtle** | `noun` /ˈtɜːr.t̬əl/ | 烏龜 | — | — | [ocean] 慢吞吞的小烏龜爬上沙灘曬太陽 | A baby turtle crawls slowly toward the ocean. — 一隻小烏龜慢慢爬向大海。 |
+| `w_450_whale` | **whale** | `noun` /weɪl/ | 鯨魚 | — | — | [ocean] 巨大藍鯨在海面噴出高高的水柱 | The friendly whale sprays water high into the air. — 友善的鯨魚把水柱高高噴向空中。 |
+| `w_450_grass` | **grass** | `noun` /ɡræs/ | 青草；草地 | — | — | [meadow] 柔軟翠綠的草地上露出可愛腳印 | The green grass feels soft under our feet. — 綠色的草地踩起來好柔軟。 |
+| `w_450_wind` | **wind** | `noun` /wɪnd/ | 風 | — | — | [meadow] 涼風吹起風車與風箏轉呀轉 | The cool wind lifts Leo’s colorful kite high in the sky. — 涼爽的風把 Leo 的彩色風箏吹上高高的天空。 |
+| `w_450_dance` | **dance** | `verb` /dæns/ | 跳舞 | dance / danced / danced / dancing / dances | to the cheerful music · around the campfire · with happy friends | [meadow] Pip 和 Bella 隨著音樂擺動跳舞 | Pip and Bella dance happily to the music. — Pip 和 Bella 跟著音樂開心地跳舞。 |
+| `w_450_wash` | **wash** | `verb` /wɑːʃ/ | 清洗；洗手 | wash / washed / washed / washing / washes | both small hands · the fresh red apples · sticky paintbrushes | [kitchen] 用肥皂搓出好多泡泡洗乾淨手 | Always wash your paws before eating cheese! — 吃起司前一定要洗乾淨小手爪喔！ |
+| `w_450_help` | **help** | `verb` /help/ | 幫忙 | help / helped / helped / helping / helps | a busy classmate · little animal friends · the friendly teacher | [kitchen] Pip 幫忙 Benny 一起搬起沉重的水果籃 | Pip helps Benny carry the heavy apple basket. — Pip 幫忙 Benny 提重重的蘋果籃。 |
+| `w_450_laugh` | **laugh** | `verb` /læf/ | 大笑 | laugh / laughed / laughed / laughing / laughs | at a funny story · with best friends · at the silly joke | [meadow] 聽到搞笑故事大家都哈哈大笑 | Everyone laughs happily at Pip’s funny animal story! — 大家聽到 Pip 搞笑的動物故事都開懷大笑！ |
+| `w_450_clean` | **clean** | `adj` /kliːn/ | 乾淨的 | — | — | [classroom] 擦得閃閃發亮一塵不染的桌面 | Our classroom table looks bright and clean. — 我們教室的桌子看起來既明亮又乾淨。 |
+| `w_450_fast` | **fast** | `adj` /fæst/ | 快速的 | — | — | [meadow] 像閃電一樣飛奔的快速小貓 Leo | Leo is a very fast runner on sports day. — Leo 在運動會上是個跑得非常快的選手。 |
+| `w_450_sweet` | **sweet** | `adj` /swiːt/ | 甜的；可愛的 | — | — | [kitchen] 淋上蜂蜜的香甜紅草莓 | These ripe summer strawberries are very sweet. — 這些熟透的夏天草莓吃起來非常甜。 |
+| `w_450_cute` | **cute** | `adj` /kjuːt/ | 可愛的 | — | — | [meadow] 眨著亮晶晶大眼睛的超可愛表情 | Pip looks super cute in his new red beret! — Pip 戴上新的紅貝雷帽看起來超可愛！ |
+| `w_450_yellow` | **yellow** | `adj` /ˈjel.oʊ/ | 黃色的 | — | — | [meadow] 陽光下金黃燦爛的向日葵花田 | Cheese and sunflowers are bright yellow. — 起司和向日葵都是亮晶晶的黃色。 |
 
-## 600 分 — 生活應用級 (Explorer)（共 30 字）
+## 600 分 — 生活應用級 (Explorer)（共 120 字）
 
-| 列管編號 (`id`) | 單字 | 詞性 / 音標 | 中文釋義 | 動詞三態 (`base / past / p.p. / V-ing`) | 字義關聯插畫場景 (`illustrationSpec`) | 雙語情境例句 |
-| --- | --- | --- | --- | --- | --- | --- |
-| `w_600_telescope` | **telescope** | `noun` /ˈtel.ə.skoʊp/ | 望遠鏡 | — | [night] Ollie 和 Pip 用望遠鏡看閃亮星星 | Ollie looks at the bright stars through a telescope. — Ollie 透過望遠鏡觀察閃亮的星星。 |
-| `w_600_weather` | **weather** | `noun` /ˈweð.ər/ | 天氣 | — | [meadow] 天空同時呈現晴天與雨雲天氣變化 | The weather is sunny and cool this morning. — 今天早上的天氣晴朗又涼爽。 |
-| `w_600_cloud` | **cloud** | `noun` /klaʊd/ | 雲朵 | — | [meadow] 軟綿綿的白雲飄在藍天上 | A fluffy white cloud floats above the hill. — 一朵蓬鬆的白雲飄在山丘上方。 |
-| `w_600_rainbow` | **rainbow** | `noun` /ˈreɪn.boʊ/ | 彩虹 | — | [meadow] 雨過天晴出現七彩大彩虹 | A colorful rainbow appeared after the light rain. — 下過小雨後天空出現了一道七彩彩虹。 |
-| `w_600_storm` | **storm** | `noun` /stɔːrm/ | 暴風雨 | — | [city] 烏雲閃電與大雨的暴風雨畫面 | We stayed safely indoors during the summer storm. — 夏天的暴風雨來襲時我們安全待在室內。 |
-| `w_600_mountain` | **mountain** | `noun` /ˈmaʊn.tən/ | 高山 | — | [mountain] 覆蓋白雪的壯麗高山 | Benny can see snow on top of the mountain. — Benny 可以看見高山頂上的白雪。 |
-| `w_600_river` | **river** | `noun` /ˈrɪv.ər/ | 河流 | — | [forest] 清澈的河流蜿蜒流過森林 | Clean water flows down the wide river. — 清澈的河水沿著寬闊的河流往下流。 |
-| `w_600_forest` | **forest** | `noun` /ˈfɔːr.ɪst/ | 森林 | — | [forest] 茂密綠樹組成的動物森林 | Many cute animals live inside the green forest. — 許多可愛動物住在綠油油的森林裡。 |
-| `w_600_bicycle` | **bicycle** | `noun` /ˈbaɪ.sɪ.kəl/ | 腳踏車 | — | [city] 戴著安全帽騎乘雙輪腳踏車 | Leo rides his bicycle to the park every Sunday. — Leo 每個星期天都騎腳踏車去公園。 |
-| `w_600_train` | **train** | `noun` /treɪn/ | 火車 | — | [city] 紅色車廂的快速火車駛過車站 | The fast red train arrives at the station on time. — 快速的紅色火車準時抵達車站。 |
-| `w_600_kitchen` | **kitchen** | `noun` /ˈkɪtʃ.ən/ | 廚房 | — | [kitchen] 飄散餅乾香氣的溫馨廚房 | Mom bakes cheese cookies in the warm kitchen. — 媽媽在溫暖的廚房裡烘烤起司餅乾。 |
-| `w_600_backpack` | **backpack** | `noun` /ˈbæk.pæk/ | 雙肩背包 | — | [classroom] 裝滿課本與水壺的可愛後背包 | Pip packs his books and water bottle in his backpack. — Pip 把書本和水壺放進雙肩背包裡。 |
-| `w_600_guitar` | **guitar** | `noun` /ɡɪˈtɑːr/ | 吉他 | — | [meadow] Leo 彈奏木吉他唱出輕快音符 | Leo plays a cheerful song on his wooden guitar. — Leo 用他的木吉他彈奏一首輕快的歌。 |
-| `w_600_borrow` | **borrow** | `verb` /ˈbɑːr.oʊ/ | 借入 | borrow / borrowed / borrowed / borrowing | [classroom] Pip 向貓頭鷹 Ollie 借一本故事書 | May I borrow your ruler for math class? — 我可以借你的尺來上數學課嗎？ |
-| `w_600_climb` | **climb** | `verb` /klaɪm/ | 攀爬 | climb / climbed / climbed / climbing | [mountain] Pip 和 Benny 一步步往上爬山坡 | Pip and Benny climb up the rocky trail carefully. — Pip 和 Benny 小心地沿著石頭步道往上爬。 |
-| `w_600_cook` | **cook** | `verb` /kʊk/ | 烹飪 | cook / cooked / cooked / cooking | [kitchen] 戴廚師帽在鍋子裡煮蔬菜濃湯 | Pip cooks delicious corn soup with Benny. — Pip 和 Benny 一起煮美味的玉米濃湯。 |
-| `w_600_draw` | **draw** | `verb` /drɔː/ | 畫畫 | draw / drew / drawn / drawing | [classroom] Bella 用蠟筆在畫紙上畫彩虹 | Bella draws a bright rainbow with her crayons. — Bella 用蠟筆畫出一道鮮豔的彩虹。 |
-| `w_600_build` | **build** | `verb` /bɪld/ | 建造 | build / built / built / building | [meadow] 用積木建造一座高高的玩具城堡 | They build a tall wooden castle with blocks. — 他們用積木蓋了一座高高的木頭城堡。 |
-| `w_600_explore` | **explore** | `verb` /ɪkˈsplɔːr/ | 探索 | explore / explored / explored / exploring | [forest] 拿著指南針與地圖在森林探險 | The team explores a hidden waterfall in the woods. — 小隊在樹林裡探索一座隱藏的瀑布。 |
-| `w_600_catch` | **catch** | `verb` /kætʃ/ | 接住；抓 | catch / caught / caught / catching | [meadow] Leo 跳起來接住飛過來的棒球 | Leo jumps high to catch the orange ball. — Leo 跳得高高的接住橘色球。 |
-| `w_600_fly` | **fly** | `verb` /flaɪ/ | 飛翔 | fly / flew / flown / flying | [meadow] 風箏與貓頭鷹在藍天高飛 | Our colorful kites fly high in the windy sky. — 我們五顏六色的風箏在有風的天空高飛。 |
-| `w_600_swim` | **swim** | `verb` /swɪm/ | 游泳 | swim / swam / swum / swimming | [ocean] 戴泳鏡開心地在水中游蛙式 | Pip swims like a little fish in the pool. — Pip 在泳池裡像小魚一樣游泳。 |
-| `w_600_bring` | **bring** | `verb` /brɪŋ/ | 帶來 | bring / brought / brought / bringing | [meadow] Bella 提著野餐籃帶點心來聚會 | Please bring your favorite snack to the picnic. — 野餐時請帶上你最喜歡的點心。 |
-| `w_600_sing` | **sing** | `verb` /sɪŋ/ | 唱歌 | sing / sang / sung / singing | [classroom] 拿起麥克風開心地唱歌 | Pip and Bella sing an English song together. — Pip 和 Bella 一起唱一首英文歌。 |
-| `w_600_excited` | **excited** | `adj` /ɪkˈsaɪ.tɪd/ | 興奮的 | — | [meadow] 眼冒星星、雙手高舉的超級興奮表情 | The kids are excited about the weekend field trip. — 孩子們對週末的校外教學感到好興奮。 |
-| `w_600_brave` | **brave** | `adj` /breɪv/ | 勇敢的 | — | [mountain] 戴著勇者披風勇敢跨過吊橋 | The brave little mouse crosses the wooden bridge. — 勇敢的小老鼠走過木頭吊橋。 |
-| `w_600_bright` | **bright** | `adj` /braɪt/ | 明亮的 | — | [night] 夜空與燈泡散發耀眼光芒 | A bright lantern lights up the dark camping tent. — 一盞明亮的提燈照亮了漆黑的露營帳篷。 |
-| `w_600_quiet` | **quiet** | `adj` /ˈkwaɪ.ət/ | 安靜的 | — | [classroom] 圖書館裡輕聲細語安靜看書 | Everyone stays quiet inside the school library. — 每個人在學校圖書館裡都保持安靜。 |
-| `w_600_warm` | **warm** | `adj` /wɔːrm/ | 溫暖的 | — | [kitchen] 圍著圍巾捧著熱可可的溫暖時光 | A warm scarf keeps Pip cozy in winter. — 一條溫暖的圍巾讓 Pip 在冬天覺得好舒服。 |
-| `w_600_early` | **early** | `adv` /ˈɜːr.li/ | 提早地 | — | [meadow] 太陽剛升起就精神飽滿早起出發 | Pip wakes up early to catch the morning bus. — Pip 提早起床去趕早班公車。 |
+| 列管編號 (`id`) | 單字 | 詞性 / 音標 | 中文釋義 | 動詞變化 (`base / past / p.p. / V-ing / 3rd`) | Stage 3 受詞片語 (`objects`) | 字義關聯插畫場景 (`illustrationSpec`) | 雙語情境例句 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `w_600_telescope` | **telescope** | `noun` /ˈtel.ə.skoʊp/ | 望遠鏡 | — | — | [night] Ollie 和 Pip 用望遠鏡看閃亮星星 | Ollie looks at the bright stars through a telescope. — Ollie 透過望遠鏡觀察閃亮的星星。 |
+| `w_600_weather` | **weather** | `noun` /ˈweð.ər/ | 天氣 | — | — | [meadow] 天空同時呈現晴天與雨雲天氣變化 | The weather is sunny and cool this morning. — 今天早上的天氣晴朗又涼爽。 |
+| `w_600_cloud` | **cloud** | `noun` /klaʊd/ | 雲朵 | — | — | [meadow] 軟綿綿的白雲飄在藍天上 | A fluffy white cloud floats above the hill. — 一朵蓬鬆的白雲飄在山丘上方。 |
+| `w_600_rainbow` | **rainbow** | `noun` /ˈreɪn.boʊ/ | 彩虹 | — | — | [meadow] 雨過天晴出現七彩大彩虹 | A colorful rainbow appeared after the light rain. — 下過小雨後天空出現了一道七彩彩虹。 |
+| `w_600_storm` | **storm** | `noun` /stɔːrm/ | 暴風雨 | — | — | [city] 烏雲閃電與大雨的暴風雨畫面 | We stayed safely indoors during the summer storm. — 夏天的暴風雨來襲時我們安全待在室內。 |
+| `w_600_mountain` | **mountain** | `noun` /ˈmaʊn.tən/ | 高山 | — | — | [mountain] 覆蓋白雪的壯麗高山 | Benny can see snow on top of the mountain. — Benny 可以看見高山頂上的白雪。 |
+| `w_600_river` | **river** | `noun` /ˈrɪv.ər/ | 河流 | — | — | [forest] 清澈的河流蜿蜒流過森林 | Clean water flows down the wide river. — 清澈的河水沿著寬闊的河流往下流。 |
+| `w_600_forest` | **forest** | `noun` /ˈfɔːr.ɪst/ | 森林 | — | — | [forest] 茂密綠樹組成的動物森林 | Many cute animals live inside the green forest. — 許多可愛動物住在綠油油的森林裡。 |
+| `w_600_bicycle` | **bicycle** | `noun` /ˈbaɪ.sɪ.kəl/ | 腳踏車 | — | — | [city] 戴著安全帽騎乘雙輪腳踏車 | Leo rides his bicycle to the park every Sunday. — Leo 每個星期天都騎腳踏車去公園。 |
+| `w_600_train` | **train** | `noun` /treɪn/ | 火車 | — | — | [city] 紅色車廂的快速火車駛過車站 | The fast red train arrives at the station on time. — 快速的紅色火車準時抵達車站。 |
+| `w_600_kitchen` | **kitchen** | `noun` /ˈkɪtʃ.ən/ | 廚房 | — | — | [kitchen] 飄散餅乾香氣的溫馨廚房 | Mom bakes cheese cookies in the warm kitchen. — 媽媽在溫暖的廚房裡烘烤起司餅乾。 |
+| `w_600_backpack` | **backpack** | `noun` /ˈbæk.pæk/ | 雙肩背包 | — | — | [classroom] 裝滿課本與水壺的可愛後背包 | Pip packs his books and water bottle in his backpack. — Pip 把書本和水壺放進雙肩背包裡。 |
+| `w_600_guitar` | **guitar** | `noun` /ɡɪˈtɑːr/ | 吉他 | — | — | [meadow] Leo 彈奏木吉他唱出輕快音符 | Leo plays a cheerful song on his wooden guitar. — Leo 用他的木吉他彈奏一首輕快的歌。 |
+| `w_600_borrow` | **borrow** | `verb` /ˈbɑːr.oʊ/ | 借入 | borrow / borrowed / borrowed / borrowing / borrows | an adventure storybook · a wooden ruler · colored markers | [classroom] Pip 向貓頭鷹 Ollie 借一本故事書 | May I borrow this adventure storybook from Ollie? — 我可以向 Ollie 借這本冒險故事書嗎？ |
+| `w_600_climb` | **climb** | `verb` /klaɪm/ | 攀爬 | climb / climbed / climbed / climbing / climbs | up the rocky hill · the wooden ladder · to the treehouse | [mountain] Pip 和 Benny 一步步往上爬山坡 | Pip and Benny climb up the rocky trail carefully. — Pip 和 Benny 小心地沿著石頭步道往上爬。 |
+| `w_600_cook` | **cook** | `verb` /kʊk/ | 烹飪 | cook / cooked / cooked / cooking / cooks | delicious corn soup · warm vegetable pasta · crispy cheese toast | [kitchen] 戴廚師帽在鍋子裡煮蔬菜濃湯 | Pip cooks delicious corn soup with Benny. — Pip 和 Benny 一起煮美味的玉米濃湯。 |
+| `w_600_draw` | **draw** | `verb` /drɔː/ | 畫畫 | draw / drew / drawn / drawing / draws | a bright rainbow · a smiling mouse · a colorful map | [classroom] Bella 用蠟筆在畫紙上畫彩虹 | Bella draws a bright rainbow with her crayons. — Bella 用蠟筆畫出一道鮮豔的彩虹。 |
+| `w_600_build` | **build** | `verb` /bɪld/ | 建造 | build / built / built / building / builds | a tall wooden castle · a cozy birdhouse · a strong paper bridge | [meadow] 用積木建造一座高高的玩具城堡 | They build a tall wooden castle with blocks. — 他們用積木蓋了一座高高的木頭城堡。 |
+| `w_600_explore` | **explore** | `verb` /ɪkˈsplɔːr/ | 探索 | explore / explored / explored / exploring / explores | the quiet green forest · a hidden waterfall · the science museum | [forest] 拿著指南針與地圖在森林探險 | The team explores a hidden waterfall in the woods. — 小隊在樹林裡探索一座隱藏的瀑布。 |
+| `w_600_catch` | **catch** | `verb` /kætʃ/ | 接住；抓 | catch / caught / caught / catching / catches | the orange baseball · a fluttering butterfly · the bouncing ball | [meadow] Leo 跳起來接住飛過來的棒球 | Leo jumps high to catch the orange ball. — Leo 跳得高高的接住橘色球。 |
+| `w_600_fly` | **fly** | `verb` /flaɪ/ | 飛翔 | fly / flew / flown / flying / flies | a colorful kite · a paper airplane · high above the clouds | [meadow] 風箏與貓頭鷹在藍天高飛 | Our colorful kites fly high in the windy sky. — 我們五顏六色的風箏在有風的天空高飛。 |
+| `w_600_swim` | **swim** | `verb` /swɪm/ | 游泳 | swim / swam / swum / swimming / swims | across the clear pool · in the blue ocean · like a little fish | [ocean] 戴泳鏡開心地在水中游蛙式 | Pip swims like a little fish in the pool. — Pip 在泳池裡像小魚一樣游泳。 |
+| `w_600_bring` | **bring** | `verb` /brɪŋ/ | 帶來 | bring / brought / brought / bringing / brings | a picnic basket · fresh fruit snacks · a warm sweater | [meadow] Bella 提著野餐籃帶點心來聚會 | Please bring your favorite snack to the picnic. — 野餐時請帶上你最喜歡的點心。 |
+| `w_600_sing` | **sing** | `verb` /sɪŋ/ | 唱歌 | sing / sang / sung / singing / sings | a cheerful English song · the alphabet tune · with the school choir | [classroom] 拿起麥克風開心地唱歌 | Pip and Bella sing an English song together. — Pip 和 Bella 一起唱一首英文歌。 |
+| `w_600_excited` | **excited** | `adj` /ɪkˈsaɪ.tɪd/ | 興奮的 | — | — | [meadow] 眼冒星星、雙手高舉的超級興奮表情 | The kids are excited about the weekend field trip. — 孩子們對週末的校外教學感到好興奮。 |
+| `w_600_brave` | **brave** | `adj` /breɪv/ | 勇敢的 | — | — | [mountain] 戴著勇者披風勇敢跨過吊橋 | The brave little mouse crosses the wooden bridge. — 勇敢的小老鼠走過木頭吊橋。 |
+| `w_600_bright` | **bright** | `adj` /braɪt/ | 明亮的 | — | — | [night] 夜空與燈泡散發耀眼光芒 | A bright lantern lights up the dark camping tent. — 一盞明亮的提燈照亮了漆黑的露營帳篷。 |
+| `w_600_quiet` | **quiet** | `adj` /ˈkwaɪ.ət/ | 安靜的 | — | — | [classroom] 圖書館裡輕聲細語安靜看書 | Everyone stays quiet inside the school library. — 每個人在學校圖書館裡都保持安靜。 |
+| `w_600_warm` | **warm** | `adj` /wɔːrm/ | 溫暖的 | — | — | [kitchen] 圍著圍巾捧著熱可可的溫暖時光 | A warm scarf keeps Pip cozy in winter. — 一條溫暖的圍巾讓 Pip 在冬天覺得好舒服。 |
+| `w_600_early` | **early** | `adv` /ˈɜːr.li/ | 提早地 | — | — | [meadow] 太陽剛升起就精神飽滿早起出發 | Pip wakes up early to catch the morning bus. — Pip 提早起床去趕早班公車。 |
+| `w_600_breakfast` | **breakfast** | `noun` /ˈbrek.fəst/ | 早餐 | — | — | [kitchen] 早晨餐桌上豐盛的鬆餅與牛奶早餐 | Benny eats warm pancakes and fruit for breakfast. — Benny 早餐吃熱呼呼的鬆餅和水果。 |
+| `w_600_lunch` | **lunch** | `noun` /lʌntʃ/ | 午餐 | — | — | [classroom] 中午打開便當盒享用美味午餐 | The students open their lunch boxes at noon. — 學生們在中午打開他們的午餐盒。 |
+| `w_600_dinner` | **dinner** | `noun` /ˈdɪn.ər/ | 晚餐 | — | — | [kitchen] 傍晚全家圍坐餐桌吃溫馨晚餐 | Pip helps set the table before family dinner. — Pip 在全家吃晚餐前幫忙擺好餐具。 |
+| `w_600_picnic` | **picnic** | `noun` /ˈpɪk.nɪk/ | 野餐 | — | — | [meadow] 草地上鋪著格子布的快樂野餐 | We spread a red blanket for a sunny picnic. — 我們鋪開紅格子毯子享受陽光野餐。 |
+| `w_600_cookie` | **cookie** | `noun` /ˈkʊk.i/ | 餅乾 | — | — | [kitchen] 剛烤好的香脆巧克力豆餅乾 | Pip bakes a sweet chocolate chip cookie for Benny. — Pip 為 Benny 烤了一塊香甜的巧克力豆餅乾。 |
+| `w_600_sandwich` | **sandwich** | `noun` /ˈsæn.dwɪtʃ/ | 三明治 | — | — | [kitchen] 夾著起司與新鮮生菜的美味三明治 | My cheese sandwich has fresh lettuce and tomato. — 我的起司三明治夾著新鮮生菜和番茄。 |
+| `w_600_carrot` | **carrot** | `noun` /ˈker.ət/ | 胡蘿蔔 | — | — | [meadow] 兔子 Bella 最愛的橘色脆胡蘿蔔 | Bella munches a crunchy orange carrot after school. — Bella 放學後大口嚼著清脆的橘色胡蘿蔔。 |
+| `w_600_tomato` | **tomato** | `noun` /təˈmeɪ.toʊ/ | 番茄 | — | — | [meadow] 菜園裡結實累累的紅番茄 | Dad picks a juicy red tomato from our garden. — 爸爸從我們的菜園摘下一顆多汁的紅番茄。 |
+| `w_600_honey` | **honey** | `noun` /ˈhʌn.i/ | 蜂蜜 | — | — | [forest] 小熊 Benny 抱著金黃香甜的蜂蜜罐 | Benny pours golden honey over warm toast. — Benny 把金黃色的蜂蜜淋在熱吐司上。 |
+| `w_600_market` | **market** | `noun` /ˈmɑːr.kɪt/ | 市場；市集 | — | — | [city] 擺滿新鮮蔬果攤位的週末市集 | We buy fresh strawberries at the morning market. — 我們在早市買新鮮的草莓。 |
+| `w_600_bakery` | **bakery** | `noun` /ˈbeɪ.kər.i/ | 麵包店 | — | — | [city] 飄出剛出爐可頌香氣的小鎮麵包店 | The little bakery on Main Street smells wonderful! — 大街上的小麵包店聞起來好香喔！ |
+| `w_600_station` | **station** | `noun` /ˈsteɪ.ʃən/ | 車站 | — | — | [city] 時鐘準時鳴響的快樂火車站 | Passengers wait happily at the sunny train station. — 乘客們在陽光普照的火車站開心等候。 |
+| `w_600_airport` | **airport** | `noun` /ˈer.pɔːrt/ | 機場 | — | — | [city] 飛機準備起飛出發旅行的機場 | Our plane takes off smoothly from the busy airport. — 我們的飛機從繁忙的機場平穩起飛。 |
+| `w_600_ticket` | **ticket** | `noun` /ˈtɪk.ɪt/ | 車票；門票 | — | — | [city] 印有金色星星的火車入場票券 | Keep your train ticket safe inside your pocket. — 把你的火車票安全放進口袋裡。 |
+| `w_600_camera` | **camera** | `noun` /ˈkæm.rə/ | 照相機 | — | — | [meadow] 喀嚓拍下朋友笑臉的復古相機 | Leo takes a clear photo with his yellow camera. — Leo 用他的黃色相機拍了一張清晰的照片。 |
+| `w_600_mirror` | **mirror** | `noun` /ˈmɪr.ər/ | 鏡子 | — | — | [kitchen] 對著圓鏡子戴上漂亮新帽子的 Pip | Pip checks his new red beret in the mirror. — Pip 對著鏡子看看他的新紅貝雷帽。 |
+| `w_600_blanket` | **blanket** | `noun` /ˈblæŋ.kɪt/ | 毛毯；棉被 | — | — | [night] 蓋著暖呼呼格子毛毯看星空 | A soft wool blanket keeps us warm while camping. — 露營時一條柔軟的羊毛毯讓我們保持溫暖。 |
+| `w_600_pillow` | **pillow** | `noun` /ˈpɪl.oʊ/ | 枕頭 | — | — | [night] 鬆軟澎湃的雲朵小枕頭 | This fluffy pillow feels just like a soft cloud. — 這個蓬鬆的枕頭摸起來就像軟綿綿的雲。 |
+| `w_600_umbrella` | **umbrella** | `noun` /ʌmˈbrel.ə/ | 雨傘 | — | — | [city] 下雨天撐著彩虹花色大雨傘 | Carry a bright umbrella when gray clouds appear. — 當烏雲出現時帶把明亮的雨傘出門。 |
+| `w_600_sweater` | **sweater** | `noun` /ˈswet̬.ər/ | 毛衣 | — | — | [mountain] 織有小起司圖案的溫暖毛衣 | Grandma knitted a cozy blue sweater for Pip. — 奶奶為 Pip 織了一件舒適的藍色毛衣。 |
+| `w_600_jacket` | **jacket** | `noun` /ˈdʒæk.ɪt/ | 夾克；短外套 | — | — | [forest] 秋天早晚穿上的輕便防風夾克 | Zip up your green jacket on chilly mornings. — 微涼的早晨把你的綠色夾克拉鍊拉好。 |
+| `w_600_pocket` | **pocket** | `noun` /ˈpɑːk.ɪt/ | 口袋 | — | — | [meadow] 裝著幸運起司金幣的小口袋 | Pip keeps three lucky marbles in his pocket. — Pip 在他的口袋裡放了三顆幸運彈珠。 |
+| `w_600_street` | **street** | `noun` /striːt/ | 街道 | — | — | [city] 乾淨整齊、兩旁種滿行道樹的街道 | Look both ways before crossing the busy street. — 過繁忙的街道前要先看左右兩邊。 |
+| `w_600_corner` | **corner** | `noun` /ˈkɔːr.nər/ | 轉角；角落 | — | — | [city] 街道轉角處的溫馨小書店 | Our favorite bookstore sits on the sunny corner. — 我們最喜歡的書店就在陽光轉角處。 |
+| `w_600_village` | **village** | `noun` /ˈvɪl.ɪdʒ/ | 村莊 | — | — | [mountain] 山腳下寧靜可愛的紅屋頂小村莊 | The peaceful village sits beside a clear river. — 這座寧靜的村莊坐落在清澈的河流旁。 |
+| `w_600_beach` | **beach** | `noun` /biːtʃ/ | 海灘 | — | — | [ocean] 金色沙灘上堆起大沙堡 | We build big sandcastles on the sunny beach. — 我們在陽光海灘上堆大沙堡。 |
+| `w_600_ocean` | **ocean** | `noun` /ˈoʊ.ʃən/ | 海洋 | — | — | [ocean] 海豚與鯨魚悠游的湛藍海洋 | Blue whales swim gracefully across the deep ocean. — 藍鯨優雅地游過深邃的大海。 |
+| `w_600_lake` | **lake** | `noun` /leɪk/ | 湖泊 | — | — | [mountain] 倒映著高山與白雲的平靜湖泊 | Wild ducks rest quietly on the calm mountain lake. — 野鴨安靜地在平靜的山間湖泊休息。 |
+| `w_600_season` | **season** | `noun` /ˈsiː.zən/ | 季節 | — | — | [meadow] 春夏秋冬四季輪替的自然美景 | Spring is Bella's favorite season for planting flowers. — 春天是 Bella 最喜歡種花的季節。 |
+| `w_600_spring` | **spring** | `noun` /sprɪŋ/ | 春天 | — | — | [meadow] 百花齊放、蝴蝶飛舞的溫暖春天 | Colorful flowers bloom everywhere in warm spring. — 在溫暖的春天到處都開滿了彩色花朵。 |
+| `w_600_summer` | **summer** | `noun` /ˈsʌm.ər/ | 夏天 | — | — | [ocean] 吃著冰涼西瓜去海邊玩耍的夏天 | We eat sweet watermelon during hot summer afternoons. — 我們在炎熱的夏天午後吃甜美的西瓜。 |
+| `w_600_autumn` | **autumn** | `noun` /ˈɔː.təm/ | 秋天 | — | — | [forest] 紅橘楓葉紛飛的涼爽秋天 | Orange maple leaves fall gently in crisp autumn. — 橘紅色的楓葉在涼爽的秋天輕輕飄落。 |
+| `w_600_winter` | **winter** | `noun` /ˈwɪn.tər/ | 冬天 | — | — | [mountain] 白雪紛飛堆雪人的快樂冬天 | Children wear warm scarves and hats in winter. — 孩子們在冬天戴上溫暖的圍巾和帽子。 |
+| `w_600_holiday` | **holiday** | `noun` /ˈhɑː.lə.deɪ/ | 假日；節日 | — | — | [city] 掛起彩帶與禮物慶祝快樂假日 | Our whole family travels together during the winter holiday. — 我們全家人會在寒假期間一起去旅行。 |
+| `w_600_hobby` | **hobby** | `noun` /ˈhɑː.bi/ | 興趣；嗜好 | — | — | [classroom] 畫畫、集郵和彈琴等有趣興趣 | Painting nature scenes is Pip's favorite weekend hobby. — 畫自然風景是 Pip 週末最喜歡的興趣。 |
+| `w_600_piano` | **piano** | `noun` /piˈæn.oʊ/ | 鋼琴 | — | — | [classroom] 黑白琴鍵彈出美妙樂曲的鋼琴 | Bella practices a cheerful melody on the piano. — Bella 在鋼琴上練習一首輕快的旋律。 |
+| `w_600_soccer` | **soccer** | `noun` /ˈsɑː.kər/ | 足球 | — | — | [meadow] 草地球場上熱血踢足球射門 | Leo and Pip play soccer with friends after school. — Leo 和 Pip 放學後和朋友一起踢足球。 |
+| `w_600_puzzle` | **puzzle** | `noun` /ˈpʌz.əl/ | 拼圖；謎題 | — | — | [classroom] 動腦拼出完整圖案的彩色拼圖 | We finished a hundred-piece animal puzzle together. — 我們一起完成了一幅一百片的動物拼圖。 |
+| `w_600_letter` | **letter** | `noun` /ˈlet̬.ər/ | 信件；字母 | — | — | [city] 貼上郵票寄給遠方朋友的信件 | Pip writes a friendly letter to Grandma every month. — Pip 每個月都會寫一封親切的信給奶奶。 |
+| `w_600_bake` | **bake** | `verb` /beɪk/ | 烘烤 | bake / baked / baked / baking / bakes | warm cheese cookies · a sweet apple pie · soft banana bread | [kitchen] 在烤箱裡烘烤香噴噴的餅乾與蛋糕 | Pip and Benny bake warm cheese cookies together. — Pip 和 Benny 一起烘烤熱呼呼的起司餅乾。 |
+| `w_600_brush` | **brush** | `verb` /brʌʃ/ | 刷；梳理 | brush / brushed / brushed / brushing / brushes | clean white teeth · soft brown fur · the paint set | [kitchen] 早晚用牙刷把牙齒刷得閃閃發亮 | Always brush your teeth cleanly before sleeping. — 睡覺前一定要把牙齒刷乾淨。 |
+| `w_600_carry` | **carry** | `verb` /ˈker.i/ | 搬運；攜帶 | carry / carried / carried / carrying / carries | the heavy basket · a yellow backpack · some library books | [meadow] 小熊 Benny 抱起裝滿蘋果的籃子 | Benny helps carry the heavy picnic basket. — Benny 幫忙提沉重的野餐籃。 |
+| `w_600_check` | **check** | `verb` /tʃek/ | 檢查；確認 | check / checked / checked / checking / checks | the spelling answers · the study schedule · the school backpack | [classroom] 拿著檢核表仔細確認每一項答案 | Check your homework carefully before handing it in. — 交作業前請仔細檢查一次。 |
+| `w_600_clean` | **clean** | `verb` /kliːn/ | 打掃；清理 | clean / cleaned / cleaned / cleaning / cleans | the messy bedroom · the wooden desk · paint brushes | [kitchen] 拿起掃把跟抹布把房間打掃乾淨 | We clean our classroom together every Friday. — 我們每個星期五一起打掃教室。 |
+| `w_600_count` | **count** | `verb` /kaʊnt/ | 數數；計算 | count / counted / counted / counting / counts | shiny gold coins · colorful star stickers · red apples | [classroom] 一二三四數著存錢筒裡的起司金幣 | Pip counts his golden cheese coins one by one. — Pip 一個一個數他的起司金幣。 |
+| `w_600_enjoy` | **enjoy** | `verb` /ɪnˈdʒɔɪ/ | 享受；喜愛 | enjoy / enjoyed / enjoyed / enjoying / enjoys | the sunny picnic · reading adventure books · delicious fruit salad | [meadow] 開心地在草地上享受陽光與音樂 | All the friends enjoy the music festival. — 所有朋友都很享受這場音樂節。 |
+| `w_600_feed` | **feed** | `verb` /fiːd/ | 餵食 | feed / fed / fed / feeding / feeds | the little ducks · the hungry puppy · our orange cat | [meadow] 在池塘邊溫柔地餵小鴨吃飼料 | Pip helps feed the hungry ducks at the pond. — Pip 在池塘邊幫忙餵飢餓的鴨子。 |
+| `w_600_finish` | **finish** | `verb` /ˈfɪn.ɪʃ/ | 完成；結束 | finish / finished / finished / finishing / finishes | the English homework · a giant puzzle · the healthy lunch | [classroom] 高舉雙手慶祝把作業全部完成 | Leo finishes his math homework before dinner. — Leo 在晚餐前完成了他的數學作業。 |
+| `w_600_follow` | **follow** | `verb` /ˈfɑː.loʊ/ | 跟隨；遵守 | follow / followed / followed / following / follows | the forest trail · the classroom rules · our wise guide | [forest] 沿著森林腳印跟隨領隊前進 | Follow the painted trail markers through the park. — 沿著油漆路標走過公園。 |
+| `w_600_forget` | **forget** | `verb` /fərˈɡet/ | 忘記 | forget / forgot / forgotten / forgetting / forgets | a school backpack · the rainy-day umbrella · important spelling words | [classroom] 哎呀出門忘記帶傘的俏皮驚呼 | Do not forget to pack your water bottle today! — 今天可別忘記把水壺放進包包喔！ |
+| `w_600_guess` | **guess** | `verb` /ɡes/ | 猜測 | guess / guessed / guessed / guessing / guesses | the secret riddle · the mystery animal · the right number | [classroom] 摸著下巴猜猜看禮物盒裡裝什麼 | Can you guess which fruit is inside the bag? — 你能猜猜看袋子裡面是哪一種水果嗎？ |
+| `w_600_invite` | **invite** | `verb` /ɪnˈvaɪt/ | 邀請 | invite / invited / invited / inviting / invites | four best friends · new neighbors · the whole class | [meadow] 送出彩色邀請卡請大家來派對 | Bella invites all her friends to the garden party. — Bella 邀請所有朋友來參加花園派對。 |
+| `w_600_join` | **join** | `verb` /dʒɔɪn/ | 加入；參加 | join / joined / joined / joining / joins | the school art club · our soccer team · the reading circle | [meadow] 熱情邀請新同學一起加入足球隊 | Come join our reading club after lunch! — 午餐後來加入我們的閱讀社團吧！ |
+| `w_600_learn` | **learn** | `verb` /lɜːrn/ | 學習 | learn / learned / learned / learning / learns | five new words · how plants grow · a cheerful English song | [classroom] 在教室裡開心地學習新知識 | Pip learns five useful English words every morning. — Pip 每天早上學習五個實用的英文單字。 |
+| `w_600_paint` | **paint** | `verb` /peɪnt/ | 彩繪；塗漆 | paint / painted / painted / painting / paints | a sunny mountain scene · the wooden birdhouse · bright blue waves | [classroom] 拿著調色盤與畫筆繪出彩色風景 | We paint colorful stars on the wooden birdhouse. — 我們在木頭鳥屋上畫出五彩繽紛的星星。 |
+| `w_600_pack` | **pack** | `verb` /pæk/ | 打包；收拾 | pack / packed / packed / packing / packs | the school backpack · snacks for the trip · warm winter clothes | [kitchen] 把衣物與地圖整齊收進行李箱 | Leo packs a flashlight and snacks for camp. — Leo 為露營打包了手電筒和點心。 |
+| `w_600_pick` | **pick** | `verb` /pɪk/ | 採摘；挑選 | pick / picked / picked / picking / picks | ripe red strawberries · a shiny picture book · yellow flowers | [meadow] 在果園籃子裡採摘鮮紅草莓 | Bella picks sweet red berries in the morning. — Bella 在早晨採摘香甜的紅莓果。 |
+| `w_600_plant` | **plant** | `verb` /plænt/ | 種植 | plant / planted / planted / planting / plants | sunflower seeds · little green trees · tomato sprouts | [meadow] 拿著小鏟子在土裡種下向日葵種子 | Students plant young trees around the schoolyard. — 學生們在校園周圍種下小樹苗。 |
+| `w_600_practice` | **practice** | `verb` /ˈpræk.tɪs/ | 練習 | practice / practiced / practiced / practicing / practices | English speaking daily · the piano song · new spelling words | [classroom] 每天反覆練習鋼琴和英語發音 | Pip practices English aloud for ten minutes daily. — Pip 每天大聲練習說英文十分鐘。 |
+| `w_600_send` | **send** | `verb` /send/ | 寄送；傳送 | send / sent / sent / sending / sends | a colorful postcard · a warm thank-you card · a kind message | [city] 把寫好的明信片投入紅色郵筒 | We send a bright postcard from the seaside town. — 我們從海濱小鎮寄出一張亮麗的明信片。 |
+| `w_600_study` | **study** | `verb` /ˈstʌd.i/ | 研讀；學習 | study / studied / studied / studying / studies | animal science facts · ten flashcard words · for the spelling bee | [classroom] 戴上眼鏡認真在書桌研讀百科 | Ollie and Pip study ocean animals in science class. — Ollie 和 Pip 在自然課研究海洋動物。 |
+| `w_600_teach` | **teach** | `verb` /tiːtʃ/ | 教導 | teach / taught / taught / teaching / teaches | a fun memory game · younger classmates · useful grammar tips | [classroom] Ollie 在黑板前溫柔教導大家英文 | Ollie teaches Pip how to form past tense verbs. — Ollie 教導 Pip 如何變化過去式動詞。 |
+| `w_600_visit` | **visit** | `verb` /ˈvɪz.ɪt/ | 拜訪；參觀 | visit / visited / visited / visiting / visits | the science museum · Grandma in the village · the city zoo | [city] 提著小禮物去拜訪外婆與參觀博物館 | Our class will visit the dinosaur museum next week. — 我們班下週要去參觀恐龍博物館。 |
+| `w_600_wear` | **wear** | `verb` /wer/ | 穿戴 | wear / wore / worn / wearing / wears | a red explorer beret · a warm yellow scarf · clean running shoes | [meadow] 戴上亮眼帽子和球鞋準備出發 | Pip loves to wear his cute red beret outside. — Pip 喜歡戴著他可愛的紅色貝雷帽出門。 |
+| `w_600_busy` | **busy** | `adj` /ˈbɪz.i/ | 忙碌的 | — | — | [meadow] 從早忙到晚採蜜的勤勞小蜜蜂 | The busy bee flies from flower to flower all day. — 忙碌的小蜜蜂整天從一朵花飛到另一朵花。 |
+| `w_600_calm` | **calm** | `adj` /kɑːm/ | 平靜的；冷靜的 | — | — | [ocean] 微風輕拂如鏡子般平靜的湖水 | Take a deep breath and stay calm before the quiz. — 小考前深呼吸並保持冷靜。 |
+| `w_600_cheap` | **cheap** | `adj` /tʃiːp/ | 便宜的 | — | — | [city] 只花兩枚金幣就買到的划算貼紙包 | These cute animal stickers are nice and cheap! — 這些可愛的動物貼紙既好看又便宜！ |
+| `w_600_clear` | **clear** | `adj` /klɪr/ | 清澈的；晴朗的 | — | — | [ocean] 一眼就能看見水底小魚的清澈溪流 | We can see bright pebbles in the clear river. — 我們能在清澈的河水裡看到亮晶晶的卵石。 |
+| `w_600_cool` | **cool** | `adj` /kuːl/ | 涼爽的；酷的 | — | — | [forest] 樹蔭下吹來陣陣涼爽微風 | A cool autumn breeze blows through the green leaves. — 一陣涼爽的秋風吹過綠葉。 |
+| `w_600_dark` | **dark** | `adj` /dɑːrk/ | 黑暗的；深色的 | — | — | [night] 漆黑夜空中需要手電筒照明 | Turn on a flashlight inside the dark cave. — 在漆黑的洞穴裡打開手電筒。 |
+| `w_600_dry` | **dry** | `adj` /draɪ/ | 乾燥的 | — | — | [meadow] 大太陽下很快就曬乾的乾淨衣服 | Keep your library books dry on rainy days. — 下雨天要讓圖書館的書保持乾燥喔。 |
+| `w_600_empty` | **empty** | `adj` /ˈemp.ti/ | 空的 | — | — | [kitchen] 吃光光變得空空如也的點心碗 | Benny ate all the berries, so the basket is empty! — Benny 把莓果都吃光了，所以籃子空了！ |
+| `w_600_fresh` | **fresh** | `adj` /freʃ/ | 新鮮的 | — | — | [kitchen] 剛從菜園採回來水嫩新鮮的蔬菜 | Fresh garden vegetables make our soup taste amazing. — 新鮮的菜園蔬菜讓我們的湯喝起來超棒。 |
+| `w_600_full` | **full** | `adj` /fʊl/ | 滿的；吃飽的 | — | — | [kitchen] 裝得滿滿噹噹的蘋果籃 | Our picnic basket is full of sweet fruit and bread. — 我們的野餐籃裝滿了香甜的水果和麵包。 |
+| `w_600_heavy` | **heavy** | `adj` /ˈhev.i/ | 沉重的 | — | — | [classroom] 裝滿百科全書非常沉重的大箱子 | Two friends lift the heavy box of books together. — 兩個朋友一起搬起這箱沉重的書。 |
+| `w_600_hungry` | **hungry** | `adj` /ˈhʌŋ.ɡri/ | 飢餓的 | — | — | [kitchen] 肚子咕嚕叫好想吃起司披薩 | Playing soccer makes Leo feel very hungry! — 踢完足球讓 Leo 覺得好餓喔！ |
+| `w_600_lazy` | **lazy** | `adj` /ˈleɪ.zi/ | 懶洋洋的 | — | — | [meadow] 曬太陽懶洋洋伸懶腰的樹懶 | The sleepy cat enjoys a lazy Sunday afternoon. — 愛睏的小貓享受著懶洋洋的星期天午後。 |
+| `w_600_lucky` | **lucky** | `adj` /ˈlʌk.i/ | 幸運的 | — | — | [meadow] 在草地找到四葉幸運草的開心時刻 | Bella found a lucky four-leaf clover in the park. — Bella 在公園裡找到一片四葉幸運草。 |
+| `w_600_noisy` | **noisy** | `adj` /ˈnɔɪ.zi/ | 吵鬧的 | — | — | [city] 叭叭喇叭聲此起彼落的熱鬧街道 | The city street gets noisy during rush hour. — 尖峰時間的城市街道變得很吵鬧。 |
+| `w_600_proud` | **proud** | `adj` /praʊd/ | 驕傲的；自豪的 | — | — | [classroom] 完成作品後自信又驕傲的微笑 | Pip feels proud of his neat English notebook. — Pip 對自己整齊的英文筆記本感到很自豪。 |
+| `w_600_safe` | **safe** | `adj` /seɪf/ | 安全的 | — | — | [city] 戴好安全帽安全騎腳踏車 | Wearing a helmet keeps your head safe on bikes. — 騎腳踏車戴安全帽能保護頭部安全。 |
+| `w_600_tired` | **tired** | `adj` /taɪrd/ | 疲累的 | — | — | [night] 爬完山後打呵欠想睡覺的疲累模樣 | After climbing the hill, Benny felt happily tired. — 爬完山後，Benny 覺得累但很開心。 |
+| `w_600_always` | **always** | `adv` /ˈɔːl.weɪz/ | 總是 | — | — | [kitchen] 每天飯前一定乖乖洗手的好習慣 | Pip always washes his hands before eating dinner. — Pip 吃晚餐前總是會先洗手。 |
+| `w_600_often` | **often** | `adv` /ˈɔːf.ən/ | 經常；時常 | — | — | [classroom] 經常去圖書館看書的每週日常 | We often borrow storybooks from the library. — 我們經常向圖書館借故事書。 |
+| `w_600_never` | **never** | `adv` /ˈnev.ər/ | 從不 | — | — | [meadow] 好朋友從不忘記對彼此的承諾 | Good friends never leave litter in the forest. — 好朋友從來不會在森林裡亂丟垃圾。 |
+| `w_600_slowly` | **slowly** | `adv` /ˈsloʊ.li/ | 慢慢地 | — | — | [meadow] 小烏龜沿著草地一步步慢慢爬 | The little turtle walks slowly across the warm sand. — 小烏龜在溫暖的沙地上慢慢地爬行。 |
+| `w_600_quickly` | **quickly** | `adv` /ˈkwɪk.li/ | 快速地 | — | — | [meadow] 像閃電一樣快速完成整理動作 | Leo runs quickly across the grassy playground. — Leo 快速地跑過草地操場。 |
+| `w_600_happily` | **happily** | `adv` /ˈhæp.əl.i/ | 開心地 | — | — | [meadow] 隨著音樂開心地拍手跳舞 | The puppies wag their tails and play happily. — 小狗搖著尾巴開心地玩耍。 |
+| `w_600_quietly` | **quietly** | `adv` /ˈkwaɪ.ət.li/ | 安靜地 | — | — | [classroom] 在閱讀角安靜翻閱圖畫書 | Children read quietly in the cozy reading corner. — 孩子們在舒適的閱讀角安靜地看書。 |
+| `w_600_together` | **together** | `adv` /təˈɡeð.ər/ | 一起；共同 | — | — | [meadow] 五位小動物好朋友手拉手一起合作 | All five friends build a snow fort together. — 五個好朋友一起堆了一座雪堡壘。 |
 
-## 750 分 — 進階表達級 (Builder)（共 30 字）
+## 750 分 — 進階表達級 (Builder)（共 120 字）
 
-| 列管編號 (`id`) | 單字 | 詞性 / 音標 | 中文釋義 | 動詞三態 (`base / past / p.p. / V-ing`) | 字義關聯插畫場景 (`illustrationSpec`) | 雙語情境例句 |
-| --- | --- | --- | --- | --- | --- | --- |
-| `w_750_schedule` | **schedule** | `noun` /ˈskedʒ.uːl/ | 行程表 | — | [classroom] 日曆與時鐘整齊排列著每日計畫 | Pip checks his study schedule every Monday. — Pip 每個星期一都會確認他的讀書行程表。 |
-| `w_750_passenger` | **passenger** | `noun` /ˈpæs.ən.dʒər/ | 乘客 | — | [city] 火車窗邊坐著揮手的快樂乘客 | Every passenger on the train enjoys the mountain view. — 火車上的每一位乘客都欣賞著山景。 |
-| `w_750_compass` | **compass** | `noun` /ˈkʌm.pəs/ | 指南針 | — | [forest] 指著北方的金色探險指南針 | A compass helps hikers find the north direction. — 指南針能幫助健行者找到北方的方向。 |
-| `w_750_lantern` | **lantern** | `noun` /ˈlæn.tərn/ | 提燈；燈籠 | — | [night] 夜晚露營時發光的暖黃提燈 | Bella carried a glowing lantern during the night walk. — Bella 在夜遊時提著一盞發光的燈籠。 |
-| `w_750_museum` | **museum** | `noun` /mjuːˈziː.əm/ | 博物館 | — | [city] 陳列恐龍化石與畫作的博物館 | Our class saw huge dinosaur bones at the museum. — 我們班在博物館看到巨大的恐龍化石。 |
-| `w_750_library` | **library** | `noun` /ˈlaɪ.brer.i/ | 圖書館 | — | [classroom] 擺滿整齊書架的安靜圖書館 | Pip borrows science books from the city library. — Pip 從市立圖書館借科學書籍。 |
-| `w_750_bridge` | **bridge** | `noun` /brɪdʒ/ | 橋樑 | — | [ocean] 橫跨藍色河面的美麗拱橋 | The stone bridge connects two peaceful villages. — 這座石橋連接了兩個寧靜的村莊。 |
-| `w_750_island` | **island** | `noun` /ˈaɪ.lənd/ | 島嶼 | — | [ocean] 藍色大海中央有著椰子樹的小島 | We sailed a wooden boat to a sunny green island. — 我們駕著木船航向一座陽光綠島。 |
-| `w_750_volcano` | **volcano** | `noun` /vɑːlˈkeɪ.noʊ/ | 火山 | — | [mountain] 科學小實驗模擬冒泡泡的火山模型 | Pip made a baking-soda volcano for the science fair. — Pip 為科學展覽做了一個小蘇打火山模型。 |
-| `w_750_planet` | **planet** | `noun` /ˈplæn.ɪt/ | 行星 | — | [night] 太空中有光環的美麗行星 | Saturn is a giant planet with bright icy rings. — 土星是一顆擁有明亮冰環的巨型行星。 |
-| `w_750_journal` | **journal** | `noun` /ˈdʒɜːr.nəl/ | 日誌；日記 | — | [classroom] 寫滿每天冒險記錄與貼紙的日記本 | Pip writes three new English words in his journal. — Pip 在他的日記本寫下三個新的英文單字。 |
-| `w_750_festival` | **festival** | `noun` /ˈfes.tɪ.vəl/ | 節慶；慶典 | — | [city] 掛滿彩旗與氣球的熱鬧嘉年華會 | The spring lantern festival attracts families from everywhere. — 春季燈節吸引了各地的家庭前來參加。 |
-| `w_750_adventure` | **adventure** | `noun` /ədˈven.tʃər/ | 冒險 | — | [forest] 展開藏寶地圖準備踏上冒險之旅 | Learning a new language is an exciting adventure! — 學習一種新語言是一場令人興奮的冒險！ |
-| `w_750_protect` | **protect** | `verb` /prəˈtekt/ | 保護 | protect / protected / protected / protecting | [forest] 張開雙手保護綠色森林與地球 | We must protect wild animals and clean forests. — 我們必須保護野生動物和乾淨的森林。 |
-| `w_750_invent` | **invent** | `verb` /ɪnˈvent/ | 發明 | invent / invented / invented / inventing | [classroom] 腦袋亮起燈泡發明酷炫小機器 | Pip wants to invent a robot that cleans bedrooms. — Pip 想發明一台會打掃房間的機器人。 |
-| `w_750_collect` | **collect** | `verb` /kəˈlekt/ | 收集 | collect / collected / collected / collecting | [meadow] 把閃亮貝殼與貼紙收進圖鑑盒 | Bella collects shiny stickers in her album. — Bella 在她的圖鑑本裡收集閃亮貼紙。 |
-| `w_750_repair` | **repair** | `verb` /rɪˈper/ | 修理 | repair / repaired / repaired / repairing | [city] 拿著扳手細心修好腳踏車輪胎 | Benny helps repair Leo’s broken bicycle wheel. — Benny 幫忙修理 Leo 壞掉的腳踏車輪子。 |
-| `w_750_discover` | **discover** | `verb` /dɪˈskʌv.ər/ | 發現 | discover / discovered / discovered / discovering | [forest] 用放大鏡在樹葉下發現瓢蟲祕密 | Pip discovered a tiny glowing mushroom in the woods. — Pip 在樹林裡發現了一朵發光的小蘑菇。 |
-| `w_750_prepare` | **prepare** | `verb` /prɪˈper/ | 準備 | prepare / prepared / prepared / preparing | [kitchen] 列好清單把食材和道具都準備妥當 | We prepare fresh fruit salad for the class party. — 我們為班級派對準備新鮮水果沙拉。 |
-| `w_750_explain` | **explain** | `verb` /ɪkˈspleɪn/ | 解釋；說明 | explain / explained / explained / explaining | [classroom] Ollie 指著黑板清楚講解文法規則 | Ollie explains the grammar rule clearly with examples. — Ollie 用例子清楚地解釋這個文法規則。 |
-| `w_750_remember` | **remember** | `verb` /rɪˈmem.bər/ | 記得 | remember / remembered / remembered / remembering | [classroom] 腦海裡叮咚亮起想起來的燈泡 | Reviewing flashcards helps you remember every word. — 複習單字卡可以幫助你記得每一個單字。 |
-| `w_750_travel` | **travel** | `verb` /ˈtræv.əl/ | 旅行 | travel / traveled / traveled / traveling | [city] 拉著行李箱搭乘飛機和火車去旅行 | Our family loves to travel by train every summer. — 我們家每年夏天都喜歡搭火車去旅行。 |
-| `w_750_choose` | **choose** | `verb` /tʃuːz/ | 選擇 | choose / chose / chosen / choosing | [kitchen] 在好多種口味中選出最喜歡的那個 | You can choose any hat you like in the shop. — 你可以在商店裡選擇任何你喜歡的帽子。 |
-| `w_750_grow` | **grow** | `verb` /ɡroʊ/ | 成長；種植 | grow / grew / grown / growing | [meadow] 小嫩芽喝水曬太陽慢慢長成大花朵 | Sunflowers grow taller under the warm spring sun. — 向日葵在溫暖春陽下越長越高。 |
-| `w_750_delicious` | **delicious** | `adj` /dɪˈlɪʃ.əs/ | 美味的 | — | [kitchen] 香味四溢、讓動物夥伴流口水的蛋糕 | Grandma’s apple pie tastes sweet and delicious. — 奶奶的蘋果派吃起來又甜又美味。 |
-| `w_750_creative` | **creative** | `adj` /kriˈeɪ.tɪv/ | 有創意的 | — | [classroom] 用色紙與畫筆做出獨一無二的點子 | Pip decorated his sticker scene in a creative way. — Pip 用非常有創意的方式佈置他的貼紙場景。 |
-| `w_750_careful` | **careful** | `adj` /ˈker.fəl/ | 小心的 | — | [forest] 小心翼翼端著滿杯水走過獨木橋 | Be careful when you cross the busy street. — 過忙碌的馬路時請務必小心。 |
-| `w_750_clever` | **clever** | `adj` /ˈklev.ər/ | 聰明的 | — | [classroom] 想出絕妙解法完成難題的機靈神情 | That clever puzzle solved the riddle in seconds! — 那個聰明的解法幾秒鐘就解開謎題了！ |
-| `w_750_healthy` | **healthy** | `adj` /ˈhel.θi/ | 健康的 | — | [meadow] 吃蔬菜水果又運動的元氣健康狀態 | Fresh vegetables and daily exercise keep us healthy. — 新鮮蔬菜與每天運動讓我們保持健康。 |
-| `w_750_polite` | **polite** | `adj` /pəˈlaɪt/ | 有禮貌的 | — | [classroom] 雙手遞出禮物說謝謝的優雅禮貌 | Saying thank you is a polite habit everywhere. — 說謝謝在任何地方都是有禮貌的好習慣。 |
+| 列管編號 (`id`) | 單字 | 詞性 / 音標 | 中文釋義 | 動詞變化 (`base / past / p.p. / V-ing / 3rd`) | Stage 3 受詞片語 (`objects`) | 字義關聯插畫場景 (`illustrationSpec`) | 雙語情境例句 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `w_750_schedule` | **schedule** | `noun` /ˈskedʒ.uːl/ | 行程表 | — | — | [classroom] 日曆與時鐘整齊排列著每日計畫 | Pip checks his study schedule every Monday. — Pip 每個星期一都會確認他的讀書行程表。 |
+| `w_750_passenger` | **passenger** | `noun` /ˈpæs.ən.dʒər/ | 乘客 | — | — | [city] 火車窗邊坐著揮手的快樂乘客 | Every passenger on the train enjoys the mountain view. — 火車上的每一位乘客都欣賞著山景。 |
+| `w_750_compass` | **compass** | `noun` /ˈkʌm.pəs/ | 指南針 | — | — | [forest] 指著北方的金色探險指南針 | A compass helps hikers find the north direction. — 指南針能幫助健行者找到北方的方向。 |
+| `w_750_lantern` | **lantern** | `noun` /ˈlæn.tərn/ | 提燈；燈籠 | — | — | [night] 夜晚露營時發光的暖黃提燈 | Bella carried a glowing lantern during the night walk. — Bella 在夜遊時提著一盞發光的燈籠。 |
+| `w_750_museum` | **museum** | `noun` /mjuːˈziː.əm/ | 博物館 | — | — | [city] 陳列恐龍化石與畫作的博物館 | Our class saw huge dinosaur bones at the museum. — 我們班在博物館看到巨大的恐龍化石。 |
+| `w_750_library` | **library** | `noun` /ˈlaɪ.brer.i/ | 圖書館 | — | — | [classroom] 擺滿整齊書架的安靜圖書館 | Pip borrows science books from the city library. — Pip 從市立圖書館借科學書籍。 |
+| `w_750_bridge` | **bridge** | `noun` /brɪdʒ/ | 橋樑 | — | — | [ocean] 橫跨藍色河面的美麗拱橋 | The stone bridge connects two peaceful villages. — 這座石橋連接了兩個寧靜的村莊。 |
+| `w_750_island` | **island** | `noun` /ˈaɪ.lənd/ | 島嶼 | — | — | [ocean] 藍色大海中央有著椰子樹的小島 | We sailed a wooden boat to a sunny green island. — 我們駕著木船航向一座陽光綠島。 |
+| `w_750_volcano` | **volcano** | `noun` /vɑːlˈkeɪ.noʊ/ | 火山 | — | — | [mountain] 科學小實驗模擬冒泡泡的火山模型 | Pip made a baking-soda volcano for the science fair. — Pip 為科學展覽做了一個小蘇打火山模型。 |
+| `w_750_planet` | **planet** | `noun` /ˈplæn.ɪt/ | 行星 | — | — | [night] 太空中有光環的美麗行星 | Saturn is a giant planet with bright icy rings. — 土星是一顆擁有明亮冰環的巨型行星。 |
+| `w_750_journal` | **journal** | `noun` /ˈdʒɜːr.nəl/ | 日誌；日記 | — | — | [classroom] 寫滿每天冒險記錄與貼紙的日記本 | Pip writes three new English words in his journal. — Pip 在他的日記本寫下三個新的英文單字。 |
+| `w_750_festival` | **festival** | `noun` /ˈfes.tɪ.vəl/ | 節慶；慶典 | — | — | [city] 掛滿彩旗與氣球的熱鬧嘉年華會 | The spring lantern festival attracts families from everywhere. — 春季燈節吸引了各地的家庭前來參加。 |
+| `w_750_adventure` | **adventure** | `noun` /ədˈven.tʃər/ | 冒險 | — | — | [forest] 展開藏寶地圖準備踏上冒險之旅 | Learning a new language is an exciting adventure! — 學習一種新語言是一場令人興奮的冒險！ |
+| `w_750_protect` | **protect** | `verb` /prəˈtekt/ | 保護 | protect / protected / protected / protecting / protects | the green forest · wild ocean animals · our clean rivers | [forest] 張開雙手保護綠色森林與地球 | We must protect wild animals and clean forests. — 我們必須保護野生動物和乾淨的森林。 |
+| `w_750_invent` | **invent** | `verb` /ɪnˈvent/ | 發明 | invent / invented / invented / inventing / invents | a helpful cleaning robot · a solar toy car · a clever board game | [classroom] 腦袋亮起燈泡發明酷炫小機器 | Pip wants to invent a robot that cleans bedrooms. — Pip 想發明一台會打掃房間的機器人。 |
+| `w_750_collect` | **collect** | `verb` /kəˈlekt/ | 收集 | collect / collected / collected / collecting / collects | shiny sea shells · colorful autumn leaves · interesting stickers | [meadow] 把閃亮貝殼與貼紙收進圖鑑盒 | Bella collects shiny stickers in her album. — Bella 在她的圖鑑本裡收集閃亮貼紙。 |
+| `w_750_repair` | **repair** | `verb` /rɪˈper/ | 修理 | repair / repaired / repaired / repairing / repairs | the broken bicycle wheel · a wooden chair · the torn storybook | [city] 拿著扳手細心修好腳踏車輪胎 | Benny helps repair Leo’s broken bicycle wheel. — Benny 幫忙修理 Leo 壞掉的腳踏車輪子。 |
+| `w_750_discover` | **discover** | `verb` /dɪˈskʌv.ər/ | 發現 | discover / discovered / discovered / discovering / discovers | a tiny glowing mushroom · a hidden forest trail · an ancient fossil | [forest] 用放大鏡在樹葉下發現瓢蟲祕密 | Pip discovered a tiny glowing mushroom in the woods. — Pip 在樹林裡發現了一朵發光的小蘑菇。 |
+| `w_750_prepare` | **prepare** | `verb` /prɪˈper/ | 準備 | prepare / prepared / prepared / preparing / prepares | fresh fruit salad · a neat study schedule · the art supplies | [kitchen] 列好清單把食材和道具都準備妥當 | We prepare fresh fruit salad for the class party. — 我們為班級派對準備新鮮水果沙拉。 |
+| `w_750_explain` | **explain** | `verb` /ɪkˈspleɪn/ | 解釋；說明 | explain / explained / explained / explaining / explains | the grammar rule · the science experiment · a tricky math puzzle | [classroom] Ollie 指著黑板清楚講解文法規則 | Ollie explains the grammar rule clearly with examples. — Ollie 用例子清楚地解釋這個文法規則。 |
+| `w_750_remember` | **remember** | `verb` /rɪˈmem.bər/ | 記得 | remember / remembered / remembered / remembering / remembers | every new word · the library rules · all the fun stories | [classroom] 腦海裡叮咚亮起想起來的燈泡 | Reviewing flashcards helps you remember every word. — 複習單字卡可以幫助你記得每一個單字。 |
+| `w_750_travel` | **travel** | `verb` /ˈtræv.əl/ | 旅行 | travel / traveled / traveled / traveling / travels | to a sunny island · by fast red train · across green mountains | [city] 拉著行李箱搭乘飛機和火車去旅行 | Our family loves to travel by train every summer. — 我們家每年夏天都喜歡搭火車去旅行。 |
+| `w_750_choose` | **choose** | `verb` /tʃuːz/ | 選擇 | choose / chose / chosen / choosing / chooses | a favorite ice cream · an exciting storybook · a bright blue hat | [kitchen] 在好多種口味中選出最喜歡的那個 | You can choose your favorite ice cream flavor at the shop. — 你可以在店裡選擇你最喜歡的冰淇淋口味。 |
+| `w_750_grow` | **grow** | `verb` /ɡroʊ/ | 成長；種植 | grow / grew / grown / growing / grows | tall yellow sunflowers · fresh green vegetables · stronger and wiser | [meadow] 小嫩芽喝水曬太陽慢慢長成大花朵 | Sunflowers grow taller under the warm spring sun. — 向日葵在溫暖春陽下越長越高。 |
+| `w_750_delicious` | **delicious** | `adj` /dɪˈlɪʃ.əs/ | 美味的 | — | — | [kitchen] 香味四溢、讓動物夥伴流口水的蛋糕 | Grandma’s apple pie tastes sweet and delicious. — 奶奶的蘋果派吃起來又甜又美味。 |
+| `w_750_creative` | **creative** | `adj` /kriˈeɪ.tɪv/ | 有創意的 | — | — | [classroom] 用色紙與畫筆做出獨一無二的點子 | Pip decorated his sticker scene in a creative way. — Pip 用非常有創意的方式佈置他的貼紙場景。 |
+| `w_750_careful` | **careful** | `adj` /ˈker.fəl/ | 小心的 | — | — | [forest] 小心翼翼端著滿杯水走過獨木橋 | Be careful when you cross the busy street. — 過忙碌的馬路時請務必小心。 |
+| `w_750_clever` | **clever** | `adj` /ˈklev.ər/ | 聰明的 | — | — | [classroom] 想出絕妙解法完成難題的機靈神情 | The clever little fox solved the tricky riddle in seconds! — 聰明的小狐狸幾秒鐘就解開了困難的謎題！ |
+| `w_750_healthy` | **healthy** | `adj` /ˈhel.θi/ | 健康的 | — | — | [meadow] 吃蔬菜水果又運動的元氣健康狀態 | Fresh vegetables and daily exercise keep us healthy. — 新鮮蔬菜與每天運動讓我們保持健康。 |
+| `w_750_polite` | **polite** | `adj` /pəˈlaɪt/ | 有禮貌的 | — | — | [classroom] 雙手遞出禮物說謝謝的優雅禮貌 | Saying thank you is a polite habit everywhere. — 說謝謝在任何地方都是有禮貌的好習慣。 |
+| `w_750_calendar` | **calendar** | `noun` /ˈkæl.ən.dər/ | 日曆；月曆 | — | — | [classroom] 圈出重要校外教學日期的壁掛月曆 | Pip circled our school picnic day on the wall calendar. — Pip 在牆上的月曆圈出了學校野餐日。 |
+| `w_750_notebook` | **notebook** | `noun` /ˈnoʊt.bʊk/ | 筆記本 | — | — | [classroom] 寫滿整齊英文筆記的可愛筆記本 | Every student writes new vocabulary in a neat notebook. — 每位學生都在整齊的筆記本寫下新單字。 |
+| `w_750_dictionary` | **dictionary** | `noun` /ˈdɪk.ʃən.er.i/ | 字典 | — | — | [classroom] 厚實又實用的彩圖英文字典 | An English dictionary helps us check spelling and meaning. — 英文字典能幫助我們確認拼字與字義。 |
+| `w_750_treasure` | **treasure** | `noun` /ˈtreʒ.ər/ | 寶藏；珍寶 | — | — | [ocean] 裝滿金色起司幣與寶石的冒險寶箱 | The old map led our team to a hidden treasure chest. — 古老地圖引領我們的小隊找到隱藏寶箱。 |
+| `w_750_suitcase` | **suitcase** | `noun` /ˈsuːt.keɪs/ | 行李箱 | — | — | [city] 貼滿世界各地旅遊貼紙的黃色行李箱 | Bella wheels her bright yellow suitcase onto the train. — Bella 拉著她亮黃色的行李箱上火車。 |
+| `w_750_postcard` | **postcard** | `noun` /ˈpoʊst.kɑːrd/ | 明信片 | — | — | [ocean] 印著陽光海島風景的旅行明信片 | Leo mailed a sunny island postcard to his best friend. — Leo 寄了一張陽光海島明信片給他最好的朋友。 |
+| `w_750_flashlight` | **flashlight** | `noun` /ˈflæʃ.laɪt/ | 手電筒 | — | — | [night] 露營夜晚照亮森林步道的手電筒 | Benny holds a strong flashlight during the night hike. — Benny 在夜間健行時拿著明亮的手電筒。 |
+| `w_750_waterfall` | **waterfall** | `noun` /ˈwɔː.t̬ər.fɑːl/ | 瀑布 | — | — | [forest] 翠綠山谷間飛瀉而下的銀白瀑布 | We heard the cool waterfall splashing behind tall trees. — 我們聽見大樹後方清涼瀑布飛濺的水聲。 |
+| `w_750_desert` | **desert** | `noun` /ˈdez.ərt/ | 沙漠 | — | — | [mountain] 金色沙丘與仙人掌組成的廣闊沙漠 | Camels walk steadily across the warm golden desert. — 駱駝穩健地走過溫暖的金色沙漠。 |
+| `w_750_valley` | **valley** | `noun` /ˈvæl.i/ | 山谷 | — | — | [mountain] 兩座青山之間開滿野花的寧靜山谷 | A silver stream winds through the quiet green valley. — 一條銀色小溪蜿蜒流過寧靜的綠色山谷。 |
+| `w_750_canyon` | **canyon** | `noun` /ˈkæn.jən/ | 峽谷 | — | — | [mountain] 壯麗紅岩層層堆疊的深邃峽谷 | Echoes bounce cheerfully across the deep red canyon. — 回聲在深邃的紅岩峽谷中歡快迴盪。 |
+| `w_750_harbor` | **harbor** | `noun` /ˈhɑːr.bər/ | 海港；港灣 | — | — | [ocean] 停泊著彩色帆船與漁船的安全港灣 | Dozens of colorful sailboats rest inside the calm harbor. — 數十艘彩色帆船停泊在平靜的港灣裡。 |
+| `w_750_castle` | **castle** | `noun` /ˈkæs.əl/ | 城堡 | — | — | [mountain] 插著繽紛旗幟的童話石頭城堡 | Stone towers rise high above the hilltop castle. — 石頭高塔高聳在山頂城堡之上。 |
+| `w_750_palace` | **palace** | `noun` /ˈpæl.əs/ | 宮殿 | — | — | [city] 擁有華麗花園與金頂的歷史宮殿 | Visitors admire the bright lanterns at the royal palace. — 遊客們欣賞著皇家宮殿的明亮燈籠。 |
+| `w_750_theater` | **theater** | `noun` /ˈθiː.ə.t̬ər/ | 劇院；戲院 | — | — | [city] 紅絨布幕拉開準備上演偶戲的劇院 | Our school watched a funny puppet play at the theater. — 我們全校在劇院看了一場搞笑的木偶劇。 |
+| `w_750_concert` | **concert** | `noun` /ˈkɑːn.sɜːrt/ | 音樂會；演唱會 | — | — | [city] 舞台燈光閃亮演奏動聽樂章的音樂會 | Leo played his guitar at the spring school concert. — Leo 在學校春季音樂會上彈奏了吉他。 |
+| `w_750_artist` | **artist** | `noun` /ˈɑːr.tɪst/ | 藝術家 | — | — | [classroom] 戴貝雷帽在畫布上揮灑色彩的藝術家 | The young artist mixed blue and yellow to make green. — 年輕的藝術家把藍色和黃色混出綠色。 |
+| `w_750_painter` | **painter** | `noun` /ˈpeɪn.t̬ər/ | 畫家 | — | — | [meadow] 在草地寫生畫出美麗向日葵的畫家 | A skillful painter captured the bright sunset on canvas. — 一位巧手畫家在畫布上捕捉了燦爛夕陽。 |
+| `w_750_sculptor` | **sculptor** | `noun` /ˈskʌlp.tər/ | 雕塑家 | — | — | [city] 用黏土與石膏捏出可愛動物的雕塑家 | The sculptor shaped soft clay into a smiling owl. — 雕塑家把柔軟黏土塑造成一隻微笑的貓頭鷹。 |
+| `w_750_captain` | **captain** | `noun` /ˈkæp.tɪn/ | 船長；隊長 | — | — | [ocean] 戴著船長帽掌舵領航的勇敢隊長 | The brave captain steered the ship safely through waves. — 勇敢的船長帶領輪船安全穿越海浪。 |
+| `w_750_pilot` | **pilot** | `noun` /ˈpaɪ.lət/ | 飛行員；機師 | — | — | [city] 駕駛飛機飛越軟綿綿雲海的飛行員 | The friendly pilot greeted passengers before takeoff. — 親切的機師在起飛前向乘客問好。 |
+| `w_750_sailor` | **sailor** | `noun` /ˈseɪ.lər/ | 水手 | — | — | [ocean] 看著指南針在甲板上張起風帆的水手 | The sailor watched dolphins leaping beside the wooden boat. — 水手看著海豚在木船旁跳躍。 |
+| `w_750_doctor` | **doctor** | `noun` /ˈdɑːk.tər/ | 醫生 | — | — | [city] 溫柔聽診照顧小動物健康的醫生 | Kind doctor Ollie checks Pip's heartbeat carefully. — 親切的 Ollie 醫生仔細聽診 Pip 的心跳。 |
+| `w_750_dentist` | **dentist** | `noun` /ˈden.t̬ɪst/ | 牙醫 | — | — | [city] 教大家正確刷牙保護白亮牙齒的牙醫 | Our dentist smiled when she saw Pip's clean teeth. — 我們的牙醫看到 Pip 乾淨的牙齒時微笑了。 |
+| `w_750_farmer` | **farmer** | `noun` /ˈfɑːr.mər/ | 農夫 | — | — | [meadow] 戴草帽在陽光農場收成玉米與蘋果的農夫 | The cheerful farmer harvests golden corn every autumn. — 開朗的農夫每年秋天都會收割金黃色玉米。 |
+| `w_750_gardener` | **gardener** | `noun` /ˈɡɑːr.dən.ər/ | 園丁 | — | — | [meadow] 拿著澆花壺細心照顧花朵的園丁 | A patient gardener waters young roses every morning. — 有耐心的園丁每天早上幫玫瑰幼苗澆水。 |
+| `w_750_neighbor` | **neighbor** | `noun` /ˈneɪ.bər/ | 鄰居 | — | — | [city] 和隔壁鄰居分享現烤蘋果派 | Our friendly neighbor shared fresh peaches from her tree. — 我們親切的鄰居分享了她樹上新鮮的水蜜桃。 |
+| `w_750_teammate` | **teammate** | `noun` /ˈtiːm.meɪt/ | 隊友 | — | — | [meadow] 傳球助攻互相擊掌加油的棒隊友 | Leo passed the soccer ball to his fast teammate. — Leo 把足球傳給他跑得飛快的隊友。 |
+| `w_750_champion` | **champion** | `noun` /ˈtʃæm.pi.ən/ | 冠軍；優勝者 | — | — | [meadow] 戴上勝利花環接受掌聲的小冠軍 | Practice and kindness make you a true champion. — 持續練習與善良讓你成為真正的冠軍。 |
+| `w_750_medal` | **medal** | `noun` /ˈmed.əl/ | 獎牌 | — | — | [classroom] 閃閃發光的金色運動會勝利獎牌 | Pip won a shining gold medal on sports day! — Pip 在運動會贏得了一面閃亮金牌！ |
+| `w_750_trophy` | **trophy** | `noun` /ˈtroʊ.fi/ | 獎盃 | — | — | [classroom] 高舉閃亮黃金獎盃慶祝團隊勝利 | Our teamwork trophy shines on the classroom shelf. — 我們的團隊合作獎盃在教室架上閃閃發光。 |
+| `w_750_magnet` | **magnet** | `noun` /ˈmæɡ.nət/ | 磁鐵 | — | — | [classroom] 在科學課吸起迴紋針的紅藍馬蹄磁鐵 | A horseshoe magnet picks up steel paper clips easily. — 馬蹄形磁鐵能輕鬆吸起鋼製迴紋針。 |
+| `w_750_battery` | **battery** | `noun` /ˈbæt̬.ər.i/ | 電池 | — | — | [classroom] 電力滿格讓小機器人動起來的電池 | Put a fresh battery inside the camping flashlight. — 幫露營手電筒裝入一顆新電池。 |
+| `w_750_rocket` | **rocket** | `noun` /ˈrɑː.kɪt/ | 火箭 | — | — | [night] 飛向閃亮月亮與行星的銀色太空火箭 | The silver rocket zoomed upward toward bright stars. — 銀色火箭朝著閃亮星星向上衝去。 |
+| `w_750_comet` | **comet** | `noun` /ˈkɑː.mɪt/ | 彗星 | — | — | [night] 拖著閃亮長尾巴劃過夜空的彗星 | Ollie spotted a bright comet with a glowing tail. — Ollie 用望遠鏡看見一顆拖著發光尾巴的彗星。 |
+| `w_750_galaxy` | **galaxy** | `noun` /ˈɡæl.ək.si/ | 星系；銀河 | — | — | [night] 旋轉著數億顆星星的璀璨星系 | Earth travels inside a giant spiral galaxy of stars. — 地球在一個由星星組成的巨大螺旋星系中運行。 |
+| `w_750_shadow` | **shadow** | `noun` /ˈʃæd.oʊ/ | 影子 | — | — | [meadow] 陽光照射下在草地拉得長長的有趣影子 | Late afternoon sunlight makes your shadow look very long. — 傍晚的陽光會讓你的影子看起來長長的。 |
+| `w_750_signal` | **signal** | `noun` /ˈsɪɡ.nəl/ | 信號；訊號 | — | — | [city] 路口閃爍著安全通行綠燈的交通訊號 | Wait for the green walk signal before crossing streets. — 過馬路前請等候綠色的行人通行訊號。 |
+| `w_750_journey` | **journey** | `noun` /ˈdʒɜːr.ni/ | 旅程 | — | — | [mountain] 翻山越嶺充滿驚喜的火車旅程 | Our train journey across the green mountains took two hours. — 我們穿越翠綠山脈的火車旅程花了兩小時。 |
+| `w_750_answer` | **answer** | `verb` /ˈæn.sər/ | 回答 | answer / answered / answered / answering / answers | the tricky riddle · Ollie’s grammar question · the friendly call | [classroom] 微笑舉手自信回答老師的問題 | Pip raises his paw to answer Ollie's question. — Pip 舉起小爪子回答 Ollie 的問題。 |
+| `w_750_arrive` | **arrive** | `verb` /əˈraɪv/ | 到達；抵達 | arrive / arrived / arrived / arriving / arrives | at the sunny station · at school on time · at the island harbor | [city] 紅色火車準時抵達熱鬧車站 | The morning express train arrives at nine sharp. — 早班特快車在九點整準時抵達。 |
+| `w_750_believe` | **believe** | `verb` /bɪˈliːv/ | 相信 | believe / believed / believed / believing / believes | in teamwork power · the helpful friend · every kind promise | [meadow] 拍拍肩膀表示相信你一定做得到 | We believe in practicing steadily every single day. — 我們相信每天穩定練習的力量。 |
+| `w_750_cheer` | **cheer** | `verb` /tʃɪr/ | 歡呼；加油 | cheer / cheered / cheered / cheering / cheers | for our soccer team · loudly at the finish line · up a shy friend | [meadow] 揮舞彩球大聲幫跑步選手加油 | Everyone cheers loudly when Bella crosses the finish line. — 當 Bella 衝過終點線時，大家都大聲歡呼。 |
+| `w_750_create` | **create** | `verb` /kriˈeɪt/ | 創造；創作 | create / created / created / creating / creates | a colorful comic book · a paper animal zoo · an exciting board game | [classroom] 發揮想像力創作出獨一無二的手工藝 | Children create colorful paper castles in art workshop. — 孩子們在美術工坊創作出彩色紙城堡。 |
+| `w_750_decide` | **decide** | `verb` /dɪˈsaɪd/ | 決定 | decide / decided / decided / deciding / decides | on the picnic spot · which book to borrow · to walk home together | [forest] 看著岔路指標決定要走哪一條風景路線 | The team decides to explore the sunny river trail. — 小隊決定探索陽光灑落的河畔小徑。 |
+| `w_750_decorate` | **decorate** | `verb` /ˈdek.ə.reɪt/ | 裝飾；佈置 | decorate / decorated / decorated / decorating / decorates | the birthday cake · our sunny classroom · the paper lantern | [classroom] 掛上氣球與彩帶把教室佈置得繽紛熱鬧 | Bella and Pip decorate the room with paper stars. — Bella 和 Pip 用紙星星裝飾房間。 |
+| `w_750_deliver` | **deliver** | `verb` /dɪˈlɪv.ər/ | 遞送；運送 | deliver / delivered / delivered / delivering / delivers | warm cheese loaves · birthday postcards · fresh garden apples | [city] 騎著腳踏車把溫暖麵包與包裹送到鄰居家 | The friendly mail carrier delivers letters every morning. — 親切的郵差每天早上遞送信件。 |
+| `w_750_describe` | **describe** | `verb` /dɪˈskraɪb/ | 描述；形容 | describe / described / described / describing / describes | the colorful painting · a favorite animal · the exciting trip | [classroom] 用生動英語形容圖畫裡的可愛場景 | Can you describe your favorite park using three adjectives? — 你能用三個形容詞描述你最喜歡的公園嗎？ |
+| `w_750_discuss` | **discuss** | `verb` /dɪˈskʌs/ | 討論 | discuss / discussed / discussed / discussing / discusses | the science project · new story ideas · our weekend plan | [classroom] 大家圍坐圓桌熱烈討論科學展覽點子 | Students discuss their science project ideas in groups. — 學生們分組討論他們的科學展覽點子。 |
+| `w_750_divide` | **divide** | `verb` /dɪˈvaɪd/ | 分配；除以 | divide / divided / divided / dividing / divides | twelve sweet cookies · the big cheese wheel · the class into teams | [kitchen] 把大披薩公平切成一樣大的八片分給大家 | Let's divide these twelve berries equally among four friends. — 我們把這十二顆莓果平分給四位朋友吧。 |
+| `w_750_escape` | **escape** | `verb` /ɪˈskeɪp/ | 逃脫；避開 | escape / escaped / escaped / escaping / escapes | the sudden rainstorm · from the tricky maze · into the cozy tent | [meadow] 趕緊躲進帳篷避開突然降下的大雨 | The little rabbits escape into their cozy burrow before rain. — 小兔子們在下雨前躲回舒適的洞穴。 |
+| `w_750_gather` | **gather** | `verb` /ˈɡæð.ər/ | 聚集；收集 | gather / gathered / gathered / gathering / gathers | dry autumn leaves · around the campfire · colorful art supplies | [forest] 在樹林裡收集漂亮楓葉做勞作 | We gather bright red maple leaves for art class. — 我們收集鮮紅色的楓葉來上美勞課。 |
+| `w_750_imagine` | **imagine** | `verb` /ɪˈmædʒ.ɪn/ | 想像 | imagine / imagined / imagined / imagining / imagines | a flying treehouse · a friendly dragon · living on Mars | [night] 閉上眼睛想像自己搭火箭飛上月球 | Imagine flying above cotton clouds in a paper plane! — 想像搭著紙飛機在棉花雲上方飛翔！ |
+| `w_750_include` | **include** | `verb` /ɪnˈkluːd/ | 包含；納入 | include / included / included / including / includes | every new classmate · fresh juicy fruit · three fun riddles | [meadow] 熱心邀請每一位同學一起加入遊戲 | Our picnic basket includes cheese, apples, and warm bread. — 我們的野餐籃包含起司、蘋果和熱麵包。 |
+| `w_750_measure` | **measure** | `verb` /ˈmeʒ.ər/ | 測量；量度 | measure / measured / measured / measuring / measures | the wooden table · the growing sunflower · one cup of flour | [classroom] 拿著長尺測量向日葵這個星期又長高了多少 | Pip measures how tall his sunflower grows each week. — Pip 每週都會測量他的向日葵長高多少。 |
+| `w_750_notice` | **notice** | `verb` /ˈnoʊ.t̬ɪs/ | 注意到 | notice / noticed / noticed / noticing / notices | a tiny ladybug · the colorful rainbow · a helpful clue | [forest] 細心注意到樹葉背面躲著一隻小瓢蟲 | Did you notice the tiny red ladybug on that leaf? — 你有注意到那片葉子上的小紅瓢蟲嗎？ |
+| `w_750_order` | **order** | `verb` /ˈɔːr.dər/ | 點餐；排列順序 | order / ordered / ordered / ordering / orders | a warm vegetable soup · the story cards · fresh orange juice | [kitchen] 看著圖畫菜單開心地點一份蔬菜湯 | Benny politely orders corn soup and bread at the cafe. — Benny 在小餐館有禮貌地點了玉米濃湯和麵包。 |
+| `w_750_promise` | **promise** | `verb` /ˈprɑː.mɪs/ | 承諾；答應 | promise / promised / promised / promising / promises | to protect nature · to return the book · to help every day | [meadow] 拉勾勾約定好一定要一起守信用 | Pip promises to return Ollie's storybook on Monday. — Pip 答應星期一會歸還 Ollie 的故事書。 |
+| `w_750_reach` | **reach** | `verb` /riːtʃ/ | 到達；伸手觸及 | reach / reached / reached / reaching / reaches | the sunny mountain top · the highest shelf · our reading goal | [mountain] 努力攀登終於抵達陽光閃耀的山頂 | Our hikers reach the snowy mountain peak before noon. — 我們的健行者在正午前抵達了積雪山頂。 |
+| `w_750_return` | **return** | `verb` /rɪˈtɜːrn/ | 歸還；返回 | return / returned / returned / returning / returns | the library book · home before sunset · the borrowed ruler | [classroom] 把讀完的圖書館借書準時歸還給館員 | Always return library books on time for other readers. — 總是準時歸還圖書館的書讓其他讀者也能借閱。 |
+| `w_750_save` | **save** | `verb` /seɪv/ | 儲蓄；節約；拯救 | save / saved / saved / saving / saves | golden cheese coins · clean drinking water · energy at home | [kitchen] 把起司金幣存進可愛小豬撲滿裡 | Pip saves fifty cheese coins to buy a wizard hat. — Pip 存了五十枚起司金幣要買巫師帽。 |
+| `w_750_search` | **search** | `verb` /sɜːrtʃ/ | 搜尋；尋找 | search / searched / searched / searching / searches | for hidden clues · the sunny garden · the dictionary page | [forest] 拿著放大鏡在草叢中仔細尋找線索 | Friends search for shiny sea shells along the shore. — 朋友們沿著海岸搜尋閃亮的貝殼。 |
+| `w_750_solve` | **solve** | `verb` /sɑːlv/ | 解決；解開 | solve / solved / solved / solving / solves | the tricky math puzzle · the word riddle · the mystery clue | [classroom] 動動腦筋成功解開趣味謎題燈泡亮起 | Ollie and Pip solve the tricky math puzzle together. — Ollie 和 Pip 一起解開了困難的數學謎題。 |
+| `w_750_whisper` | **whisper** | `verb` /ˈwɪs.pər/ | 輕聲細語 | whisper / whispered / whispered / whispering / whispers | a happy secret · softly in the library · a birthday wish | [classroom] 在圖書館靠在耳朵旁輕聲說悄悄話 | Please whisper quietly while others are reading nearby. — 當別人在旁邊看書時請輕聲說話。 |
+| `w_750_amazing` | **amazing** | `adj` /əˈmeɪ.zɪŋ/ | 令人驚奇的 | — | — | [night] 看著星空極光驚呼太神奇的燦爛畫面 | The science museum had an amazing dinosaur skeleton! — 科學博物館裡有一副令人驚奇的恐龍骨架！ |
+| `w_750_ancient` | **ancient** | `adj` /ˈeɪn.ʃənt/ | 古老的；古代的 | — | — | [city] 歷史悠久的古羅馬石柱與化石文物 | We studied ancient castles and maps in history class. — 我們在歷史課研究古老的城堡與地圖。 |
+| `w_750_cheerful` | **cheerful** | `adj` /ˈtʃɪr.fəl/ | 開朗的；愉快的 | — | — | [meadow] 像陽光一樣朝氣蓬勃的開朗笑容 | Bella greets everyone with a cheerful morning smile. — Bella 用開朗的早安笑容向每個人打招呼。 |
+| `w_750_colorful` | **colorful** | `adj` /ˈkʌl.ər.fəl/ | 色彩繽紛的 | — | — | [meadow] 五顏六色的鸚鵡與彩色熱氣球 | Colorful hot-air balloons floated above the green valley. — 色彩繽紛的熱氣球飄浮在綠色山谷上方。 |
+| `w_750_comfortable` | **comfortable** | `adj` /ˈkʌm.fɚ.t̬ə.bəl/ | 舒適的 | — | — | [kitchen] 靠在蓬鬆沙發抱枕上看書的舒適時刻 | This wide reading chair is super soft and comfortable. — 這張寬敞的閱讀椅既柔軟又舒適。 |
+| `w_750_crowded` | **crowded** | `adj` /ˈkraʊ.dɪd/ | 擁擠的；人多的 | — | — | [city] 燈節慶典上擠滿開心人群的熱鬧街道 | The night market was crowded with smiling families. — 夜市裡擠滿了面帶笑容的家庭。 |
+| `w_750_dangerous` | **dangerous** | `adj` /ˈdeɪn.dʒər.əs/ | 危險的 | — | — | [mountain] 閃電暴風雨中必須遠離的危險濕滑坡道 | Climbing steep icy rocks without gear is dangerous. — 沒有裝備攀爬陡峭結冰的岩石很危險。 |
+| `w_750_different` | **different** | `adj` /ˈdɪf.ər.ənt/ | 不同的 | — | — | [classroom] 形狀顏色各不相同的獨特拼圖積木 | Each snowflake has a different beautiful crystal shape. — 每一片雪花都有不同的美麗結晶形狀。 |
+| `w_750_famous` | **famous** | `adj` /ˈfeɪ.məs/ | 著名的 | — | — | [city] 吸引各國旅客參觀的知名地標建築 | Many travelers visit that famous red bridge every year. — 每年都有許多旅客造訪那座著名的紅橋。 |
+| `w_750_friendly` | **friendly** | `adj` /ˈfrend.li/ | 友善的；親切的 | — | — | [meadow] 熱情搖尾巴歡迎新朋友的小動物 | Our friendly neighbors welcomed the new puppy warmly. — 我們友善的鄰居熱情歡迎新來的小狗。 |
+| `w_750_gentle` | **gentle** | `adj` /ˈdʒen.təl/ | 溫柔的；和緩的 | — | — | [meadow] 春天輕輕吹拂花瓣的溫柔微風 | Use a gentle touch when petting the tiny bunny. — 輕撫小兔子時動作要溫柔喔。 |
+| `w_750_helpful` | **helpful** | `adj` /ˈhelp.fəl/ | 樂於助人的；有幫助的 | — | — | [classroom] 熱心幫忙同學撿起掉落課本的小幫手 | Ollie's grammar hints are always clear and helpful. — Ollie 的文法提示總是清楚又有幫助。 |
+| `w_750_honest` | **honest** | `adj` /ˈɑː.nɪst/ | 誠實的 | — | — | [classroom] 拾金不昧誠實交還遺失水壺的好品格 | Being honest builds strong trust among good friends. — 誠實能在好朋友之間建立堅固的信任。 |
+| `w_750_important` | **important** | `adj` /ɪmˈpɔːr.tənt/ | 重要的 | — | — | [classroom] 筆記本上畫上星星記號的重要重點 | Drinking enough water daily is important for health. — 每天喝足夠的水對健康非常重要。 |
+| `w_750_modern` | **modern** | `adj` /ˈmɑː.dərn/ | 現代的；新穎的 | — | — | [city] 流線造型太陽能發電的現代化高鐵站 | The modern science center uses bright solar panels. — 這座現代化科學中心使用明亮的太陽能板。 |
+| `w_750_peaceful` | **peaceful** | `adj` /ˈpiːs.fəl/ | 寧靜的；和平的 | — | — | [ocean] 夕陽餘暉下波光粼粼的寧靜港灣 | We enjoyed a peaceful evening beside the quiet lake. — 我們在安靜的湖邊度過了寧靜的夜晚。 |
+| `w_750_popular` | **popular** | `adj` /ˈpɑː.pjə.lər/ | 受歡迎的 | — | — | [kitchen] 全班票選第一名最受歡迎的起司披薩 | Cheese pizza is the most popular lunch at school. — 起司披薩是學校最受歡迎的午餐。 |
+| `w_750_wonderful` | **wonderful** | `adj` /ˈwʌn.dər.fəl/ | 極好的；精彩的 | — | — | [meadow] 充滿歡笑與音樂的美妙假期回憶 | Thank you for a wonderful picnic in the sunshine! — 謝謝你帶給我們一場陽光下精彩極了的野餐！ |
+| `w_750_actually` | **actually** | `adv` /ˈæk.tʃu.ə.li/ | 實際上；其實 | — | — | [classroom] 發現鯨魚其實是哺乳動物而不是魚的知識瞬間 | Whales live in oceans, yet they are actually mammals. — 鯨魚住在海裡，但牠們其實是哺乳動物。 |
+| `w_750_already` | **already** | `adv` /ɔːlˈred.i/ | 已經 | — | — | [classroom] 才剛下課就已經把聯絡簿寫完收好 | Pip has already finished his ten spelling flashcards. — Pip 已經完成了他的十張拼字單字卡。 |
+| `w_750_carefully` | **carefully** | `adv` /ˈker.fəl.i/ | 小心地；仔細地 | — | — | [classroom] 做科學實驗時小心翼翼倒入清水 | Benny pours water carefully into the glass beaker. — Benny 小心地把水倒進玻璃燒杯裡。 |
+| `w_750_clearly` | **clearly** | `adv` /ˈklɪr.li/ | 清楚地 | — | — | [classroom] 發音標準又字跡清楚的朗讀示範 | Speak slowly and clearly during the English presentation. — 英語發表時請慢慢地、清楚地說。 |
+| `w_750_finally` | **finally** | `adv` /ˈfaɪ.nəl.i/ | 終於；最後 | — | — | [mountain] 走過長長步道終於看見壯麗日出 | After climbing for an hour, they finally saw the lake. — 爬了一小時山後，他們終於看見了湖泊。 |
+| `w_750_nearly` | **nearly** | `adv` /ˈnɪr.li/ | 幾乎；將近 | — | — | [classroom] 只差最後一塊拼圖就快完成了 | Our giant animal puzzle is nearly finished now! — 我們的大動物拼圖現在幾乎快完成了！ |
+| `w_750_probably` | **probably** | `adv` /ˈprɑː.bə.bli/ | 很可能；大概 | — | — | [meadow] 太陽出來配小雨，等一下很可能會出現彩虹 | We will probably see a rainbow after this light shower. — 這陣小雨過後我們很可能會看到彩虹。 |
+| `w_750_suddenly` | **suddenly** | `adv` /ˈsʌd.ən.li/ | 突然地 | — | — | [meadow] 花叢中突然飛出一群彩色蝴蝶 | Suddenly, a blue butterfly landed right on Pip's hat! — 突然間，一隻藍色蝴蝶剛好停在 Pip 的帽子上！ |
 
-## 850 分 — 少年英語達人級 (Champion)（共 30 字）
+## 850 分 — 少年英語達人級 (Champion)（共 110 字）
 
-| 列管編號 (`id`) | 單字 | 詞性 / 音標 | 中文釋義 | 動詞三態 (`base / past / p.p. / V-ing`) | 字義關聯插畫場景 (`illustrationSpec`) | 雙語情境例句 |
-| --- | --- | --- | --- | --- | --- | --- |
-| `w_850_accomplish` | **accomplish** | `verb` /əˈkɑːm.plɪʃ/ | 達成；完成 | accomplish / accomplished / accomplished / accomplishing | [mountain] Pip 爬上山頂插上紅旗完成偉大挑戰 | With daily practice, you will accomplish your 850 goal! — 透過每天練習，你一定會達成 850 分的目標！ |
-| `w_850_environment` | **environment** | `noun` /ɪnˈvaɪ.rən.mənt/ | 環境 | — | [forest] 藍綠相間的地球與生機盎然的自然環境 | Planting trees helps keep our natural environment green. — 種樹有助於讓我們的自然環境保持翠綠。 |
-| `w_850_collaborate` | **collaborate** | `verb` /kəˈlæb.ə.reɪt/ | 合作；協作 | collaborate / collaborated / collaborated / collaborating | [classroom] Pip 與 Benny 把兩塊拼圖合而為一 | Pip and Benny collaborate to finish the giant puzzle. — Pip 和 Benny 合作完成這幅大拼圖。 |
-| `w_850_experiment` | **experiment** | `noun` /ɪkˈsper.ɪ.mənt/ | 實驗 | — | [classroom] 試管冒出彩色安全泡泡的科學實驗 | Our science experiment showed how plants drink water. — 我們的科學實驗展示了植物如何喝水。 |
-| `w_850_solution` | **solution** | `noun` /səˈluː.ʃən/ | 解決辦法 | — | [classroom] 找到剛好吻合的最後一塊拼圖解法 | Working together helped us find a smart solution. — 一起合作幫助我們找到了聰明的解決辦法。 |
-| `w_850_challenge` | **challenge** | `noun` /ˈtʃæl.ɪndʒ/ | 挑戰 | — | [mountain] 面對陡峭坡道仍自信迎接挑戰 | Every new tense challenge makes your English stronger. — 每一個新的時態挑戰都會讓你的英語更強大。 |
-| `w_850_responsibility` | **responsibility** | `noun` /rɪˌspɑːn.səˈbɪl.ə.t̬i/ | 責任 | — | [kitchen] Pip 認真負責每天準時澆花照顧盆栽 | Watering the classroom plants is Pip’s responsibility. — 幫教室盆栽澆水是 Pip 的責任。 |
-| `w_850_energy` | **energy** | `noun` /ˈen.ər.dʒi/ | 能量；精力 | — | [meadow] 太陽能與運動後滿滿的活力能量 | Solar panels turn bright sunlight into clean energy. — 太陽能板把明亮的陽光轉變成乾淨能源。 |
-| `w_850_recycle` | **recycle** | `verb` /ˌriːˈsaɪ.kəl/ | 回收再利用 | recycle / recycled / recycled / recycling | [city] 把紙張與空罐投進分類回收桶 | We recycle paper bottles and cans every week. — 我們每週都會把紙張、瓶子和罐子回收再利用。 |
-| `w_850_volunteer` | **volunteer** | `verb` /ˌvɑː.lənˈtɪr/ | 自願幫忙 | volunteer / volunteered / volunteered / volunteering | [meadow] 舉起手熱心自願幫忙整理公園 | Many students volunteer to clean up the beach. — 許多學生自願幫忙清理海灘。 |
-| `w_850_microscope` | **microscope** | `noun` /ˈmaɪ.krə.skoʊp/ | 顯微鏡 | — | [classroom] 透過顯微鏡觀察葉片微觀細胞世界 | Under the microscope, a tiny leaf looks like a city! — 在顯微鏡下，一片小葉子看起來就像一座城市！ |
-| `w_850_astronaut` | **astronaut** | `noun` /ˈæs.trə.nɑːt/ | 太空人 | — | [night] 穿著白色太空衣在月球漫步揮手 | The brave astronaut waved from inside the space station. — 勇敢的太空人從太空站裡向外揮手。 |
-| `w_850_universe` | **universe** | `noun` /ˈjuː.nɪ.vɜːrs/ | 宇宙 | — | [night] 閃耀無數星系與行星的浩瀚宇宙 | Billions of sparkling stars shine across the universe. — 數十億顆閃爍的星星在宇宙中發光。 |
-| `w_850_ecosystem` | **ecosystem** | `noun` /ˈiː.koʊˌsɪs.təm/ | 生態系統 | — | [forest] 森林裡樹木、小溪、青蛙與鳥兒共存的生態圈 | Every frog and tree plays a role in the pond ecosystem. — 每隻青蛙與樹木都在池塘生態系統中扮演重要角色。 |
-| `w_850_achieve` | **achieve** | `verb` /əˈtʃiːv/ | 達成；實現 | achieve / achieved / achieved / achieving | [mountain] 戴上金牌高舉雙手慶祝達成目標 | Pip worked steadily to achieve his Champion Crown. — Pip 穩定努力，終於實現獲得達人皇冠的目標。 |
-| `w_850_analyze` | **analyze** | `verb` /ˈæn.ə.laɪz/ | 分析 | analyze / analyzed / analyzed / analyzing | [classroom] 看著長條圖與數據線索仔細分析 | Scientists analyze weather patterns before a storm. — 科學家會在暴風雨來臨前分析天氣型態。 |
-| `w_850_organize` | **organize** | `verb` /ˈɔːr.ɡə.naɪz/ | 整理；組織 | organize / organized / organized / organizing | [classroom] 把書本和彩色積木分類排得整整齊齊 | Bella likes to organize her desk before studying. — Bella 喜歡在讀書前把書桌整理得井井有條。 |
-| `w_850_design` | **design** | `verb` /dɪˈzaɪn/ | 設計 | design / designed / designed / designing | [classroom] 用三角板與鉛筆畫出夢想樹屋設計圖 | Students design a solar-powered toy car in art class. — 學生們在美勞課設計一台太陽能玩具車。 |
-| `w_850_improve` | **improve** | `verb` /ɪmˈpruːv/ | 改善；進步 | improve / improved / improved / improving | [meadow] 階梯一格一格往上進步變得更棒 | Speaking aloud every day will improve your pronunciation. — 每天大聲朗讀會讓你的發音大幅進步。 |
-| `w_850_encourage` | **encourage** | `verb` /ɪnˈkɜːr.ɪdʒ/ | 鼓勵 | encourage / encouraged / encouraged / encouraging | [meadow] 動物夥伴拍手加油熱情鼓勵 Pip | Good friends always encourage each other to try again. — 好朋友總是鼓勵彼此再試一次。 |
-| `w_850_observe` | **observe** | `verb` /əbˈzɜːrv/ | 觀察 | observe / observed / observed / observing | [forest] 安靜坐在草叢旁觀察蝴蝶破繭 | We quietly observe how caterpillars become butterflies. — 我們安靜觀察毛毛蟲如何變成蝴蝶。 |
-| `w_850_compare` | **compare** | `verb` /kəmˈper/ | 比較 | compare / compared / compared / comparing | [kitchen] 用天平比較大蘋果跟小草莓的重量 | Let’s compare the sizes of these two pumpkins. — 我們來比較這兩顆南瓜的大小吧。 |
-| `w_850_celebrate` | **celebrate** | `verb` /ˈsel.ə.breɪt/ | 慶祝 | celebrate / celebrated / celebrated / celebrating | [kitchen] 撒下彩色紙花開心地舉杯慶祝勝利 | All five friends celebrate passing the 850 exam! — 五個好朋友一起慶祝通過 850 分關卡！ |
-| `w_850_support` | **support** | `verb` /səˈpɔːrt/ | 支持；扶助 | support / supported / supported / supporting | [meadow] Benny 伸出大手支持並幫助夥伴站起來 | Our parents support us whenever we learn new skills. — 每當我們學習新技能時，父母都全力支持我們。 |
-| `w_850_curious` | **curious** | `adj` /ˈkjʊr.i.əs/ | 好奇的 | — | [forest] Pip 拿著放大鏡對一切充滿好奇心 | A curious mind asks why the sky turns orange at sunset. — 充滿好奇心的頭腦會問為什麼夕陽會變橘色。 |
-| `w_850_confident` | **confident** | `adj` /ˈkɑːn.fɪ.dənt/ | 有自信的 | — | [classroom] 抬頭挺胸站上舞台自信演說 | Pip feels confident speaking English in front of class. — Pip 在全班面前說英文時充滿自信。 |
-| `w_850_generous` | **generous** | `adj` /ˈdʒen.ər.əs/ | 慷慨大方的 | — | [kitchen] 把滿滿一籃起司點心大方分給大家 | Benny is generous and shares his lunch with everyone. — Benny 很大方，把自己的午餐分享給每個人。 |
-| `w_850_patient` | **patient** | `adj` /ˈpeɪ.ʃənt/ | 有耐心的 | — | [meadow] 微笑靜靜等待小花慢慢發芽綻放 | Gardeners are patient as they wait for seeds to sprout. — 園丁等待種子發芽時總是很有耐心。 |
-| `w_850_determined` | **determined** | `adj` /dɪˈtɜːr.mɪnd/ | 意志堅定的 | — | [mountain] 眼神堅定一步步朝山頂皇冠邁進 | She is determined to master all six English tenses. — 她下定決心要精通全部六大英文時態。 |
-| `w_850_gratitude` | **gratitude** | `noun` /ˈɡræt̬.ə.tuːd/ | 感激之情 | — | [meadow] 送出一束向日葵表達真誠的感謝 | Pip wrote a thank-you card to express his gratitude. — Pip 寫了一張感謝卡表達他的感激之情。 |
+| 列管編號 (`id`) | 單字 | 詞性 / 音標 | 中文釋義 | 動詞變化 (`base / past / p.p. / V-ing / 3rd`) | Stage 3 受詞片語 (`objects`) | 字義關聯插畫場景 (`illustrationSpec`) | 雙語情境例句 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `w_850_accomplish` | **accomplish** | `verb` /əˈkɑːm.plɪʃ/ | 達成；完成 | accomplish / accomplished / accomplished / accomplishing / accomplishes | a challenging goal · the daily reading plan · the team mission | [mountain] Pip 爬上山頂插上紅旗完成偉大挑戰 | With daily practice, you will accomplish your 850 goal! — 透過每天練習，你一定會達成 850 分的目標！ |
+| `w_850_environment` | **environment** | `noun` /ɪnˈvaɪ.rən.mənt/ | 環境 | — | — | [forest] 藍綠相間的地球與生機盎然的自然環境 | Planting trees helps keep our natural environment green. — 種樹有助於讓我們的自然環境保持翠綠。 |
+| `w_850_collaborate` | **collaborate** | `verb` /kəˈlæb.ə.reɪt/ | 合作；協作 | collaborate / collaborated / collaborated / collaborating / collaborates | on the giant puzzle · with smart teammates · on a science project | [classroom] Pip 與 Benny 把兩塊拼圖合而為一 | Pip and Benny collaborate to finish the giant puzzle. — Pip 和 Benny 合作完成這幅大拼圖。 |
+| `w_850_experiment` | **experiment** | `noun` /ɪkˈsper.ɪ.mənt/ | 實驗 | — | — | [classroom] 試管冒出彩色安全泡泡的科學實驗 | Our science experiment showed how plants drink water. — 我們的科學實驗展示了植物如何喝水。 |
+| `w_850_solution` | **solution** | `noun` /səˈluː.ʃən/ | 解決辦法 | — | — | [classroom] 找到剛好吻合的最後一塊拼圖解法 | Working together helped us find a smart solution. — 一起合作幫助我們找到了聰明的解決辦法。 |
+| `w_850_challenge` | **challenge** | `noun` /ˈtʃæl.ɪndʒ/ | 挑戰 | — | — | [mountain] 面對陡峭坡道仍自信迎接挑戰 | Every new tense challenge makes your English stronger. — 每一個新的時態挑戰都會讓你的英語更強大。 |
+| `w_850_responsibility` | **responsibility** | `noun` /rɪˌspɑːn.səˈbɪl.ə.t̬i/ | 責任 | — | — | [kitchen] Pip 認真負責每天準時澆花照顧盆栽 | Watering the classroom plants is Pip’s responsibility. — 幫教室盆栽澆水是 Pip 的責任。 |
+| `w_850_energy` | **energy** | `noun` /ˈen.ər.dʒi/ | 能量；精力 | — | — | [meadow] 太陽能與運動後滿滿的活力能量 | Solar panels turn bright sunlight into clean energy. — 太陽能板把明亮的陽光轉變成乾淨能源。 |
+| `w_850_recycle` | **recycle** | `verb` /ˌriːˈsaɪ.kəl/ | 回收再利用 | recycle / recycled / recycled / recycling / recycles | clean paper and cans · empty glass bottles · cardboard boxes | [city] 把紙張與空罐投進分類回收桶 | We recycle paper, bottles, and cans every week. — 我們每週都會把紙張、瓶子和罐子回收再利用。 |
+| `w_850_volunteer` | **volunteer** | `verb` /ˌvɑː.lənˈtɪr/ | 自願幫忙 | volunteer / volunteered / volunteered / volunteering / volunteers | at the community garden · to clean the beach · at the animal shelter | [meadow] 舉起手熱心自願幫忙整理公園 | Many students volunteer to clean up the beach. — 許多學生自願幫忙清理海灘。 |
+| `w_850_microscope` | **microscope** | `noun` /ˈmaɪ.krə.skoʊp/ | 顯微鏡 | — | — | [classroom] 透過顯微鏡觀察葉片微觀細胞世界 | Under the microscope, a tiny leaf looks like a city! — 在顯微鏡下，一片小葉子看起來就像一座城市！ |
+| `w_850_astronaut` | **astronaut** | `noun` /ˈæs.trə.nɑːt/ | 太空人 | — | — | [night] 穿著白色太空衣在月球漫步揮手 | The brave astronaut waved from inside the space station. — 勇敢的太空人從太空站裡向外揮手。 |
+| `w_850_universe` | **universe** | `noun` /ˈjuː.nɪ.vɜːrs/ | 宇宙 | — | — | [night] 閃耀無數星系與行星的浩瀚宇宙 | Billions of sparkling stars shine across the universe. — 數十億顆閃爍的星星在宇宙中發光。 |
+| `w_850_ecosystem` | **ecosystem** | `noun` /ˈiː.koʊˌsɪs.təm/ | 生態系統 | — | — | [forest] 森林裡樹木、小溪、青蛙與鳥兒共存的生態圈 | Every frog and tree plays a role in the pond ecosystem. — 每隻青蛙與樹木都在池塘生態系統中扮演重要角色。 |
+| `w_850_achieve` | **achieve** | `verb` /əˈtʃiːv/ | 達成；實現 | achieve / achieved / achieved / achieving / achieves | the Champion Crown · a high reading score · the big team goal | [mountain] 戴上金牌高舉雙手慶祝達成目標 | Pip worked steadily to achieve his Champion Crown. — Pip 穩定努力，終於實現獲得達人皇冠的目標。 |
+| `w_850_analyze` | **analyze** | `verb` /ˈæn.ə.laɪz/ | 分析 | analyze / analyzed / analyzed / analyzing / analyzes | the weather chart · the science data · every helpful clue | [classroom] 看著長條圖與數據線索仔細分析 | Scientists analyze weather patterns before a storm. — 科學家會在暴風雨來臨前分析天氣型態。 |
+| `w_850_organize` | **organize** | `verb` /ˈɔːr.ɡə.naɪz/ | 整理；組織 | organize / organized / organized / organizing / organizes | the messy bookshelf · colored art supplies · the study notes | [classroom] 把書本和彩色積木分類排得整整齊齊 | Bella likes to organize her desk before studying. — Bella 喜歡在讀書前把書桌整理得井井有條。 |
+| `w_850_design` | **design** | `verb` /dɪˈzaɪn/ | 設計 | design / designed / designed / designing / designs | a dream treehouse · a colorful poster · a solar toy boat | [classroom] 用三角板與鉛筆畫出夢想樹屋設計圖 | Students design a dream treehouse with solar lights in art class. — 學生們在美勞課設計一間有太陽能燈的夢想樹屋。 |
+| `w_850_improve` | **improve** | `verb` /ɪmˈpruːv/ | 改善；進步 | improve / improved / improved / improving / improves | English pronunciation · daily reading speed · teamwork skills | [meadow] 階梯一格一格往上進步變得更棒 | Speaking aloud every day will improve your pronunciation. — 每天大聲朗讀會讓你的發音大幅進步。 |
+| `w_850_encourage` | **encourage** | `verb` /ɪnˈkɜːr.ɪdʒ/ | 鼓勵 | encourage / encouraged / encouraged / encouraging / encourages | every nervous teammate · younger students · friends to keep trying | [meadow] 動物夥伴拍手加油熱情鼓勵 Pip | Good friends always encourage each other to try again. — 好朋友總是鼓勵彼此再試一次。 |
+| `w_850_observe` | **observe** | `verb` /əbˈzɜːrv/ | 觀察 | observe / observed / observed / observing / observes | butterflies in the garden · bright stars at night · growing bean sprouts | [forest] 安靜坐在草叢旁觀察蝴蝶破繭 | We quietly observe how caterpillars become butterflies. — 我們安靜觀察毛毛蟲如何變成蝴蝶。 |
+| `w_850_compare` | **compare** | `verb` /kəmˈper/ | 比較 | compare / compared / compared / comparing / compares | two different maps · the apple and strawberry · various weather patterns | [kitchen] 用天平比較大蘋果跟小草莓的重量 | Let’s compare the weights of a big apple and a small strawberry. — 我們來比較一顆大蘋果和一顆小草莓的重量吧。 |
+| `w_850_celebrate` | **celebrate** | `verb` /ˈsel.ə.breɪt/ | 慶祝 | celebrate / celebrated / celebrated / celebrating / celebrates | passing the big exam · a wonderful birthday · the team victory | [kitchen] 撒下彩色紙花開心地舉杯慶祝勝利 | All five friends celebrate passing the 850 exam! — 五個好朋友一起慶祝通過 850 分關卡！ |
+| `w_850_support` | **support** | `verb` /səˈpɔːrt/ | 支持；扶助 | support / supported / supported / supporting / supports | every hard-working friend · the school library · local nature clubs | [meadow] Benny 伸出大手支持並幫助夥伴站起來 | Our parents support us whenever we learn new skills. — 每當我們學習新技能時，父母都全力支持我們。 |
+| `w_850_curious` | **curious** | `adj` /ˈkjʊr.i.əs/ | 好奇的 | — | — | [forest] Pip 拿著放大鏡對一切充滿好奇心 | A curious mind asks why the sky turns orange at sunset. — 充滿好奇心的頭腦會問為什麼夕陽會變橘色。 |
+| `w_850_confident` | **confident** | `adj` /ˈkɑːn.fɪ.dənt/ | 有自信的 | — | — | [classroom] 抬頭挺胸站上舞台自信演說 | Pip feels confident speaking English in front of class. — Pip 在全班面前說英文時充滿自信。 |
+| `w_850_generous` | **generous** | `adj` /ˈdʒen.ər.əs/ | 慷慨大方的 | — | — | [kitchen] 把滿滿一籃起司點心大方分給大家 | Benny is generous and shares his lunch with everyone. — Benny 很大方，把自己的午餐分享給每個人。 |
+| `w_850_patient` | **patient** | `adj` /ˈpeɪ.ʃənt/ | 有耐心的 | — | — | [meadow] 微笑靜靜等待小花慢慢發芽綻放 | Gardeners are patient as they wait for seeds to sprout. — 園丁等待種子發芽時總是很有耐心。 |
+| `w_850_determined` | **determined** | `adj` /dɪˈtɜːr.mɪnd/ | 意志堅定的 | — | — | [mountain] 眼神堅定一步步朝山頂皇冠邁進 | She is determined to master all six English tenses. — 她下定決心要精通全部六大英文時態。 |
+| `w_850_gratitude` | **gratitude** | `noun` /ˈɡræt̬.ə.tuːd/ | 感激之情 | — | — | [meadow] 送出一束向日葵表達真誠的感謝 | Pip wrote a thank-you card to express his gratitude. — Pip 寫了一張感謝卡表達他的感激之情。 |
+| `w_850_achievement` | **achievement** | `noun` /əˈtʃiːv.mənt/ | 成就；成績 | — | — | [mountain] 登上山頂插旗慶祝學習成就的閃亮獎盃 | Finishing five hundred English words is a wonderful achievement! — 完成五百個英文單字是一項非常棒的成就！ |
+| `w_850_astronomy` | **astronomy** | `noun` /əˈstrɑː.nə.mi/ | 天文學 | — | — | [night] 用望遠鏡研究星系與行星的天文學社團 | Ollie teaches Pip basic astronomy using star charts. — Ollie 用星圖教導 Pip 基礎天文學。 |
+| `w_850_atmosphere` | **atmosphere** | `noun` /ˈæt.məs.fɪr/ | 大氣層；氣氛 | — | — | [night] 地球周圍保護生命的美麗藍色大氣層 | Earth's thin blue atmosphere protects us from harsh sunlight. — 地球薄薄的藍色大氣層保護我們免受強烈陽光傷害。 |
+| `w_850_climate` | **climate** | `noun` /ˈklaɪ.mət/ | 氣候 | — | — | [meadow] 研究各地長期氣溫與降雨的地球氣候圖 | Planting green forests helps keep our global climate balanced. — 種植綠色森林有助於維持全球氣候平衡。 |
+| `w_850_community` | **community** | `noun` /kəˈmjuː.nə.t̬i/ | 社區；社群 | — | — | [city] 鄰居們齊心協力種花打掃的溫暖社區 | Our friendly community built a shared garden for everyone. — 我們友善的社區為大家打造了一座共享花園。 |
+| `w_850_confidence` | **confidence** | `noun` /ˈkɑːn.fɪ.dəns/ | 信心；自信 | — | — | [classroom] 站上講台眼神發亮充滿自信發表故事 | Reading aloud every morning builds strong speaking confidence. — 每天早上大聲朗讀能建立滿滿的口說自信。 |
+| `w_850_creativity` | **creativity** | `noun` /ˌkriː.eɪˈtɪv.ə.t̬i/ | 創造力 | — | — | [classroom] 畫筆與彩色紙張激發無限創造力 | Building solar models requires both teamwork and creativity. — 製作太陽能模型需要團隊合作與創造力。 |
+| `w_850_curiosity` | **curiosity** | `noun` /ˌkjʊr.iˈɑː.sə.t̬i/ | 好奇心 | — | — | [forest] 拿著放大鏡探索大自然奧秘的滿滿好奇心 | Pip's curiosity led him to discover how rainbows form. — Pip 的好奇心引領他發現彩虹是如何形成的。 |
+| `w_850_decision` | **decision** | `noun` /dɪˈsɪʒ.ən/ | 決定；決策 | — | — | [classroom] 仔細思考各個選項後做出的聰明決定 | Choosing to read for twenty minutes daily is a smart decision. — 決定每天閱讀二十分鐘是一個聰明的選擇。 |
+| `w_850_discovery` | **discovery** | `noun` /dɪˈskʌv.ər.i/ | 發現 | — | — | [forest] 在山丘岩層發現古代貝殼化石的新發現 | Finding a fossil leaf was an exciting science discovery. — 找到一片樹葉化石是一個令人興奮的科學發現。 |
+| `w_850_education` | **education** | `noun` /ˌedʒ.əˈkeɪ.ʃən/ | 教育 | — | — | [classroom] 充滿圖書與實驗器材的快樂學習教育環境 | Good education opens bright doors to the whole world. — 良好的教育為我們打開通往全世界的明亮大門。 |
+| `w_850_equipment` | **equipment** | `noun` /ɪˈkwɪp.mənt/ | 裝備；器材 | — | — | [mountain] 整齊排列的望遠鏡、指南針與健行裝備 | Check all camping equipment before hiking up the mountain. — 登山前要檢查所有的露營裝備。 |
+| `w_850_evidence` | **evidence** | `noun` /ˈev.ɪ.dəns/ | 證據；根據 | — | — | [forest] 泥土上的小腳印成為小熊經過的有趣證據 | Tiny paw prints in the mud gave clear evidence of Pip's path. — 泥土上的小腳印提供了 Pip 路線的清楚證據。 |
+| `w_850_experience` | **experience** | `noun` /ɪkˈspɪr.i.əns/ | 經驗；體驗 | — | — | [ocean] 第一次親手揚帆航海的難忘體驗 | Planting our own garden was an unforgettable learning experience. — 親手種植自己的花園是一次難忘的學習體驗。 |
+| `w_850_gravity` | **gravity** | `noun` /ˈɡræv.ə.t̬i/ | 地心引力；重力 | — | — | [meadow] 紅蘋果因為地球重力從樹枝往下掉落 | Earth's gravity keeps our feet safely on the ground. — 地球的重力讓我們的雙腳穩穩站在地面上。 |
+| `w_850_harmony` | **harmony** | `noun` /ˈhɑːr.mə.ni/ | 和諧；融洽 | — | — | [forest] 動物與森林和諧共處、琴瑟和鳴的畫面 | All woodland creatures live in peaceful harmony together. — 所有森林生物在和平和諧中共同生活。 |
+| `w_850_horizon` | **horizon** | `noun` /həˈraɪ.zən/ | 地平線；視野 | — | — | [ocean] 金色朝陽從湛藍海平線緩緩升起 | The golden sun rose slowly above the calm ocean horizon. — 金色太陽從平靜的海平線緩緩升起。 |
+| `w_850_imagination` | **imagination** | `noun` /ɪˌmædʒ.əˈneɪ.ʃən/ | 想像力 | — | — | [night] 打開故事書飛出彩虹城堡與飛馬的想像力 | Storybooks spark bright imagination inside young minds. — 故事書在孩子的心中點亮燦爛的想像力。 |
+| `w_850_invention` | **invention** | `noun` /ɪnˈven.ʃən/ | 發明物；發明 | — | — | [classroom] 會幫忙整理玩具的可愛發條小機器人發明 | The solar-powered water filter is a brilliant green invention. — 太陽能濾水器是一項絕妙的環保發明。 |
+| `w_850_knowledge` | **knowledge** | `noun` /ˈnɑː.lɪdʒ/ | 知識 | — | — | [classroom] 滿載自然科學與語言知識的圖書館寶庫 | Sharing knowledge with friends helps everyone grow smarter. — 和朋友分享知識讓每個人都變得更聰明。 |
+| `w_850_leadership` | **leadership** | `noun` /ˈliː.dər.ʃɪp/ | 領導力 | — | — | [meadow] 傾聽隊友意見並帶領團隊前進的好領導力 | Kindness and listening show true leadership in any team. — 善良與傾聽在任何團隊中都展現了真正的領導力。 |
+| `w_850_memory` | **memory** | `noun` /ˈmem.ər.i/ | 記憶；回憶 | — | — | [classroom] 閃閃發光的珍貴相簿與超強記憶力 | Spaced review strengthens your long-term vocabulary memory. — 間隔複習能強化你的長期單字記憶。 |
+| `w_850_method` | **method** | `noun` /ˈmeθ.əd/ | 方法；步驟 | — | — | [classroom] 一步一步照著科學實驗方法完成測試 | Drawing picture clues is a fun method to remember words. — 畫圖像線索是記單字的一個有趣方法。 |
+| `w_850_nature` | **nature** | `noun` /ˈneɪ.tʃər/ | 大自然 | — | — | [forest] 山林、溪流與野生動物構成的美麗大自然 | Walking quietly in nature helps our minds feel refreshed. — 在大自然中安靜散步讓心情煥然一新。 |
+| `w_850_opinion` | **opinion** | `noun` /əˈpɪn.jən/ | 意見；看法 | — | — | [classroom] 每個人輪流有禮貌地分享自己的看法 | Everyone shared a polite opinion during our class discussion. — 班級討論時每個人都有禮貌地分享意見。 |
+| `w_850_opportunity` | **opportunity** | `noun` /ˌɑː.pərˈtuː.nə.t̬i/ | 機會 | — | — | [city] 打開一扇通往新挑戰與成長的大門 | Joining the science fair is a great opportunity to learn. — 參加科學展覽是一個很好的學習機會。 |
+| `w_850_progress` | **progress** | `noun` /ˈprɑː.ɡres/ | 進步；進展 | — | — | [meadow] 學習進度條一天比一天更往前邁進 | Look at your daily progress on the vocabulary chart! — 看看你在單字進度表上每天的進步！ |
+| `w_850_strategy` | **strategy** | `noun` /ˈstræt̬.ə.dʒi/ | 策略；計畫 | — | — | [classroom] 在白板上畫好合作過關的聰明策略圖 | Our team planned a smart strategy for the memory match. — 我們小隊為記憶翻牌遊戲規劃了一個聰明策略。 |
+| `w_850_technology` | **technology** | `noun` /tekˈnɑː.lə.dʒi/ | 科技 | — | — | [city] 用乾淨太陽能與平板科技幫助學習與生活 | Clean technology helps solar cars run without smoke. — 乾淨科技讓太陽能車不排放廢氣就能行駛。 |
+| `w_850_wildlife` | **wildlife** | `noun` /ˈwaɪld.laɪf/ | 野生動植物 | — | — | [forest] 受到森林保護區守護的豐富野生動物 | National parks protect forest wildlife and clean streams. — 國家公園保護森林野生動物與清澈溪流。 |
+| `w_850_adapt` | **adapt** | `verb` /əˈdæpt/ | 適應；調整 | adapt / adapted / adapted / adapting / adapts | to the cold weather · to a new school · the team plan | [mountain] 北極狐換上雪白毛皮適應冬天雪地 | Mountain animals adapt smoothly to chilly winter weather. — 山區動物能順利適應寒冷的冬天氣候。 |
+| `w_850_admire` | **admire** | `verb` /ədˈmaɪr/ | 欣賞；欽佩 | admire / admired / admired / admiring / admires | the glowing night sky · Bella’s creative artwork · brave mountain hikers | [night] 仰望璀璨星空由衷讚嘆大自然之美 | Visitors admire the colorful lanterns at the night festival. — 遊客們在夜間燈會欣賞繽紛的燈籠。 |
+| `w_850_announce` | **announce** | `verb` /əˈnaʊns/ | 宣布；公布 | announce / announced / announced / announcing / announces | the spelling bee winners · the exciting field trip · the festival schedule | [classroom] 拿著大聲公宣布全班校外教學的好消息 | The principal will announce our sports day winners soon. — 校長很快就會宣布運動會的獲勝者。 |
+| `w_850_appreciate` | **appreciate** | `verb` /əˈpriː.ʃi.eɪt/ | 感謝；欣賞 | appreciate / appreciated / appreciated / appreciating / appreciates | every kind helper · Grandma’s warm cookies · the peaceful forest | [meadow] 雙手獻上花朵感謝夥伴的溫暖幫忙 | We deeply appreciate our teacher's patient guidance. — 我們深深感謝老師耐心的指導。 |
+| `w_850_arrange` | **arrange** | `verb` /əˈreɪndʒ/ | 排列；安排 | arrange / arranged / arranged / arranging / arranges | the storybooks by color · chairs in a circle · the class picnic | [classroom] 把書架上的故事書照彩虹顏色排整齊 | Pip arranges his picture books neatly by size. — Pip 按照大小整齊排列他的圖畫書。 |
+| `w_850_balance` | **balance** | `verb` /ˈbæl.əns/ | 平衡 | balance / balanced / balanced / balancing / balances | study and outdoor play · the wooden blocks · on one foot | [meadow] 在平衡木上張開雙手穩穩保持平衡 | Students balance study time with daily outdoor exercise. — 學生們平衡讀書時間與每日戶外運動。 |
+| `w_850_communicate` | **communicate** | `verb` /kəˈmjuː.nə.keɪt/ | 溝通；交流 | communicate / communicated / communicated / communicating / communicates | clearly with teammates · through friendly letters · in simple English | [classroom] 和來自不同地方的朋友用英文開心交流 | Learning English helps us communicate around the world. — 學英文幫助我們和世界各地的人溝通。 |
+| `w_850_compete` | **compete** | `verb` /kəmˈpiːt/ | 比賽；競爭 | compete / competed / competed / competing / competes | in the friendly race · in the spelling bee · with good sportsmanship | [meadow] 在友誼賽跑道上全力奔跑互相切磋 | Friendly teams compete fairly in Saturday's soccer match. — 友善的隊伍在星期六的足球賽中公平競爭。 |
+| `w_850_complete` | **complete** | `verb` /kəmˈpliːt/ | 完成 | complete / completed / completed / completing / completes | the daily quest · the science poster · ten flashcard reviews | [classroom] 將最後一塊任務拼圖放上宣告完成 | Pip worked steadily to complete every daily quest. — Pip 穩定努力地完成每一個每日任務。 |
+| `w_850_concentrate` | **concentrate** | `verb` /ˈkɑːn.sən.treɪt/ | 專心；集中注意力 | concentrate / concentrated / concentrated / concentrating / concentrates | on the spelling puzzle · during reading time · on Ollie’s explanation | [classroom] 在安靜書桌前全神貫注思考解題 | Quiet music helps many students concentrate while studying. — 輕柔的音樂幫助許多學生在讀書時專心。 |
+| `w_850_connect` | **connect** | `verb` /kəˈnekt/ | 連接；聯繫 | connect / connected / connected / connecting / connects | two puzzle pieces · the toy train tracks · words with pictures | [classroom] 把小火車軌道一節一節穩穩接起來 | Let's connect the wooden tracks to build a longer railway. — 我們把木頭軌道接起來建造一條更長的鐵路吧。 |
+| `w_850_construct` | **construct** | `verb` /kənˈstrʌkt/ | 建造；構築 | construct / constructed / constructed / constructing / constructs | a strong paper bridge · a cozy birdhouse · a Lego space station | [classroom] 看藍圖用積木建造堅固的橋樑模型 | Young engineers construct sturdy bridges using craft sticks. — 小小工程師用冰棒棍建造堅固的橋樑。 |
+| `w_850_contribute` | **contribute** | `verb` /kənˈtrɪb.juːt/ | 貢獻；出力 | contribute / contributed / contributed / contributing / contributes | helpful drawing ideas · used storybooks · to the team poster | [classroom] 捐出讀完的故事書充實班級圖書角 | Every teammate can contribute a creative idea to our project. — 每位隊友都能為我們的專題貢獻一個創意點子。 |
+| `w_850_demonstrate` | **demonstrate** | `verb` /ˈdem.ən.streɪt/ | 示範；展示 | demonstrate / demonstrated / demonstrated / demonstrating / demonstrates | the volcano experiment · proper hand washing · how magnets work | [classroom] 在實驗桌前示範小蘇打火山冒泡原理 | Ollie demonstrates how a prism splits sunlight into colors. — Ollie 示範三稜鏡如何把陽光分成七彩顏色。 |
+| `w_850_develop` | **develop** | `verb` /dɪˈvel.əp/ | 培養；發展 | develop / developed / developed / developing / develops | daily reading habits · strong teamwork skills · a clever new app | [meadow] 天天練習培養出越來越強的閱讀習慣 | Daily practice helps children develop strong reading habits. — 每天練習能幫助孩子培養良好的閱讀習慣。 |
+| `w_850_educate` | **educate** | `verb` /ˈedʒ.ə.keɪt/ | 教育；教導 | educate / educated / educated / educating / educates | young learners about nature · visitors at the zoo · students on recycling | [forest] 解說員向大家介紹如何保護森林生態 | Park rangers educate visitors about protecting wild birds. — 公園巡守員教導遊客如何保護野鳥。 |
+| `w_850_examine` | **examine** | `verb` /ɪɡˈzæm.ɪn/ | 仔細檢查；檢視 | examine / examined / examined / examining / examines | the leaf under glass · every spelling clue · the colorful rock | [classroom] 用顯微鏡仔細觀察樹葉脈絡構造 | Scientists examine tiny pond drops under a bright microscope. — 科學家在明亮的顯微鏡下檢視微小池水。 |
+| `w_850_inspire` | **inspire** | `verb` /ɪnˈspaɪr/ | 鼓舞；啟發 | inspire / inspired / inspired / inspiring / inspires | classmates to read more · young artists · us to dream big | [night] 太空人故事啟發小朋友勇敢追尋夢想 | Great storybooks inspire children to imagine new worlds. — 很棒的故事書啟發孩子們想像新世界。 |
+| `w_850_investigate` | **investigate** | `verb` /ɪnˈves.tə.ɡeɪt/ | 調查；探究 | investigate / investigated / investigated / investigating / investigates | how seeds sprout · the missing cookies · ocean tide patterns | [forest] 像小小偵探一樣記錄線索探究大自然奧秘 | Students investigate why ice melts faster in warm water. — 學生們探究為什麼冰塊在溫水中融化得更快。 |
+| `w_850_participate` | **participate** | `verb` /pɑːrˈtɪs.ə.peɪt/ | 參與；參加 | participate / participated / participated / participating / participates | in the science fair · in class discussions · in the beach cleanup | [meadow] 大家熱烈舉手參與淨灘與種樹活動 | All students participate actively in the school science fair. — 所有學生都積極參與學校科學展覽。 |
+| `w_850_persuade` | **persuade** | `verb` /pərˈsweɪd/ | 說服 | persuade / persuaded / persuaded / persuading / persuades | friends to recycle cans · the class to plant trees · Benny to try spinach | [classroom] 用清楚的理由說服大家一起改用環保杯 | Bella persuaded her teammates to try the new recycling plan. — Bella 說服了她的隊友嘗試新的回收計畫。 |
+| `w_850_predict` | **predict** | `verb` /prɪˈdɪkt/ | 預測；預報 | predict / predicted / predicted / predicting / predicts | tomorrow’s sunny weather · the story ending · the science result | [city] 觀察雲層與氣壓圖預測明天的天氣 | Weather scientists predict sunny skies for our weekend picnic. — 氣象科學家預測我們週末野餐會是晴朗好天氣。 |
+| `w_850_respect` | **respect** | `verb` /rɪˈspekt/ | 尊重；敬重 | respect / respected / respected / respecting / respects | every classmate’s opinion · all living creatures · the quiet library rules | [classroom] 互相點頭傾聽、彼此尊重的溫暖教室 | We respect every teammate's ideas during group work. — 我們在小組合作時尊重每位隊友的想法。 |
+| `w_850_succeed` | **succeed** | `verb` /səkˈsiːd/ | 成功 | succeed / succeeded / succeeded / succeeding / succeeds | in the reading challenge · with patient practice · as a united team | [mountain] 不斷嘗試不放棄最後終於成功登頂 | Kindness and steady effort help learners succeed anywhere. — 善良與持續的努力幫助學習者在任何地方都能成功。 |
+| `w_850_accurate` | **accurate** | `adj` /ˈæk.jər.ət/ | 準確的；精確的 | — | — | [classroom] 量測數據精準命中靶心的準確結果 | Pip gave an accurate answer to every math riddle. — Pip 對每道數學謎題都給出了準確的答案。 |
+| `w_850_active` | **active** | `adj` /ˈæk.tɪv/ | 活躍的；積極的 | — | — | [meadow] 每天奔跑跳繩充滿活力的運動小貓 | Staying active outdoors keeps our bodies strong and happy. — 在戶外保持活躍讓我們的身體強壯又快樂。 |
+| `w_850_ambitious` | **ambitious** | `adj` /æmˈbɪʃ.əs/ | 有抱負的；有雄心的 | — | — | [mountain] 立志要讀完一百本英文故事的大志向 | The ambitious explorer planned a journey across five islands. — 這位有抱負的探險家規劃了一趟橫跨五座島嶼的旅程。 |
+| `w_850_brilliant` | **brilliant** | `adj` /ˈbrɪl.jənt/ | 傑出的；閃耀的 | — | — | [classroom] 閃耀天才光芒想出絕妙解決辦法的燈泡 | Ollie came up with a brilliant solution for the puzzle! — Ollie 想出了一個絕妙的拼圖解決辦法！ |
+| `w_850_capable` | **capable** | `adj` /ˈkeɪ.pə.bəl/ | 有能力的；能幹的 | — | — | [classroom] 自己修好玩具車非常能幹的小幫手 | Benny is a capable builder who fixes broken toys quickly. — Benny 是個能幹的建築師，能快速修好壞玩具。 |
+| `w_850_cooperative` | **cooperative** | `adj` /koʊˈɑːp.ər.ə.t̬ɪv/ | 合作的；樂於配合的 | — | — | [classroom] 大家分工合作把科學海報做得又快又好 | A cooperative class finishes cleanup in just five minutes! — 一個合作的班級只要五分鐘就能完成打掃！ |
+| `w_850_courageous` | **courageous** | `adj` /kəˈreɪ.dʒəs/ | 有勇氣的；無畏的 | — | — | [mountain] 披上勇氣披風勇敢站上舞台朗讀英文 | The courageous mouse spoke English clearly on the big stage. — 有勇氣的小老鼠在大舞台上清楚地說出英文。 |
+| `w_850_dependable` | **dependable** | `adj` /dɪˈpen.də.bəl/ | 可靠的；值得信賴的 | — | — | [meadow] 每次答應的事都一定做到的可靠好夥伴 | Benny is a dependable friend who always keeps his promise. — Benny 是一位總是信守承諾的可靠朋友。 |
+| `w_850_efficient` | **efficient** | `adj` /ɪˈfɪʃ.ənt/ | 有效率的 | — | — | [classroom] 善用分類標籤整理書桌既整齊又有效率 | Sorting flashcards by color is an efficient study habit. — 按顏色分類單字卡是個有效率的讀書習慣。 |
+| `w_850_energetic` | **energetic** | `adj` /ˌen.ərˈdʒet̬.ɪk/ | 精力充沛的 | — | — | [meadow] 睡飽吃好早餐精力充沛去郊遊 | After a healthy breakfast, the puppies feel super energetic! — 吃完健康早餐後，小狗們覺得精力充沛！ |
+| `w_850_essential` | **essential** | `adj` /ɪˈsen.ʃəl/ | 必要的；不可或缺的 | — | — | [forest] 陽光、空氣和水是植物生長不可或缺的要素 | Clean water and sunlight are essential for every green plant. — 乾淨的水和陽光對每株綠色植物都是不可或缺的。 |
+| `w_850_flexible` | **flexible** | `adj` /ˈflek.sə.bəl/ | 有彈性的；靈活的 | — | — | [meadow] 隨風彎曲卻不會折斷的柔軟竹子 | Having a flexible plan helps when sudden rain arrives. — 擁有彈性的計畫在突然下雨時很有幫助。 |
+| `w_850_independent` | **independent** | `adj` /ˌɪn.dɪˈpen.dənt/ | 獨立的；自主的 | — | — | [classroom] 自己整理好書包並準時完成學習的小學生 | Pip became more independent and packed his own backpack. — Pip 變得更獨立，自己整理好書包了。 |
+| `w_850_innovative` | **innovative** | `adj` /ˈɪn.ə.veɪ.t̬ɪv/ | 創新的；有新意的 | — | — | [classroom] 用回收寶特瓶打造出的創意自動澆花器 | Students built an innovative watering system from old bottles. — 學生們用舊瓶子打造了一套創新的澆水系統。 |
+| `w_850_organized` | **organized** | `adj` /ˈɔːr.ɡə.naɪzd/ | 有條理的；井然有序的 | — | — | [classroom] 文具跟筆記本分門別類擺得整整齊齊 | Bella keeps an organized folder for every school subject. — Bella 為每個學校科目準備了井然有序的資料夾。 |
+| `w_850_practical` | **practical** | `adj` /ˈpræk.tɪ.kəl/ | 實用的；務實的 | — | — | [city] 裝有手電筒與指南針的超實用探險工具包 | A waterproof raincoat is very practical on windy trips. — 防水雨衣在風大的旅行中非常實用。 |
+| `w_850_reliable` | **reliable** | `adj` /rɪˈlaɪ.ə.bəl/ | 可信賴的；穩定的 | — | — | [city] 無論晴雨每天準時進站的可靠列車 | Our town train is a reliable way to travel safely. — 我們鎮上的火車是安全出遊的可靠方式。 |
+| `w_850_respectful` | **respectful** | `adj` /rɪˈspekt.fəl/ | 有禮貌的；尊重人的 | — | — | [classroom] 安靜傾聽同學發表並給予鼓掌的尊重態度 | Being respectful means listening politely while others speak. — 尊重他人就是別人說話時有禮貌地聆聽。 |
+| `w_850_accurately` | **accurately** | `adv` /ˈæk.jər.ət.li/ | 準確地 | — | — | [classroom] 拼字挑戰一字不差準確拼出單字 | Pip spelled all ten challenge words accurately today! — Pip 今天準確地拼出了全部十個挑戰單字！ |
+| `w_850_actively` | **actively** | `adv` /ˈæk.tɪv.li/ | 積極地；主動地 | — | — | [classroom] 課堂上積極舉手回答並協助同學 | Leo participates actively in every English game. — Leo 積極參與每一個英文遊戲。 |
+| `w_850_bravely` | **bravely** | `adv` /ˈbreɪv.li/ | 勇敢地 | — | — | [mountain] 勇敢跨過吊橋迎接高山挑戰 | The tiny mouse stepped bravely onto the wooden stage. — 小老鼠勇敢地踏上了木頭舞台。 |
+| `w_850_confidently` | **confidently** | `adv` /ˈkɑːn.fɪ.dənt.li/ | 自信地 | — | — | [classroom] 微笑著自信地唸出完整英文句子 | Bella spoke confidently when presenting her nature poster. — Bella 在介紹她的自然海報時自信地發言。 |
+| `w_850_effectively` | **effectively** | `adv` /ɪˈfek.tɪv.li/ | 有效地 | — | — | [classroom] 團隊清楚分工有效地完成任務 | The four friends worked effectively as a puzzle team. — 四個好朋友作為拼圖團隊有效地合作。 |
+| `w_850_enthusiastically` | **enthusiastically** | `adv` /ɪnˌθuː.ziˈæs.tɪk.li/ | 熱情地；熱心地 | — | — | [meadow] 雙眼閃亮熱情地拍手歡迎新同學 | Everyone cheered enthusiastically when the rocket launched! — 火箭發射時大家都熱情地歡呼！ |
+| `w_850_frequently` | **frequently** | `adv` /ˈfriː.kwənt.li/ | 頻繁地；常常 | — | — | [classroom] 常常翻閱單字本複習記憶 | Reviewing flashcards frequently keeps words fresh in mind. — 時常複習單字卡能讓單字在腦海保持清晰。 |
+| `w_850_thoughtfully` | **thoughtfully** | `adv` /ˈθɔːt.fəl.i/ | 體貼地；深思熟慮地 | — | — | [kitchen] 貼心地把最大塊起司留給好朋友 | Benny thoughtfully saved a warm cookie for Pip. — Benny 貼心地為 Pip 留了一塊熱餅乾。 |
 
 ## 900+ 分 — 成人商務封存庫 (預設隱藏)（共 15 字）
 
-| 列管編號 (`id`) | 單字 | 詞性 / 音標 | 中文釋義 | 動詞三態 (`base / past / p.p. / V-ing`) | 字義關聯插畫場景 (`illustrationSpec`) | 雙語情境例句 |
-| --- | --- | --- | --- | --- | --- | --- |
-| `w_900_amortization` | **amortization** | `noun` /əˌmɔːr.təˈzeɪ.ʃən/ | 分期攤銷 | — | [city] 商務銀行財務攤銷時間表圖示 | The accountant prepared the loan amortization schedule. — 會計師準備了貸款分期攤銷表。 |
-| `w_900_litigation` | **litigation** | `noun` /ˌlɪt̬.əˈɡeɪ.ʃən/ | 訴訟 | — | [city] 法院天秤與法律訴訟卷宗 | Both firms sought mediation to avoid costly litigation. — 兩家公司尋求調解以避免高昂的訴訟成本。 |
-| `w_900_conglomerate` | **conglomerate** | `noun` /kənˈɡlɑːm.ər.ət/ | 大型企業集團 | — | [city] 多棟摩天大樓組成的跨國企業集團 | The media conglomerate owns television and film studios. — 這家媒體企業集團擁有多家電視與電影製片廠。 |
-| `w_900_acquisition` | **acquisition** | `noun` /ˌæk.wəˈzɪʃ.ən/ | 收購；併購 | — | [city] 企業併購簽約與公事包圖示 | The acquisition expanded the company into Asian markets. — 這項收購讓該公司拓展至亞洲市場。 |
-| `w_900_equity` | **equity** | `noun` /ˈek.wə.t̬i/ | 股權；股東權益 | — | [city] 企業股權分配圓餅圖 | Founders retained sixty percent equity after funding. — 創辦人在募資後保留了百分之六十的股權。 |
-| `w_900_compliance` | **compliance** | `noun` /kəmˈplaɪ.əns/ | 合規；法規遵循 | — | [city] 法規稽核檢核表全數合規通過 | Strict data compliance is mandatory for global banks. — 嚴格的資料合規對跨國銀行是強制要求。 |
-| `w_900_revenue` | **revenue** | `noun` /ˈrev.ə.nuː/ | 營業收入 | — | [city] 季度營收成長長條圖 | Annual revenue rose fifteen percent in the fourth quarter. — 第四季的年度營業收入成長了百分之十五。 |
-| `w_900_stakeholder` | **stakeholder** | `noun` /ˈsteɪkˌhoʊl.dər/ | 利害關係人 | — | [city] 會議桌旁共同決策的利害關係人 | Every stakeholder received a copy of the quarterly report. — 每位利害關係人都收到了一份季度報告。 |
-| `w_900_negotiation` | **negotiation** | `noun` /nəˌɡoʊ.ʃiˈeɪ.ʃən/ | 談判；協商 | — | [city] 商務合約條款協商會議 | After hours of negotiation, both sides signed the contract. — 經過數小時談判後，雙方簽署了合約。 |
-| `w_900_audit` | **audit** | `verb` /ˈɔː.dɪt/ | 審計；稽核 | audit / audited / audited / auditing | [city] 稽核人員仔細核對財務帳本 | External accountants audit the firm’s ledger annually. — 外部會計師每年會審計該公司的帳本。 |
-| `w_900_leverage` | **leverage** | `verb` /ˈlev.ər.ɪdʒ/ | 善用槓桿；發揮優勢 | leverage / leveraged / leveraged / leveraging | [city] 運用科技槓桿放大成果 | The startup leveraged AI tools to accelerate delivery. — 該新創公司善用人工智慧工具加速交付。 |
-| `w_900_dividend` | **dividend** | `noun` /ˈdɪv.ə.dend/ | 股息；紅利 | — | [city] 發放年度股息紅利的金幣袋 | Shareholders voted to increase the annual cash dividend. — 股東投票同意提高年度現金股息。 |
-| `w_900_arbitration` | **arbitration** | `noun` /ˌɑːr.bəˈtreɪ.ʃən/ | 仲裁 | — | [city] 商務仲裁庭進行公平裁決 | Contract disputes are settled through binding arbitration. — 合約爭議將透過具約束力的仲裁來解決。 |
-| `w_900_portfolio` | **portfolio** | `noun` /pɔːrtˈfoʊ.li.oʊ/ | 投資組合；作品集 | — | [city] 多元化投資組合公事夾 | Diversifying your portfolio reduces long-term market risk. — 分散投資組合可以降低長期市場風險。 |
-| `w_900_prospectus` | **prospectus** | `noun` /prəˈspek.təs/ | 公開說明書 | — | [city] 新股上市公開說明書文件 | Investors must read the prospectus before buying shares. — 投資人在購買股份前必須閱讀公開說明書。 |
+| 列管編號 (`id`) | 單字 | 詞性 / 音標 | 中文釋義 | 動詞變化 (`base / past / p.p. / V-ing / 3rd`) | Stage 3 受詞片語 (`objects`) | 字義關聯插畫場景 (`illustrationSpec`) | 雙語情境例句 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `w_900_amortization` | **amortization** | `noun` /əˌmɔːr.təˈzeɪ.ʃən/ | 分期攤銷 | — | — | [city] 商務銀行財務攤銷時間表圖示 | The accountant prepared the loan amortization schedule. — 會計師準備了貸款分期攤銷表。 |
+| `w_900_litigation` | **litigation** | `noun` /ˌlɪt̬.əˈɡeɪ.ʃən/ | 訴訟 | — | — | [city] 法院天秤與法律訴訟卷宗 | Both firms sought mediation to avoid costly litigation. — 兩家公司尋求調解以避免高昂的訴訟成本。 |
+| `w_900_conglomerate` | **conglomerate** | `noun` /kənˈɡlɑːm.ər.ət/ | 大型企業集團 | — | — | [city] 多棟摩天大樓組成的跨國企業集團 | The media conglomerate owns television and film studios. — 這家媒體企業集團擁有多家電視與電影製片廠。 |
+| `w_900_acquisition` | **acquisition** | `noun` /ˌæk.wəˈzɪʃ.ən/ | 收購；併購 | — | — | [city] 企業併購簽約與公事包圖示 | The acquisition expanded the company into Asian markets. — 這項收購讓該公司拓展至亞洲市場。 |
+| `w_900_equity` | **equity** | `noun` /ˈek.wə.t̬i/ | 股權；股東權益 | — | — | [city] 企業股權分配圓餅圖 | Founders retained sixty percent equity after funding. — 創辦人在募資後保留了百分之六十的股權。 |
+| `w_900_compliance` | **compliance** | `noun` /kəmˈplaɪ.əns/ | 合規；法規遵循 | — | — | [city] 法規稽核檢核表全數合規通過 | Strict data compliance is mandatory for global banks. — 嚴格的資料合規對跨國銀行是強制要求。 |
+| `w_900_revenue` | **revenue** | `noun` /ˈrev.ə.nuː/ | 營業收入 | — | — | [city] 季度營收成長長條圖 | Annual revenue rose fifteen percent in the fourth quarter. — 第四季的年度營業收入成長了百分之十五。 |
+| `w_900_stakeholder` | **stakeholder** | `noun` /ˈsteɪkˌhoʊl.dər/ | 利害關係人 | — | — | [city] 會議桌旁共同決策的利害關係人 | Every stakeholder received a copy of the quarterly report. — 每位利害關係人都收到了一份季度報告。 |
+| `w_900_negotiation` | **negotiation** | `noun` /nəˌɡoʊ.ʃiˈeɪ.ʃən/ | 談判；協商 | — | — | [city] 商務合約條款協商會議 | After hours of negotiation, both sides signed the contract. — 經過數小時談判後，雙方簽署了合約。 |
+| `w_900_audit` | **audit** | `verb` /ˈɔː.dɪt/ | 審計；稽核 | audit / audited / audited / auditing / audits | the annual ledger · quarterly tax records · the compliance report | [city] 稽核人員仔細核對財務帳本 | External accountants audit the firm’s ledger annually. — 外部會計師每年會審計該公司的帳本。 |
+| `w_900_leverage` | **leverage** | `verb` /ˈlev.ər.ɪdʒ/ | 善用槓桿；發揮優勢 | leverage / leveraged / leveraged / leveraging / leverages | modern digital tools · strong market data · global team strengths | [city] 運用科技槓桿放大成果 | The startup leveraged AI tools to accelerate delivery. — 該新創公司善用人工智慧工具加速交付。 |
+| `w_900_dividend` | **dividend** | `noun` /ˈdɪv.ə.dend/ | 股息；紅利 | — | — | [city] 發放年度股息紅利的金幣袋 | Shareholders voted to increase the annual cash dividend. — 股東投票同意提高年度現金股息。 |
+| `w_900_arbitration` | **arbitration** | `noun` /ˌɑːr.bəˈtreɪ.ʃən/ | 仲裁 | — | — | [city] 商務仲裁庭進行公平裁決 | Contract disputes are settled through binding arbitration. — 合約爭議將透過具約束力的仲裁來解決。 |
+| `w_900_portfolio` | **portfolio** | `noun` /pɔːrtˈfoʊ.li.oʊ/ | 投資組合；作品集 | — | — | [city] 多元化投資組合公事夾 | Diversifying your portfolio reduces long-term market risk. — 分散投資組合可以降低長期市場風險。 |
+| `w_900_prospectus` | **prospectus** | `noun` /prəˈspek.təs/ | 公開說明書 | — | — | [city] 新股上市公開說明書文件 | Investors must read the prospectus before buying shares. — 投資人在購買股份前必須閱讀公開說明書。 |

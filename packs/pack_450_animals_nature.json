@@ -208,8 +208,8 @@
       "meaningZh": "風",
       "forms": null,
       "illustrationSpec": { "backdrop": "meadow", "buddy": "leo", "emoji": "🌬️", "subEmoji": "🪁", "sceneDesc": "涼風吹起風車與風箏轉呀轉" },
-      "exampleEn": "The cool autumn wind blows the orange leaves.",
-      "exampleZh": "涼爽的秋風吹動著橘色樹葉。",
+      "exampleEn": "The cool wind lifts Leo’s colorful kite high in the sky.",
+      "exampleZh": "涼爽的風把 Leo 的彩色風箏吹上高高的天空。",
       "tags": ["nature", "weather"]
     },
     {
@@ -220,6 +220,7 @@
       "phonetic": "/dæns/",
       "meaningZh": "跳舞",
       "forms": { "base": "dance", "past": "danced", "pastParticiple": "danced", "presentParticiple": "dancing", "thirdPerson": "dances" },
+      "objects": ["to the cheerful music", "around the campfire", "with happy friends"],
       "illustrationSpec": { "backdrop": "meadow", "buddy": "bella", "emoji": "💃", "subEmoji": "🎶", "sceneDesc": "Pip 和 Bella 隨著音樂擺動跳舞" },
       "exampleEn": "Pip and Bella dance happily to the music.",
       "exampleZh": "Pip 和 Bella 跟著音樂開心地跳舞。",
@@ -233,6 +234,7 @@
       "phonetic": "/wɑːʃ/",
       "meaningZh": "清洗；洗手",
       "forms": { "base": "wash", "past": "washed", "pastParticiple": "washed", "presentParticiple": "washing", "thirdPerson": "washes" },
+      "objects": ["both small hands", "the fresh red apples", "sticky paintbrushes"],
       "illustrationSpec": { "backdrop": "kitchen", "buddy": null, "emoji": "🧼", "subEmoji": "🫧", "sceneDesc": "用肥皂搓出好多泡泡洗乾淨手" },
       "exampleEn": "Always wash your paws before eating cheese!",
       "exampleZh": "吃起司前一定要洗乾淨小手爪喔！",
@@ -246,6 +248,7 @@
       "phonetic": "/help/",
       "meaningZh": "幫忙",
       "forms": { "base": "help", "past": "helped", "pastParticiple": "helped", "presentParticiple": "helping", "thirdPerson": "helps" },
+      "objects": ["a busy classmate", "little animal friends", "the friendly teacher"],
       "illustrationSpec": { "backdrop": "kitchen", "buddy": "benny", "emoji": "🫶", "subEmoji": "🧺", "sceneDesc": "Pip 幫忙 Benny 一起搬起沉重的水果籃" },
       "exampleEn": "Pip helps Benny carry the heavy apple basket.",
       "exampleZh": "Pip 幫忙 Benny 提重重的蘋果籃。",
@@ -259,9 +262,10 @@
       "phonetic": "/læf/",
       "meaningZh": "大笑",
       "forms": { "base": "laugh", "past": "laughed", "pastParticiple": "laughed", "presentParticiple": "laughing", "thirdPerson": "laughs" },
+      "objects": ["at a funny story", "with best friends", "at the silly joke"],
       "illustrationSpec": { "backdrop": "meadow", "buddy": "leo", "emoji": "😂", "subEmoji": "🎉", "sceneDesc": "聽到搞笑故事大家都哈哈大笑" },
-      "exampleEn": "Everyone laughs at Pip’s funny shivering face!",
-      "exampleZh": "大家看到 Pip 搞笑的發抖臉都哈哈大笑！",
+      "exampleEn": "Everyone laughs happily at Pip’s funny animal story!",
+      "exampleZh": "大家聽到 Pip 搞笑的動物故事都開懷大笑！",
       "tags": ["action", "feeling"]
     },
     {

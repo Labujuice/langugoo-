@@ -8,7 +8,7 @@
       this.stage2 = new global.LangugooStage2.Stage2Controller(this);
       this.stage3 = new global.LangugooStage3.Stage3Controller(this);
       this.lobby = new global.LangugooLobby.LobbyAndModalsController(this);
-      this.currentView = 'lobby'; // onboarding | family | lobby | stage1 | stage2 | stage3
+      this.currentView = 'lobby'; // onboarding | placement | family | lobby | stage1 | stage2 | stage3
       this.toastMessage = '';
       this.toastTimer = null;
       this.screenTimer = null;
@@ -23,7 +23,8 @@
       global.LangugooAudio.audioSynth.setSfxEnabled(settings.sfxEnabled);
       global.LangugooAudio.ttsManager.setRate(settings.ttsRate);
 
-      await global.LangugooVocabDB.vocabDB.init(global.LangugooVocabData.BUILTIN_PACKS);
+      const shardUrls = (global.LangugooVocabDB && global.LangugooVocabDB.SHARD_URLS) || [];
+      await global.LangugooVocabDB.vocabDB.init(global.LangugooVocabData.BUILTIN_PACKS, shardUrls);
 
       const profiles = this.storage.getProfiles();
       if (profiles.length === 0) {
@@ -46,11 +47,22 @@
       const updateScale = () => {
         const w = global.innerWidth || 1280;
         const h = global.innerHeight || 720;
-        const scale = Math.min(w / 1280, h / 720);
-        document.documentElement.style.setProperty('--app-scale', scale.toFixed(4));
+        const isMobilePortrait = w < 700 && h > w;
+        const stage = document.getElementById('app-stage');
+        if (stage) {
+          stage.classList.toggle('mobile-portrait', isMobilePortrait);
+        }
+        if (isMobilePortrait) {
+          document.documentElement.style.setProperty('--app-scale', '1');
+        } else {
+          const scale = Math.min(w / 1280, h / 720);
+          document.documentElement.style.setProperty('--app-scale', scale.toFixed(4));
+        }
       };
+      this._updateViewportScale = updateScale;
       updateScale();
       global.addEventListener('resize', updateScale);
+      global.addEventListener('orientationchange', updateScale);
       if (typeof ResizeObserver !== 'undefined') {
         const ro = new ResizeObserver(updateScale);
         ro.observe(document.documentElement);
@@ -94,6 +106,17 @@
         document.removeEventListener('pointerdown', unlockAudio);
       };
       document.addEventListener('pointerdown', unlockAudio);
+
+      document.addEventListener('keydown', (event) => {
+        if (this.lobby && this.lobby.activeModal === 'parent_gate' && event.key === 'Enter') {
+          this.lobby.handleAction('verify-parent-gate', null, event);
+          return;
+        }
+        if (this.lobby && this.lobby.activeModal) return;
+        if (this.currentView === 'stage1' && this.stage1 && typeof this.stage1.handleKeyDown === 'function') {
+          this.stage1.handleKeyDown(event);
+        }
+      });
 
       root.addEventListener('click', (event) => {
         const actionEl = event.target.closest('[data-action]');
@@ -194,17 +217,42 @@
       return this.storage.getActiveProfile();
     }
 
-    grantActivityReward(coins = 0, stars = 0) {
+    claimDailyActivityReward(activityKey, coins = 0, stars = 0) {
       const p = this.getActiveProfile();
-      if (!p) return;
+      if (!p) return { granted: false, coinsAwarded: 0, starsAwarded: 0, alreadyClaimed: false };
+      const res = global.LangugooStorage.claimDailyActivityReward(p, activityKey, coins, stars);
+      this.storage.save();
+      if (res.granted) {
+        if (global.LangugooAudio && global.LangugooAudio.audioSynth) {
+          global.LangugooAudio.audioSynth.playCoin();
+          if (res.starsAwarded > 0 && typeof global.LangugooAudio.audioSynth.playStarFanfare === 'function') {
+            global.LangugooAudio.audioSynth.playStarFanfare();
+          }
+        }
+        const starText = res.starsAwarded > 0 ? ` +${res.starsAwarded} ⭐` : '（今日星星已滿 5/5）';
+        this.showToast(`🎉 獲得今日獎勵 +${res.coinsAwarded} 🧀${starText}！`);
+      } else if (res.alreadyClaimed) {
+        this.showToast('✅ 今日此項目獎勵已領過囉，繼續開心免費練習吧！');
+      }
+      return res;
+    }
+
+    grantActivityReward(coins = 0, stars = 0, activityKey = null) {
+      if (activityKey) {
+        return this.claimDailyActivityReward(activityKey, coins, stars);
+      }
+      const p = this.getActiveProfile();
+      if (!p) return null;
       const today = global.LangugooStorage.getTodayDateStr();
       if (p.economy.lastStarDate !== today) {
         p.economy.dailyStars = 0;
         p.economy.lastStarDate = today;
       }
       p.economy.coins += coins;
+      p.economy.xp = (Number(p.economy.xp) || 0) + Math.max(0, Number(coins) || 0) * 2;
       p.economy.dailyStars = Math.min(5, p.economy.dailyStars + stars);
       this.storage.save();
+      return { granted: true, coinsAwarded: coins, starsAwarded: stars };
     }
 
     showToast(msg) {
@@ -255,7 +303,7 @@
             <div class="brand-chip-avatar">${miniPip}</div>
             <div>
               <div style="font-weight:900; font-size:15px;">${this.escapeHtml(profile.name)} ▾</div>
-              <div style="font-size:11px; color:#785D46;">Langugoo v0.3</div>
+              <div style="font-size:11px; color:#785D46;">Langugoo v0.6</div>
             </div>
           </div>
 
@@ -276,21 +324,33 @@
     render() {
       const stage = document.getElementById('app-stage');
       if (!stage) return;
+      if (this._updateViewportScale) this._updateViewportScale();
+
       const profile = this.getActiveProfile();
 
       let mainHtml = '';
+      let activeController = this.lobby;
       if (this.currentView === 'onboarding' || (!profile && this.storage.getProfiles().length === 0)) {
         mainHtml = this.lobby.renderOnboarding();
+        activeController = this.lobby;
+      } else if (this.currentView === 'placement' && profile) {
+        mainHtml = this.lobby.renderPlacementTest(profile);
+        activeController = this.lobby;
       } else if (this.currentView === 'family' || !profile) {
         mainHtml = this.lobby.renderFamilySelector();
+        activeController = this.lobby;
       } else if (this.currentView === 'stage1') {
         mainHtml = this.stage1.render();
+        activeController = this.stage1;
       } else if (this.currentView === 'stage2') {
         mainHtml = this.stage2.render();
+        activeController = this.stage2;
       } else if (this.currentView === 'stage3') {
         mainHtml = this.stage3.render();
+        activeController = this.stage3;
       } else {
         mainHtml = this.lobby.renderLobby(profile);
+        activeController = this.lobby;
       }
 
       const dbStats = global.LangugooVocabDB.vocabDB.getDatabaseStats({
@@ -305,11 +365,15 @@
         <main class="stage-main">${mainHtml}</main>
         <footer class="stage-footer">
           <span id="footer-screen-timer">${screenText}</span>
-          <span>📚 詞彙資料庫：${dbStats.totalWords} / ${dbStats.targetTotalWords} 字（真隨機出字引擎 · Schema v5）</span>
+          <span>📚 詞彙資料庫：${dbStats.totalWords} / ${dbStats.targetTotalWords} 字（真隨機出字引擎 · Schema v6）</span>
         </footer>
         ${this.lobby.renderActiveModal(profile)}
-        ${this.toastMessage ? `<div style="position:absolute; bottom:5px; left:50%; transform:translateX(-50%); background:#1E293B; color:#FFF; padding:6px 18px; border-radius:999px; font-weight:800; font-size:13px; z-index:90; box-shadow:0 6px 16px rgba(0,0,0,0.28); pointer-events:none;">${this.escapeHtml(this.toastMessage)}</div>` : ''}
+        ${this.toastMessage ? `<div class="toast-banner">${this.escapeHtml(this.toastMessage)}</div>` : ''}
       `;
+
+      if (activeController && typeof activeController.afterRender === 'function') {
+        activeController.afterRender();
+      }
     }
   }
 

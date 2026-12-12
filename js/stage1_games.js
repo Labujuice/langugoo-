@@ -1,15 +1,124 @@
 (function (global) {
   'use strict';
 
+  const NUMBER_WORDS = [
+    'zero', 'one', 'two', 'three', 'four',
+    'five', 'six', 'seven', 'eight', 'nine',
+    'ten', 'eleven', 'twelve', 'thirteen', 'fourteen',
+    'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'
+  ];
+
+  const ALPHABET_LOWER = 'abcdefghijklmnopqrstuvwxyz'.split('');
+  const ALPHABET_UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+  function toEnglishNumber(n) {
+    const idx = Number(n);
+    return Number.isInteger(idx) && NUMBER_WORDS[idx] !== undefined ? NUMBER_WORDS[idx] : String(n);
+  }
+
+  function shuffle(list) {
+    if (global.LangugooVocabDB && typeof global.LangugooVocabDB.cryptoShuffle === 'function') {
+      return global.LangugooVocabDB.cryptoShuffle(list);
+    }
+    const arr = Array.isArray(list) ? list.slice() : [];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getRewardBadgeHtml(profile, activityKey) {
+    const available = global.LangugooStorage && typeof global.LangugooStorage.isDailyRewardAvailable === 'function'
+      ? global.LangugooStorage.isDailyRewardAvailable(profile, activityKey)
+      : true;
+    return available
+      ? '<span class="badge-tag green">今日獎勵未領 (+15 🧀)</span>'
+      : '<span class="badge-tag gray">✅ 今日已領獎（自由練習無金幣）</span>';
+  }
+
   /**
    * Stage 1: Basic Cognition & Sensory Interaction
-   * Milestone 1 (30%): Spelling Challenge, Memory Match, Math Logic + previews for Tracing & 2P Battle.
+   * All 5 Lingokids / Duolingo ABC inspired sensory modes:
+   * 1. Spelling Challenge (stage1_spelling)
+   * 2. Memory Match (stage1_memory)
+   * 3. Math Logic with English Number Words (stage1_math)
+   * 4. Interactive Canvas Letter/Word Tracing (stage1_tracing)
+   * 5. 2-Player Split-Screen Battle (stage1_battle2p)
    */
   class Stage1Controller {
     constructor(app) {
       this.app = app;
-      this.mode = 'hub'; // hub | spelling | memory | math
+      this.mode = 'hub'; // hub | spelling | memory | math | tracing | battle2p
       this.session = null;
+      this._sessionToken = 0;
+    }
+
+    _claimDailyReward(profile, activityKey, coins = 15, stars = 1) {
+      if (this.app && typeof this.app.claimDailyActivityReward === 'function') {
+        return this.app.claimDailyActivityReward(activityKey, coins, stars);
+      }
+      const res = global.LangugooStorage && typeof global.LangugooStorage.claimDailyActivityReward === 'function'
+        ? global.LangugooStorage.claimDailyActivityReward(profile, activityKey, coins, stars)
+        : { granted: false, coinsAwarded: 0, starsAwarded: 0, alreadyClaimed: false };
+      if (res && res.granted) {
+        if (global.LangugooAudio && global.LangugooAudio.audioSynth) {
+          global.LangugooAudio.audioSynth.playCoin();
+          global.LangugooAudio.audioSynth.playStarFanfare();
+        }
+        if (this.app && typeof this.app.showToast === 'function') {
+          this.app.showToast(`🎉 獲得今日獎勵 +${res.coinsAwarded} 🧀 +${res.starsAwarded} ⭐！`);
+        }
+      } else if (res && res.alreadyClaimed && this.app && typeof this.app.showToast === 'function') {
+        this.app.showToast('✅ 今日此項目獎勵已領過囉，繼續開心免費練習吧！');
+      }
+      if (this.app && this.app.storage && typeof this.app.storage.save === 'function') {
+        this.app.storage.save();
+      }
+      return res;
+    }
+
+    _renderNavHeader(titleHtml, rightHtml = '') {
+      return `
+        <div class="row-between" style="flex-wrap:wrap; gap:8px;">
+          <div class="row" style="flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-soft btn-sm" data-action="go-lobby">🏠 回大廳</button>
+            <button class="btn btn-soft btn-sm" data-action="s1-back-hub">← 樂園</button>
+            ${titleHtml}
+          </div>
+          ${rightHtml}
+        </div>
+      `;
+    }
+
+    _renderEndRewardBlock(profile, activityKey, passed = true, passHint = '') {
+      const s = this.session || {};
+      const res = s.rewardResult;
+      const statusBadge = getRewardBadgeHtml(profile, activityKey);
+      let grantBanner = '';
+
+      if (!passed) {
+        grantBanner = `<div class="badge-tag" style="font-size:15px; padding:8px 16px;">${escapeHtml(passHint)}</div>`;
+      } else if (res && res.granted) {
+        grantBanner = `<div class="badge-tag green" style="font-size:16px; padding:8px 18px;">🎉 獲得今日獎勵 +${res.coinsAwarded} 🧀 起司金幣 ＆ +${res.starsAwarded} ⭐ 每日星星！</div>`;
+      }
+
+      return `
+        <div class="col" style="align-items:center; gap:8px;">
+          ${grantBanner}
+          <div>${statusBadge}</div>
+        </div>
+      `;
     }
 
     render() {
@@ -19,181 +128,279 @@
       if (this.mode === 'spelling') return this.renderSpelling(profile);
       if (this.mode === 'memory') return this.renderMemory(profile);
       if (this.mode === 'math') return this.renderMath(profile);
+      if (this.mode === 'tracing') return this.renderTracing(profile);
+      if (this.mode === 'battle2p') return this.renderBattle2P(profile);
       return this.renderHub(profile);
     }
 
     renderHub(profile) {
-      const s1 = profile.stage1Progress;
+      const s1 = profile.stage1Progress || {};
+      const spellingStats = s1.spelling || { played: 0, bestScore: 0 };
+      const memoryStats = s1.memory || { played: 0, bestMoves: null, stars: 0 };
+      const mathStats = s1.math || { played: 0, bestScore: 0 };
+      const tracingStats = s1.tracing || { played: 0, completedLetters: [] };
+      const battleStats = s1.battle2p || { played: 0, p1Wins: 0, p2Wins: 0 };
+
       return `
-        <div class="col" style="height:100%; justify-content:space-between;">
-          <div class="row-between">
+        <div class="col" style="height:100%; justify-content:space-between; gap:12px;">
+          <div class="row-between" style="flex-wrap:wrap; gap:8px;">
             <div>
-              <h2 style="margin:0; font-size:26px;">🎮 階段一：基礎認知與感官互動樂園</h2>
-              <p class="muted" style="margin:4px 0 0; font-size:14px;">每次開局都會從資料庫隨機抽題，邊玩邊賺起司金幣與每日星星！</p>
+              <h2 style="margin:0; font-size:24px;">🎮 階段一：基礎認知與感官互動樂園</h2>
+              <p class="muted" style="margin:4px 0 0; font-size:14px;">五大感官遊戲每天每項可領一次起司獎勵，領完後仍可無限自由練習！</p>
             </div>
             <button class="btn btn-soft" data-action="go-lobby">🏠 回大廳</button>
           </div>
 
-          <div class="game-grid-3" style="flex:1; align-items:stretch; padding:8px 0;">
+          <div class="stage1-hub-grid" style="flex:1; align-items:stretch;">
             <div class="panel-card" style="justify-content:space-between; background:linear-gradient(180deg,#FFF7ED,#FFFFFF);">
               <div>
-                <div class="row-between"><span style="font-size:38px;">🔤</span><span class="badge-tag green">已上線</span></div>
+                <div class="row-between"><span style="font-size:34px;">🔤</span>${getRewardBadgeHtml(profile, 'stage1_spelling')}</div>
                 <h3 style="margin:8px 0 4px;">聽音看圖拼字</h3>
-                <p class="muted" style="font-size:13px;">聽 Pip 發音＋看卡通場景，點擊字母積木拼出正確單字！</p>
+                <p class="muted" style="font-size:13px; margin:0;">小寫字母＋干擾字母與慢速 Phonics 拼讀，答對 3/5 題即可領獎！</p>
               </div>
               <div>
-                <div class="muted" style="font-size:12px; margin-bottom:8px;">遊玩 ${s1.spelling.played} 次 ｜ 最高 ${s1.spelling.bestScore}/5 題</div>
-                <button class="btn btn-primary" style="width:100%;" data-action="s1-start-spelling">開始拼字 (+15 🧀)</button>
+                <div class="muted" style="font-size:12px; margin:8px 0;">遊玩 ${spellingStats.played} 次 ｜ 最高 ${spellingStats.bestScore}/5 題</div>
+                <button class="btn btn-primary" style="width:100%;" data-action="s1-start-spelling">開始拼字</button>
               </div>
             </div>
 
             <div class="panel-card" style="justify-content:space-between; background:linear-gradient(180deg,#EFF6FF,#FFFFFF);">
               <div>
-                <div class="row-between"><span style="font-size:38px;">🃏</span><span class="badge-tag green">已上線</span></div>
+                <div class="row-between"><span style="font-size:34px;">🃏</span>${getRewardBadgeHtml(profile, 'stage1_memory')}</div>
                 <h3 style="margin:8px 0 4px;">卡通記憶翻牌</h3>
-                <p class="muted" style="font-size:13px;">將字義關聯卡通插畫與英文單字配對，配對成功立即唸給你聽！</p>
+                <p class="muted" style="font-size:13px; margin:0;">看純英文＋發音配對插畫，不劇透中文！步數越少星級越高。</p>
               </div>
               <div>
-                <div class="muted" style="font-size:12px; margin-bottom:8px;">遊玩 ${s1.memory.played} 次 ｜ 最佳步數 ${s1.memory.bestMoves || '—'}</div>
-                <button class="btn btn-sky" style="width:100%;" data-action="s1-start-memory">開始翻牌 (+15 🧀)</button>
+                <div class="muted" style="font-size:12px; margin:8px 0;">遊玩 ${memoryStats.played} 次 ｜ 最佳 ${memoryStats.bestMoves || '—'} 步 ${memoryStats.stars ? `(${'⭐'.repeat(memoryStats.stars)})` : ''}</div>
+                <button class="btn btn-sky" style="width:100%;" data-action="s1-start-memory">開始翻牌</button>
               </div>
             </div>
 
             <div class="panel-card" style="justify-content:space-between; background:linear-gradient(180deg,#ECFDF5,#FFFFFF);">
               <div>
-                <div class="row-between"><span style="font-size:38px;">🔢</span><span class="badge-tag green">已上線</span></div>
+                <div class="row-between"><span style="font-size:34px;">🔢</span>${getRewardBadgeHtml(profile, 'stage1_math')}</div>
                 <h3 style="margin:8px 0 4px;">英語數理邏輯</h3>
-                <p class="muted" style="font-size:13px;">用英文聽讀數字、圖形加減與規律推理，一次訓練英語＋腦力！</p>
+                <p class="muted" style="font-size:13px; margin:0;">讀懂 zero～twenty 英文數字加減挑戰，單次作答答對 3/5 題過關！</p>
               </div>
               <div>
-                <div class="muted" style="font-size:12px; margin-bottom:8px;">遊玩 ${s1.math.played} 次 ｜ 最高 ${s1.math.bestScore}/5 題</div>
-                <button class="btn btn-leaf" style="width:100%;" data-action="s1-start-math">開始挑戰 (+15 🧀)</button>
+                <div class="muted" style="font-size:12px; margin:8px 0;">遊玩 ${mathStats.played} 次 ｜ 最高 ${mathStats.bestScore}/5 題</div>
+                <button class="btn btn-leaf" style="width:100%;" data-action="s1-start-math">開始挑戰</button>
               </div>
             </div>
-          </div>
 
-          <div class="row-between" style="background:#FFF; border:2px dashed #CBD5E1; border-radius:18px; padding:10px 18px;">
-            <div class="row">
-              <span style="font-size:22px;">✍️</span>
-              <div><strong>軌跡描寫 (A–Z 筆順)</strong> <span class="badge-tag gray">Milestone 2 (65%) 開發排程</span></div>
+            <div class="panel-card" style="justify-content:space-between; background:linear-gradient(180deg,#FAF5FF,#FFFFFF);">
+              <div>
+                <div class="row-between"><span style="font-size:34px;">✍️</span>${getRewardBadgeHtml(profile, 'stage1_tracing')}</div>
+                <h3 style="margin:8px 0 4px;">軌跡描寫工坊</h3>
+                <p class="muted" style="font-size:13px; margin:0;">手指或滑鼠沿著虛線描寫大小寫字母與 450 單字，完成 3 個字即可領獎！</p>
+              </div>
+              <div>
+                <div class="muted" style="font-size:12px; margin:8px 0;">遊玩 ${tracingStats.played} 次 ｜ 已描寫 ${(tracingStats.completedLetters || []).length} 個字</div>
+                <button class="btn btn-primary" style="width:100%; background:#8B5CF6; border-color:#7C3AED;" data-action="s1-start-tracing">開始描寫</button>
+              </div>
             </div>
-            <div class="row">
-              <span style="font-size:22px;">⚔️</span>
-              <div><strong>雙人同螢幕對戰 (1P vs 2P)</strong> <span class="badge-tag gray">Milestone 2 (65%) 開發排程</span></div>
+
+            <div class="panel-card" style="justify-content:space-between; background:linear-gradient(180deg,#FFF1F2,#FFFFFF);">
+              <div>
+                <div class="row-between"><span style="font-size:34px;">⚔️</span>${getRewardBadgeHtml(profile, 'stage1_battle2p')}</div>
+                <h3 style="margin:8px 0 4px;">雙人同螢幕對戰</h3>
+                <p class="muted" style="font-size:13px; margin:0;">1P (1/2/3 or A/S/D) vs 2P (7/8/9 or J/K/L) 搶答 5 回合，答錯鎖定 1.5 秒！</p>
+              </div>
+              <div>
+                <div class="muted" style="font-size:12px; margin:8px 0;">對戰 ${battleStats.played} 場 ｜ 1P ${battleStats.p1Wins} 勝 : 2P ${battleStats.p2Wins} 勝</div>
+                <button class="btn btn-berry" style="width:100%;" data-action="s1-start-battle2p">雙人開戰</button>
+              </div>
             </div>
           </div>
         </div>
       `;
     }
 
+    // =========================================================================
+    // Mode 1: Spelling Challenge (stage1_spelling)
+    // =========================================================================
     startSpelling() {
+      this._sessionToken++;
       const profile = this.app.getActiveProfile();
-      const pool = global.LangugooVocabDB.vocabDB.drawRandomWords({
-        maxTier: profile.flashcardProgress.currentScoreTier,
-        count: 5,
-        tier5Unlocked: profile.parentSettings.tier5Unlocked
-      }).filter((w) => w.word.length <= 10);
+      const vocabDB = global.LangugooVocabDB.vocabDB;
+      const maxTier = profile.flashcardProgress.currentScoreTier || 450;
+      const tier5Unlocked = Boolean(profile.parentSettings && profile.parentSettings.tier5Unlocked);
 
-      const words = pool.length >= 5
-        ? pool
-        : global.LangugooVocabDB.vocabDB.drawRandomWords({ tier: 450, count: 5 });
+      let pool = vocabDB.drawRandomWords({
+        maxTier,
+        count: 15,
+        tier5Unlocked
+      }).filter((w) => /^[a-zA-Z]{2,10}$/.test(w.word));
+
+      if (pool.length < 5) {
+        const extra = vocabDB.drawRandomWords({ tier: 450, count: 15 })
+          .filter((w) => /^[a-zA-Z]{2,10}$/.test(w.word) && !pool.some((p) => p.id === w.id));
+        pool = pool.concat(extra);
+      }
+      const words = pool.slice(0, 5);
 
       this.mode = 'spelling';
       this.session = {
         words,
         index: 0,
         score: 0,
+        mistakes: 0,
+        revealed: false,
+        locked: false,
         input: [],
         tiles: [],
         feedback: null,
-        finished: false
+        finished: false,
+        rewardResult: null
       };
       this._prepareSpellingQuestion();
       this.app.render();
     }
 
     _prepareSpellingQuestion() {
-      const w = this.session.words[this.session.index];
+      const s = this.session;
+      if (!s) return;
+      const w = s.words[s.index];
       if (!w) return;
-      const letters = w.word.toLowerCase().split('').map((ch, idx) => ({
+      const lower = w.word.toLowerCase();
+      const wordLetters = lower.split('');
+      const wordSet = new Set(wordLetters);
+      const decoyPool = shuffle(ALPHABET_LOWER.filter((ch) => !wordSet.has(ch)));
+      const decoys = decoyPool.length >= 3
+        ? decoyPool.slice(0, 3)
+        : shuffle(ALPHABET_LOWER).slice(0, 3);
+
+      const allLetters = wordLetters.concat(decoys).map((ch, idx) => ({
         uid: `${idx}_${ch}`,
         ch,
         used: false
       }));
-      this.session.tiles = global.LangugooVocabDB.cryptoShuffle(letters);
-      this.session.input = [];
-      this.session.feedback = null;
-      global.LangugooAudio.ttsManager.speak(w.word);
+
+      s.tiles = shuffle(allLetters);
+      s.input = [];
+      s.mistakes = 0;
+      s.revealed = false;
+      s.locked = false;
+      s.feedback = null;
+      if (global.LangugooAudio && global.LangugooAudio.ttsManager) {
+        global.LangugooAudio.ttsManager.speak(w.word);
+      }
     }
 
     renderSpelling(profile) {
       const s = this.session;
+      if (!s) return this.renderHub(profile);
+
       if (s.finished) {
+        const passed = s.score >= 3;
         return `
-          <div class="panel-card text-center" style="max-width:560px; margin:40px auto; gap:14px;">
-            <div style="font-size:56px;">🎉</div>
-            <h2 style="margin:0;">拼字挑戰完成！</h2>
-            <p style="font-size:20px; font-weight:800;">答對 ${s.score} / ${s.words.length} 題</p>
-            <div class="badge-tag green" style="font-size:16px; padding:8px 18px;">獲得 +15 🧀 起司金幣 ＆ +1 ⭐ 每日星星！</div>
-            <div class="row" style="justify-content:center; margin-top:8px;">
-              <button class="btn btn-primary" data-action="s1-start-spelling">🔄 再玩一輪</button>
-              <button class="btn btn-soft" data-action="s1-back-hub">返回樂園</button>
+          <div class="col" style="height:100%; justify-content:space-between;">
+            ${this._renderNavHeader('<h2 style="margin:0;">🔤 聽音看圖拼字 — 結算</h2>')}
+            <div class="panel-card text-center" style="max-width:580px; width:100%; margin:auto; gap:14px;">
+              <div style="font-size:56px;">${passed ? '🎉' : '💪'}</div>
+              <h2 style="margin:0;">${passed ? '拼字挑戰過關！' : '差一點點就過關囉！'}</h2>
+              <p style="font-size:20px; font-weight:800; margin:0;">答對 ${s.score} / ${s.words.length} 題</p>
+              ${this._renderEndRewardBlock(profile, 'stage1_spelling', passed, '答對滿 3/5 題即可領取今日 +15 🧀 獎勵，再試一次吧！')}
+              <div class="row" style="justify-content:center; flex-wrap:wrap; margin-top:6px;">
+                <button class="btn btn-primary" data-action="s1-start-spelling">🔄 再玩一輪</button>
+                <button class="btn btn-soft" data-action="s1-back-hub">← 樂園</button>
+                <button class="btn btn-soft" data-action="go-lobby">🏠 回大廳</button>
+              </div>
             </div>
           </div>`;
       }
 
       const w = s.words[s.index];
-      const sceneSvg = global.LangugooSceneIllustrator.renderWordScene(w, profile.appearance, { width: 280, height: 176 });
-      const slots = w.word.split('').map((_, idx) => {
+      const sceneSvg = global.LangugooSceneIllustrator.renderWordScene(w, profile.appearance, { width: 260, height: 164 });
+      const targetLetters = w.word.toLowerCase().split('');
+      const slots = targetLetters.map((ch, idx) => {
         const picked = s.input[idx];
-        return `<span style="display:inline-flex; width:44px; height:50px; align-items:center; justify-content:center; border-bottom:4px solid #F59E0B; background:#FFF; border-radius:10px; font-size:26px; font-weight:900; color:#3B2818;">${picked ? picked.ch.toUpperCase() : ''}</span>`;
+        const displayCh = s.revealed ? ch : (picked ? picked.ch : '');
+        const borderCol = s.revealed ? '#F43F5E' : '#F59E0B';
+        const bgCol = s.revealed ? '#FFF1F2' : '#FFFFFF';
+        const clickable = !s.locked && !s.revealed && picked;
+        return `<button type="button" class="btn btn-soft" style="min-width:42px; height:48px; padding:0 8px; border-bottom:4px solid ${borderCol}; background:${bgCol}; border-radius:10px; font-size:24px; font-weight:900; color:#3B2818; box-shadow:none;" ${clickable ? `data-action="s1-unpick-slot" data-idx="${idx}"` : 'disabled'}>${escapeHtml(displayCh)}</button>`;
       }).join('');
 
       const tileBtns = s.tiles.map((t) => `
-        <button class="btn ${t.used ? 'btn-soft' : 'btn-sky'}" style="min-width:48px; height:48px; font-size:22px; opacity:${t.used ? 0.35 : 1};"
-          ${t.used ? 'disabled' : ''} data-action="s1-pick-letter" data-uid="${t.uid}">
-          ${t.ch.toUpperCase()}
+        <button class="btn ${t.used ? 'btn-soft' : 'btn-sky'}" style="min-width:48px; height:48px; font-size:22px; text-transform:none; opacity:${t.used ? 0.35 : 1};"
+          ${t.used || s.locked ? 'disabled' : ''} data-action="s1-pick-letter" data-uid="${t.uid}">
+          ${escapeHtml(t.ch)}
         </button>`).join('');
 
-      return `
-        <div class="col" style="height:100%; justify-content:space-between;">
-          <div class="row-between">
-            <div class="row">
-              <button class="btn btn-soft btn-sm" data-action="go-lobby">🏠 回大廳</button>
-              <button class="btn btn-soft btn-sm" data-action="s1-back-hub">← 樂園</button>
-              <h2 style="margin:0;">🔤 聽音看圖拼字（第 ${s.index + 1} / ${s.words.length} 題）</h2>
-            </div>
-            <span class="badge-tag">${w.scoreTier} 分等級 ｜ ${w.meaningZh}</span>
-          </div>
+      const remainTries = Math.max(0, 3 - s.mistakes);
 
-          <div class="panel-card" style="flex:1; align-items:center; justify-content:space-around;">
-            <div class="row" style="gap:24px;">
+      return `
+        <div class="col" style="height:100%; justify-content:space-between; gap:10px;">
+          ${this._renderNavHeader(
+            `<h2 style="margin:0;">🔤 聽音拼字（第 ${s.index + 1} / ${s.words.length} 題）</h2>`,
+            `<div class="row" style="gap:6px;"><span class="badge-tag blue">得分 ${s.score}</span><span class="badge-tag">剩餘機會 ${remainTries}/3</span></div>`
+          )}
+
+          <div class="panel-card" style="flex:1; align-items:center; justify-content:space-around; gap:10px;">
+            <div class="row" style="gap:20px; flex-wrap:wrap; justify-content:center;">
               <div>${sceneSvg}</div>
-              <div class="col" style="align-items:flex-start;">
-                <button class="btn btn-primary" data-action="s1-speak-word" data-word="${w.word}">🔊 再聽一次發音</button>
-                <div class="muted" style="font-size:14px;">提示：${w.meaningZh}（${w.pos}）</div>
-                <div class="row" style="gap:8px; margin-top:8px;">${slots}</div>
+              <div class="col" style="align-items:flex-start; gap:8px;">
+                <div class="row" style="flex-wrap:wrap; gap:8px;">
+                  <button class="btn btn-primary btn-sm" data-action="s1-speak-word" data-word="${escapeHtml(w.word)}">🔊 標準發音</button>
+                  <button class="btn btn-sky btn-sm" data-action="s1-speak-slow" data-word="${escapeHtml(w.word)}">🐢 Phonics 慢速</button>
+                </div>
+                <div class="muted" style="font-size:14px;">提示：${escapeHtml(w.meaningZh)}（${escapeHtml(w.pos)}，${w.word.length} 個小寫字母）</div>
+                <div class="row" style="gap:6px; flex-wrap:wrap; margin-top:4px;">${slots}</div>
               </div>
             </div>
 
-            <div class="row" style="flex-wrap:wrap; justify-content:center; gap:10px;">${tileBtns}</div>
+            <div class="row" style="flex-wrap:wrap; justify-content:center; gap:8px;">${tileBtns}</div>
 
-            ${s.feedback ? `<div class="speech-bubble" style="border-color:${s.feedback.ok ? '#22C55E' : '#F43F5E'};">${s.feedback.msg}</div>` : ''}
+            ${s.feedback ? `<div class="speech-bubble" style="border-color:${s.feedback.ok ? '#22C55E' : '#F43F5E'};">${escapeHtml(s.feedback.msg)}</div>` : ''}
 
-            <div class="row">
-              <button class="btn btn-soft" data-action="s1-clear-letters">🧹 清除重拼</button>
-              <button class="btn btn-leaf" data-action="s1-submit-spelling">✅ 送出答案</button>
+            <div class="row" style="flex-wrap:wrap; justify-content:center;">
+              <button class="btn btn-soft" data-action="s1-clear-letters" ${s.locked ? 'disabled' : ''}>🧹 清除重拼</button>
+              <button class="btn btn-leaf" data-action="s1-submit-spelling" ${s.locked ? 'disabled' : ''}>✅ 送出答案</button>
             </div>
           </div>
         </div>`;
     }
 
+    _advanceSpellingAfterDelay(delayMs) {
+      const token = this._sessionToken;
+      const profile = this.app.getActiveProfile();
+      setTimeout(() => {
+        if (this._sessionToken !== token || !this.session || this.mode !== 'spelling') return;
+        this.session.index++;
+        if (this.session.index >= this.session.words.length) {
+          this.session.finished = true;
+          if (profile) {
+            profile.stage1Progress.spelling.played++;
+            profile.stage1Progress.spelling.bestScore = Math.max(
+              profile.stage1Progress.spelling.bestScore || 0,
+              this.session.score
+            );
+            if (this.session.score >= 3) {
+              const earnedStars = this.session.score === 5 ? 3 : this.session.score >= 4 ? 2 : 1;
+              profile.stage1Progress.spelling.stars = Math.max(profile.stage1Progress.spelling.stars || 0, earnedStars);
+              this.session.rewardResult = this._claimDailyReward(profile, 'stage1_spelling', 15, 1);
+            } else {
+              this.app.storage.save();
+            }
+          }
+        } else {
+          this._prepareSpellingQuestion();
+        }
+        this.app.render();
+      }, delayMs);
+    }
+
+    // =========================================================================
+    // Mode 2: Memory Match (stage1_memory)
+    // =========================================================================
     startMemory() {
+      this._sessionToken++;
       const profile = this.app.getActiveProfile();
       const picked = global.LangugooVocabDB.vocabDB.drawRandomWords({
         maxTier: profile.flashcardProgress.currentScoreTier,
         count: 6,
-        tier5Unlocked: profile.parentSettings.tier5Unlocked
+        tier5Unlocked: Boolean(profile.parentSettings && profile.parentSettings.tier5Unlocked)
       });
 
       const deck = [];
@@ -204,27 +411,39 @@
 
       this.mode = 'memory';
       this.session = {
-        cards: global.LangugooVocabDB.cryptoShuffle(deck),
+        cards: shuffle(deck),
         openedUids: [],
         moves: 0,
         locked: false,
-        finished: false
+        finished: false,
+        lastMatch: null,
+        earnedStars: 0,
+        rewardResult: null
       };
       this.app.render();
     }
 
     renderMemory(profile) {
       const s = this.session;
+      if (!s) return this.renderHub(profile);
+
       if (s.finished) {
+        const stars = s.earnedStars || (s.moves <= 10 ? 3 : s.moves <= 15 ? 2 : 1);
+        const starsStr = '⭐'.repeat(stars);
         return `
-          <div class="panel-card text-center" style="max-width:560px; margin:40px auto; gap:14px;">
-            <div style="font-size:56px;">🏆</div>
-            <h2 style="margin:0;">記憶翻牌全數配對成功！</h2>
-            <p style="font-size:20px; font-weight:800;">總共翻牌 ${s.moves} 步</p>
-            <div class="badge-tag green" style="font-size:16px; padding:8px 18px;">獲得 +15 🧀 起司金幣 ＆ +1 ⭐ 每日星星！</div>
-            <div class="row" style="justify-content:center;">
-              <button class="btn btn-sky" data-action="s1-start-memory">🔄 再玩一次</button>
-              <button class="btn btn-soft" data-action="s1-back-hub">返回樂園</button>
+          <div class="col" style="height:100%; justify-content:space-between;">
+            ${this._renderNavHeader('<h2 style="margin:0;">🃏 卡通記憶翻牌 — 結算</h2>')}
+            <div class="panel-card text-center" style="max-width:580px; width:100%; margin:auto; gap:14px;">
+              <div style="font-size:56px;">🏆</div>
+              <h2 style="margin:0;">記憶翻牌全數配對成功！</h2>
+              <p style="font-size:20px; font-weight:800; margin:0;">總共翻牌 ${s.moves} 步 ｜ 星級評分：${starsStr} (${stars}⭐)</p>
+              <div class="muted" style="font-size:13px;">評分標準：≤10 步 3⭐ ｜ ≤15 步 2⭐ ｜ ＞15 步 1⭐</div>
+              ${this._renderEndRewardBlock(profile, 'stage1_memory', true)}
+              <div class="row" style="justify-content:center; flex-wrap:wrap;">
+                <button class="btn btn-sky" data-action="s1-start-memory">🔄 再玩一次</button>
+                <button class="btn btn-soft" data-action="s1-back-hub">← 樂園</button>
+                <button class="btn btn-soft" data-action="go-lobby">🏠 回大廳</button>
+              </div>
             </div>
           </div>`;
       }
@@ -235,99 +454,718 @@
         if (isOpen) {
           content = c.kind === 'img'
             ? global.LangugooSceneIllustrator.renderWordScene(c.wordObj, profile.appearance, { width: 150, height: 94 })
-            : `<div><div style="font-size:20px; color:#0369A1;">${c.wordObj.word}</div><div class="muted" style="font-size:12px;">${c.wordObj.meaningZh}</div></div>`;
+            : `<div class="col" style="gap:4px; align-items:center;"><div style="font-size:20px; font-weight:900; color:#0369A1;">${escapeHtml(c.wordObj.word)}</div><div class="muted" style="font-size:12px;">🔊</div></div>`;
         }
         return `<div class="mem-card ${isOpen ? 'revealed' : ''} ${c.matched ? 'matched' : ''}" data-action="s1-flip-mem" data-uid="${c.uid}">${content}</div>`;
       }).join('');
 
       return `
-        <div class="col" style="height:100%; justify-content:space-between;">
-          <div class="row-between">
-            <div class="row">
-              <button class="btn btn-soft btn-sm" data-action="s1-back-hub">← 樂園</button>
-              <h2 style="margin:0;">🃏 卡通記憶翻牌（圖畫配英文）</h2>
-            </div>
-            <span class="badge-tag blue">步數：${s.moves}</span>
-          </div>
-          <div class="panel-card" style="flex:1; justify-content:center;">
+        <div class="col" style="height:100%; justify-content:space-between; gap:10px;">
+          ${this._renderNavHeader(
+            '<h2 style="margin:0;">🃏 卡通記憶翻牌（圖畫配英文）</h2>',
+            `<div class="row" style="gap:6px;"><span class="badge-tag blue">步數：${s.moves}</span><span class="badge-tag">配對後才揭曉中文</span></div>`
+          )}
+          <div class="panel-card" style="flex:1; justify-content:center; gap:10px;">
+            ${s.lastMatch ? `<div class="speech-bubble" style="margin:0 auto; border-color:#22C55E;">🎉 配對成功：<strong>${escapeHtml(s.lastMatch.word)}</strong> ＝ ${escapeHtml(s.lastMatch.meaningZh)}</div>` : ''}
             <div class="memory-board">${cardsHtml}</div>
           </div>
         </div>`;
     }
 
+    // =========================================================================
+    // Mode 3: Math Logic with English Number Words 0..20 (stage1_math)
+    // =========================================================================
     startMath() {
+      this._sessionToken++;
       const items = [
-        { emoji: '🍎', noun: 'apples' },
-        { emoji: '🧀', noun: 'cheese slices' },
-        { emoji: '⭐', noun: 'stars' },
-        { emoji: '🍌', noun: 'bananas' }
+        { emoji: '🍎', singular: 'apple', plural: 'apples' },
+        { emoji: '🧀', singular: 'cheese slice', plural: 'cheese slices' },
+        { emoji: '⭐', singular: 'star', plural: 'stars' },
+        { emoji: '🍌', singular: 'banana', plural: 'bananas' }
       ];
       const questions = [];
       for (let i = 0; i < 5; i++) {
         const item = items[i % items.length];
-        const a = 2 + Math.floor(Math.random() * 6);
-        const b = 1 + Math.floor(Math.random() * 6);
-        const isPlus = i % 2 === 0 || a <= b;
-        const ans = isPlus ? a + b : a - b;
-        const promptEn = isPlus
-          ? `${a} ${item.noun} + ${b} ${item.noun} = ?`
-          : `${a} ${item.noun} - ${b} ${item.noun} = ?`;
-        const distractors = new Set([ans]);
-        while (distractors.size < 4) {
-          distractors.add(Math.max(1, ans + Math.floor(Math.random() * 7) - 3));
+        const isPlus = i % 2 === 0;
+        let a = 2 + Math.floor(Math.random() * 8); // 2..9
+        let b = 1 + Math.floor(Math.random() * 8); // 1..8
+        if (!isPlus && a < b) {
+          const tmp = a;
+          a = b;
+          b = tmp;
         }
+        if (isPlus && a + b > 20) {
+          b = Math.max(1, 20 - a);
+        }
+        const ans = isPlus ? a + b : a - b;
+        const nounA = a === 1 ? item.singular : item.plural;
+        const nounB = b === 1 ? item.singular : item.plural;
+        const wordA = toEnglishNumber(a);
+        const wordB = toEnglishNumber(b);
+        const opSign = isPlus ? '+' : '-';
+        const promptEn = `${wordA} ${nounA} ${opSign} ${wordB} ${nounB} = ?`;
+        const speechStr = `${wordA} ${nounA} ${isPlus ? 'plus' : 'minus'} ${wordB} ${nounB} equals how many?`;
+
+        const distractors = new Set([ans]);
+        let guard = 0;
+        while (distractors.size < 4 && guard < 40) {
+          guard++;
+          const delta = Math.floor(Math.random() * 7) - 3;
+          const cand = Math.max(0, Math.min(20, ans + delta));
+          distractors.add(cand);
+        }
+        while (distractors.size < 4) {
+          distractors.add(Math.floor(Math.random() * 21));
+        }
+
         questions.push({
-          a, b, isPlus, ans, item, promptEn,
-          choices: global.LangugooVocabDB.cryptoShuffle(Array.from(distractors))
+          a,
+          b,
+          isPlus,
+          ans,
+          item,
+          promptEn,
+          speechStr,
+          choices: shuffle(Array.from(distractors))
         });
       }
 
       this.mode = 'math';
-      this.session = { questions, index: 0, score: 0, feedback: null, finished: false };
-      global.LangugooAudio.ttsManager.speak(questions[0].promptEn.replace('+', 'plus').replace('-', 'minus').replace('= ?', 'equals how many?'));
+      this.session = {
+        questions,
+        index: 0,
+        score: 0,
+        answered: false,
+        selectedVal: null,
+        feedback: null,
+        finished: false,
+        rewardResult: null
+      };
+      if (global.LangugooAudio && global.LangugooAudio.ttsManager) {
+        global.LangugooAudio.ttsManager.speak(questions[0].speechStr);
+      }
       this.app.render();
     }
 
-    renderMath() {
+    renderMath(profile) {
       const s = this.session;
+      if (!s) return this.renderHub(profile);
+
       if (s.finished) {
+        const passed = s.score >= 3;
         return `
-          <div class="panel-card text-center" style="max-width:560px; margin:40px auto; gap:14px;">
-            <div style="font-size:56px;">🧮</div>
-            <h2 style="margin:0;">英語數理邏輯過關！</h2>
-            <p style="font-size:20px; font-weight:800;">答對 ${s.score} / ${s.questions.length} 題</p>
-            <div class="badge-tag green" style="font-size:16px; padding:8px 18px;">獲得 +15 🧀 起司金幣 ＆ +1 ⭐ 每日星星！</div>
-            <div class="row" style="justify-content:center;">
-              <button class="btn btn-leaf" data-action="s1-start-math">🔄 再挑戰</button>
-              <button class="btn btn-soft" data-action="s1-back-hub">返回樂園</button>
+          <div class="col" style="height:100%; justify-content:space-between;">
+            ${this._renderNavHeader('<h2 style="margin:0;">🔢 英語數理邏輯 — 結算</h2>')}
+            <div class="panel-card text-center" style="max-width:580px; width:100%; margin:auto; gap:14px;">
+              <div style="font-size:56px;">${passed ? '🧮' : '💡'}</div>
+              <h2 style="margin:0;">${passed ? '英語數理邏輯過關！' : '再挑戰一次拿獎勵！'}</h2>
+              <p style="font-size:20px; font-weight:800; margin:0;">答對 ${s.score} / ${s.questions.length} 題</p>
+              ${this._renderEndRewardBlock(profile, 'stage1_math', passed, '答對滿 3/5 題即可領取今日 +15 🧀 獎勵！')}
+              <div class="row" style="justify-content:center; flex-wrap:wrap;">
+                <button class="btn btn-leaf" data-action="s1-start-math">🔄 再挑戰</button>
+                <button class="btn btn-soft" data-action="s1-back-hub">← 樂園</button>
+                <button class="btn btn-soft" data-action="go-lobby">🏠 回大廳</button>
+              </div>
             </div>
           </div>`;
       }
 
       const q = s.questions[s.index];
-      const visualA = q.item.emoji.repeat(q.a);
-      const visualB = q.item.emoji.repeat(q.b);
-      const speechStr = q.promptEn.replace('+', 'plus').replace('-', 'minus').replace('= ?', 'equals how many?');
-
       return `
-        <div class="col" style="height:100%; justify-content:space-between;">
-          <div class="row-between">
-            <div class="row">
-              <button class="btn btn-soft btn-sm" data-action="s1-back-hub">← 樂園</button>
-              <h2 style="margin:0;">🔢 英語數理邏輯（第 ${s.index + 1} / ${s.questions.length} 題）</h2>
-            </div>
-            <button class="btn btn-primary btn-sm" data-action="s1-speak-word" data-word="${speechStr}">🔊 朗讀題目</button>
-          </div>
+        <div class="col" style="height:100%; justify-content:space-between; gap:10px;">
+          ${this._renderNavHeader(
+            `<h2 style="margin:0;">🔢 英語數理邏輯（第 ${s.index + 1} / ${s.questions.length} 題）</h2>`,
+            `<div class="row" style="gap:8px;"><span class="badge-tag green">得分 ${s.score}</span><button class="btn btn-primary btn-sm" data-action="s1-speak-word" data-word="${escapeHtml(q.speechStr)}">🔊 朗讀題目</button></div>`
+          )}
 
           <div class="panel-card text-center" style="flex:1; justify-content:center; gap:20px;">
-            <div style="font-size:32px; letter-spacing:3px;">${visualA} <strong style="color:#0EA5E9;">${q.isPlus ? '+' : '−'}</strong> ${visualB}</div>
-            <div style="font-size:28px; font-weight:900;">${q.promptEn}</div>
-            <div class="row" style="justify-content:center; gap:16px;">
-              ${q.choices.map((c) => `<button class="btn btn-sky btn-lg" style="min-width:96px;" data-action="s1-answer-math" data-val="${c}">${c}</button>`).join('')}
+            <div style="font-size:48px;">${q.item.emoji}</div>
+            <div style="font-size:28px; font-weight:900; color:#1E293B;">${escapeHtml(q.promptEn)}</div>
+            <div class="muted" style="font-size:14px;">每題限選 1 次：讀懂英文數字並選出正確答案！</div>
+            <div class="row" style="justify-content:center; gap:14px; flex-wrap:wrap;">
+              ${q.choices.map((c) => {
+                let btnCls = 'btn-sky';
+                if (s.answered) {
+                  if (c === q.ans) btnCls = 'btn-leaf';
+                  else if (c === s.selectedVal) btnCls = 'btn-berry';
+                  else btnCls = 'btn-soft';
+                }
+                return `<button class="btn ${btnCls} btn-lg" style="min-width:128px; text-transform:none;" ${s.answered ? 'disabled' : ''} data-action="s1-answer-math" data-val="${c}">${escapeHtml(toEnglishNumber(c))}</button>`;
+              }).join('')}
             </div>
-            ${s.feedback ? `<div class="speech-bubble" style="margin:0 auto;">${s.feedback}</div>` : ''}
+            ${s.feedback ? `<div class="speech-bubble" style="margin:0 auto; border-color:${s.feedback.ok ? '#22C55E' : '#F43F5E'};">${escapeHtml(s.feedback.msg)}</div>` : ''}
           </div>
         </div>`;
+    }
+
+    // =========================================================================
+    // Mode 4: Interactive Canvas Tracing (stage1_tracing)
+    // =========================================================================
+    startTracing() {
+      this._sessionToken++;
+      const vocabDB = global.LangugooVocabDB.vocabDB;
+      const upperPick = shuffle(ALPHABET_UPPER)[0];
+      const lowerPick = shuffle(ALPHABET_LOWER)[0];
+      const shortWords = shuffle(
+        vocabDB.queryWords({ tier: 450 }).filter((w) => /^[a-zA-Z]{2,4}$/.test(w.word))
+      );
+      const thirdItem = shortWords[0]
+        ? { text: shortWords[0].word.toLowerCase(), label: `單字「${shortWords[0].word.toLowerCase()}」(${shortWords[0].meaningZh})`, speech: shortWords[0].word }
+        : { text: shuffle(ALPHABET_UPPER)[1], label: '大寫字母', speech: '' };
+
+      const items = [
+        { text: upperPick, label: `大寫字母 ${upperPick}`, speech: upperPick },
+        { text: lowerPick, label: `小寫字母 ${lowerPick}`, speech: lowerPick },
+        thirdItem
+      ];
+      if (!thirdItem.speech) thirdItem.speech = thirdItem.text;
+
+      this.mode = 'tracing';
+      this.session = {
+        items,
+        index: 0,
+        userStrokes: [],
+        guidePoints: [],
+        guideBuiltFor: null,
+        totalInkLength: 0,
+        totalInkSamples: 0,
+        onPathInkSamples: 0,
+        isDrawing: false,
+        feedback: null,
+        finished: false,
+        rewardResult: null
+      };
+
+      if (global.LangugooAudio && global.LangugooAudio.ttsManager) {
+        global.LangugooAudio.ttsManager.speak(items[0].speech);
+      }
+      this.app.render();
+    }
+
+    _getTracingMetrics() {
+      const s = this.session;
+      if (!s || !s.guidePoints || s.guidePoints.length === 0) {
+        return { pct: 0, onPathRatio: 0, totalInkLength: 0 };
+      }
+      const hitCount = s.guidePoints.reduce((acc, pt) => acc + (pt.hit ? 1 : 0), 0);
+      const pct = Math.round((hitCount / s.guidePoints.length) * 100);
+      const onPathRatio = s.totalInkSamples > 0 ? s.onPathInkSamples / s.totalInkSamples : 0;
+      return { pct, onPathRatio, totalInkLength: s.totalInkLength };
+    }
+
+    renderTracing(profile) {
+      const s = this.session;
+      if (!s) return this.renderHub(profile);
+
+      if (s.finished) {
+        const tracedList = s.items.map((it) => it.text).join(' · ');
+        return `
+          <div class="col" style="height:100%; justify-content:space-between;">
+            ${this._renderNavHeader('<h2 style="margin:0;">✍️ 軌跡描寫工坊 — 結算</h2>')}
+            <div class="panel-card text-center" style="max-width:580px; width:100%; margin:auto; gap:14px;">
+              <div style="font-size:56px;">✍️</div>
+              <h2 style="margin:0;">描寫練習大成功！</h2>
+              <p style="font-size:18px; font-weight:800; margin:0;">今日完成描寫：${escapeHtml(tracedList)}</p>
+              ${this._renderEndRewardBlock(profile, 'stage1_tracing', true)}
+              <div class="row" style="justify-content:center; flex-wrap:wrap;">
+                <button class="btn btn-primary" style="background:#8B5CF6; border-color:#7C3AED;" data-action="s1-start-tracing">🔄 再練 3 個字</button>
+                <button class="btn btn-soft" data-action="s1-back-hub">← 樂園</button>
+                <button class="btn btn-soft" data-action="go-lobby">🏠 回大廳</button>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      const item = s.items[s.index];
+      const metrics = this._getTracingMetrics();
+
+      return `
+        <div class="col" style="height:100%; justify-content:space-between; gap:10px;">
+          ${this._renderNavHeader(
+            `<h2 style="margin:0;">✍️ 軌跡描寫（第 ${s.index + 1} / ${s.items.length} 字）</h2>`,
+            `<div class="row" style="gap:8px;"><span class="badge-tag purple">${escapeHtml(item.label)}</span><button class="btn btn-primary btn-sm" data-action="s1-speak-word" data-word="${escapeHtml(item.speech)}">🔊 發音</button></div>`
+          )}
+
+          <div class="panel-card tracing-layout" style="flex:1; align-items:center; justify-content:space-around; gap:10px;">
+            <div class="col" style="align-items:center; width:100%; gap:6px;">
+              <div class="row-between" style="width:100%; max-width:560px;">
+                <span style="font-weight:800; font-size:14px;">請沿著虛線描寫「${escapeHtml(item.text)}」</span>
+                <span id="tracing-coverage-label" class="badge-tag blue">描寫進度：${metrics.pct}%</span>
+              </div>
+              <div class="progress-track" style="max-width:560px;">
+                <div id="tracing-coverage-fill" class="progress-fill" style="width:${metrics.pct}%;"></div>
+              </div>
+            </div>
+
+            <div style="background:#FFFDF7; border:3px solid #CBD5E1; border-radius:20px; padding:8px; max-width:100%; box-shadow:inset 0 2px 8px rgba(0,0,0,0.04);">
+              <canvas id="tracing-canvas" width="560" height="250" style="display:block; max-width:100%; height:auto; touch-action:none; cursor:crosshair; border-radius:14px;"></canvas>
+            </div>
+
+            ${s.feedback ? `<div class="speech-bubble" style="border-color:${s.feedback.ok ? '#22C55E' : '#F43F5E'};">${escapeHtml(s.feedback.msg)}</div>` : ''}
+
+            <div class="row" style="flex-wrap:wrap; justify-content:center;">
+              <button class="btn btn-soft" data-action="s1-tracing-clear">🧹 清除重寫</button>
+              <button id="tracing-complete-btn" class="btn btn-leaf" data-action="s1-tracing-submit">✅ 完成描寫</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    afterRender() {
+      if (this.mode !== 'tracing' || !this.session || this.session.finished) return;
+      if (typeof document === 'undefined') return;
+      const canvas = document.getElementById('tracing-canvas');
+      if (!canvas || typeof canvas.getContext !== 'function') return;
+
+      const s = this.session;
+      const item = s.items[s.index];
+      if (!item) return;
+
+      if (s.guideBuiltFor !== `${s.index}_${item.text}`) {
+        s.guideBuiltFor = `${s.index}_${item.text}`;
+        s.guidePoints = this._buildTracingGuidePoints(item.text, canvas.width, canvas.height);
+        this._recomputeTracingCoverage();
+      }
+
+      this._drawTracingCanvas(canvas, item.text);
+      this._bindTracingPointerEvents(canvas, item.text);
+    }
+
+    _buildTracingGuidePoints(text, width, height) {
+      if (typeof document === 'undefined') return [];
+      const off = document.createElement('canvas');
+      off.width = width;
+      off.height = height;
+      const octx = off.getContext('2d');
+      if (!octx) return [];
+
+      const fontSize = text.length === 1 ? 176 : text.length === 2 ? 146 : text.length === 3 ? 122 : 100;
+      octx.font = `900 ${fontSize}px Nunito, "PingFang TC", Arial, sans-serif`;
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      octx.fillStyle = '#000000';
+      octx.fillText(text, width / 2, height / 2 + 4);
+
+      const img = octx.getImageData(0, 0, width, height).data;
+      const pts = [];
+      const step = 10;
+      for (let y = 6; y < height - 6; y += step) {
+        for (let x = 6; x < width - 6; x += step) {
+          if (img[(y * width + x) * 4 + 3] > 80) {
+            pts.push({ x, y, hit: false });
+          }
+        }
+      }
+      return pts;
+    }
+
+    _drawTracingCanvas(canvas, text) {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const w = canvas.width;
+      const h = canvas.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Background writing paper guide lines
+      ctx.fillStyle = '#FFFDF9';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([]);
+      [42, h - 42].forEach((lineY) => {
+        ctx.beginPath();
+        ctx.moveTo(20, lineY);
+        ctx.lineTo(w - 20, lineY);
+        ctx.stroke();
+      });
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(20, h / 2);
+      ctx.lineTo(w - 20, h / 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Dotted guide letter/word layer
+      const fontSize = text.length === 1 ? 176 : text.length === 2 ? 146 : text.length === 3 ? 122 : 100;
+      ctx.save();
+      ctx.font = `900 ${fontSize}px Nunito, "PingFang TC", Arial, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.fillText(text, w / 2, h / 2 + 4);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#64748B';
+      ctx.setLineDash([7, 7]);
+      ctx.strokeText(text, w / 2, h / 2 + 4);
+      ctx.restore();
+
+      // Ink layer from userStrokes
+      const s = this.session;
+      if (!s || !s.userStrokes) return;
+      ctx.save();
+      ctx.strokeStyle = '#0EA5E9';
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.setLineDash([]);
+
+      for (const stroke of s.userStrokes) {
+        if (!stroke || stroke.length < 2) continue;
+        ctx.beginPath();
+        ctx.moveTo(stroke[0].x, stroke[0].y);
+        for (let i = 1; i < stroke.length; i++) {
+          ctx.lineTo(stroke[i].x, stroke[i].y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    _recordInkSegment(p0, p1) {
+      const s = this.session;
+      if (!s || !s.guidePoints) return;
+      const dist = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+      s.totalInkLength += dist;
+      const steps = Math.max(1, Math.ceil(dist / 6));
+      const hitSq = 26 * 26;
+      const onPathSq = 36 * 36;
+
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        const px = p0.x + (p1.x - p0.x) * t;
+        const py = p0.y + (p1.y - p0.y) * t;
+        let nearGuide = false;
+        for (let g = 0; g < s.guidePoints.length; g++) {
+          const gp = s.guidePoints[g];
+          const dx = px - gp.x;
+          const dy = py - gp.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 <= hitSq) gp.hit = true;
+          if (d2 <= onPathSq) nearGuide = true;
+        }
+        s.totalInkSamples++;
+        if (nearGuide) s.onPathInkSamples++;
+      }
+    }
+
+    _recomputeTracingCoverage() {
+      const s = this.session;
+      if (!s || !s.guidePoints) return;
+      s.guidePoints.forEach((gp) => { gp.hit = false; });
+      s.totalInkLength = 0;
+      s.totalInkSamples = 0;
+      s.onPathInkSamples = 0;
+      for (const stroke of s.userStrokes || []) {
+        for (let i = 1; i < stroke.length; i++) {
+          this._recordInkSegment(stroke[i - 1], stroke[i]);
+        }
+      }
+    }
+
+    _updateTracingDomProgress() {
+      if (typeof document === 'undefined') return;
+      const metrics = this._getTracingMetrics();
+      const label = document.getElementById('tracing-coverage-label');
+      const fill = document.getElementById('tracing-coverage-fill');
+      if (label) label.textContent = `描寫進度：${metrics.pct}%`;
+      if (fill) fill.style.width = `${metrics.pct}%`;
+    }
+
+    _bindTracingPointerEvents(canvas, text) {
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / (rect.width || canvas.width);
+        const scaleY = canvas.height / (rect.height || canvas.height);
+        return {
+          x: (e.clientX - rect.left) * scaleX,
+          y: (e.clientY - rect.top) * scaleY
+        };
+      };
+
+      canvas.onpointerdown = (e) => {
+        if (!this.session || this.mode !== 'tracing') return;
+        e.preventDefault();
+        if (canvas.setPointerCapture) {
+          try { canvas.setPointerCapture(e.pointerId); } catch (_err) {}
+        }
+        const pos = getPos(e);
+        this.session.isDrawing = true;
+        this.session.userStrokes.push([pos]);
+      };
+
+      canvas.onpointermove = (e) => {
+        if (!this.session || !this.session.isDrawing || this.mode !== 'tracing') return;
+        e.preventDefault();
+        const stroke = this.session.userStrokes[this.session.userStrokes.length - 1];
+        if (!stroke) return;
+        const pos = getPos(e);
+        const prev = stroke[stroke.length - 1];
+        if (Math.hypot(pos.x - prev.x, pos.y - prev.y) < 2) return;
+        stroke.push(pos);
+        this._recordInkSegment(prev, pos);
+        this._drawTracingCanvas(canvas, text);
+        this._updateTracingDomProgress();
+      };
+
+      const stopDraw = () => {
+        if (this.session) this.session.isDrawing = false;
+      };
+      canvas.onpointerup = stopDraw;
+      canvas.onpointercancel = stopDraw;
+    }
+
+    // =========================================================================
+    // Mode 5: 2-Player Split-Screen Battle (stage1_battle2p)
+    // =========================================================================
+    startBattle2P() {
+      this._sessionToken++;
+      const profile = this.app.getActiveProfile();
+      const vocabDB = global.LangugooVocabDB.vocabDB;
+      const maxTier = profile.flashcardProgress.currentScoreTier || 450;
+      const tier5Unlocked = Boolean(profile.parentSettings && profile.parentSettings.tier5Unlocked);
+
+      let pool = vocabDB.drawRandomWords({ maxTier, count: 20, tier5Unlocked });
+      if (pool.length < 8) {
+        const extra = vocabDB.drawRandomWords({ tier: 450, count: 15 })
+          .filter((w) => !pool.some((p) => p.id === w.id));
+        pool = pool.concat(extra);
+      }
+
+      const targets = pool.slice(0, 5);
+      const rounds = targets.map((target) => {
+        const distractors = shuffle(pool.filter((w) => w.id !== target.id)).slice(0, 2);
+        return {
+          target,
+          choices: shuffle([target, ...distractors])
+        };
+      });
+
+      this.mode = 'battle2p';
+      this.session = {
+        rounds,
+        index: 0,
+        p1Score: 0,
+        p2Score: 0,
+        combo: 0,
+        p1LockedUntil: 0,
+        p2LockedUntil: 0,
+        roundResolved: false,
+        roundWinnerMsg: '',
+        finished: false,
+        rewardResult: null
+      };
+      if (rounds[0] && global.LangugooAudio && global.LangugooAudio.ttsManager) {
+        global.LangugooAudio.ttsManager.speak(rounds[0].target.word);
+      }
+      this.app.render();
+    }
+
+    renderBattle2P(profile) {
+      const s = this.session;
+      if (!s) return this.renderHub(profile);
+
+      if (s.finished) {
+        const winnerBanner = s.p1Score > s.p2Score
+          ? '🏆 1P 藍隊獲勝！'
+          : s.p2Score > s.p1Score
+            ? '🏆 2P 紅隊獲勝！'
+            : '🤝 雙人平手，都是英語高手！';
+        return `
+          <div class="col" style="height:100%; justify-content:space-between;">
+            ${this._renderNavHeader('<h2 style="margin:0;">⚔️ 雙人同螢幕對戰 — 結算</h2>')}
+            <div class="panel-card text-center" style="max-width:580px; width:100%; margin:auto; gap:14px;">
+              <div style="font-size:56px;">⚔️</div>
+              <h2 style="margin:0;">${winnerBanner}</h2>
+              <p style="font-size:22px; font-weight:900; margin:0;">1P 藍隊 ${s.p1Score} 分 ： ${s.p2Score} 分 2P 紅隊</p>
+              ${this._renderEndRewardBlock(profile, 'stage1_battle2p', true)}
+              <div class="row" style="justify-content:center; flex-wrap:wrap;">
+                <button class="btn btn-berry" data-action="s1-start-battle2p">🔄 再戰一場</button>
+                <button class="btn btn-soft" data-action="s1-back-hub">← 樂園</button>
+                <button class="btn btn-soft" data-action="go-lobby">🏠 回大廳</button>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      const r = s.rounds[s.index];
+      const now = Date.now();
+      const p1Locked = now < s.p1LockedUntil;
+      const p2Locked = now < s.p2LockedUntil;
+      const sceneSvg = global.LangugooSceneIllustrator.renderWordScene(r.target, profile.appearance, { width: 240, height: 152 });
+
+      const p1Keys = ['1 / A', '2 / S', '3 / D'];
+      const p2Keys = ['7 / J', '8 / K', '9 / L'];
+
+      const renderPlayerButtons = (playerNum, keys, isLocked, btnClass) => {
+        return r.choices.map((ch, idx) => `
+          <button class="btn ${isLocked ? 'btn-soft' : btnClass}" style="width:100%; justify-content:space-between; text-transform:none;"
+            ${isLocked || s.roundResolved ? 'disabled' : ''}
+            data-action="s1-battle-pick" data-player="${playerNum}" data-idx="${idx}">
+            <span class="badge-tag gray" style="font-size:11px;">[${keys[idx]}]</span>
+            <span style="font-size:18px; font-weight:900;">${escapeHtml(ch.word)}</span>
+            <span style="width:28px;"></span>
+          </button>`).join('');
+      };
+
+      return `
+        <div class="col" style="height:100%; justify-content:space-between; gap:10px;">
+          ${this._renderNavHeader(
+            `<h2 style="margin:0;">⚔️ 雙人同螢幕搶答（第 ${s.index + 1} / ${s.rounds.length} 回合）</h2>`,
+            `<div class="row" style="gap:8px;"><span class="badge-tag blue">1P: ${s.p1Score}</span><span class="badge-tag" style="background:#FFE4E6; color:#9F1239;">2P: ${s.p2Score}</span></div>`
+          )}
+
+          <div class="battle-grid" style="flex:1; align-items:stretch;">
+            <div class="panel-card" style="justify-content:space-between; background:linear-gradient(180deg,#EFF6FF,#FFFFFF); border-color:#93C5FD;">
+              <div class="row-between">
+                <strong style="font-size:18px; color:#1D4ED8;">🔵 1P 藍隊</strong>
+                <span class="badge-tag blue">得分：${s.p1Score}</span>
+              </div>
+              ${p1Locked ? '<div class="badge-tag" style="background:#FFE4E6; color:#BE123C; text-align:center;">🔒 答錯鎖定 1.5 秒！</div>' : '<div class="muted" style="font-size:12px;">鍵盤 1/2/3 或 A/S/D 或點擊</div>'}
+              <div class="col" style="gap:10px;">
+                ${renderPlayerButtons(1, p1Keys, p1Locked, 'btn-sky')}
+              </div>
+            </div>
+
+            <div class="panel-card text-center" style="justify-content:space-around; align-items:center; background:linear-gradient(180deg,#FFFDF7,#FEF3C7);">
+              <div>${sceneSvg}</div>
+              <button class="btn btn-primary btn-sm" data-action="s1-speak-word" data-word="${escapeHtml(r.target.word)}">🔊 重播題目單字</button>
+              ${s.roundWinnerMsg
+                ? `<div class="speech-bubble" style="border-color:#22C55E;">${escapeHtml(s.roundWinnerMsg)}</div>`
+                : '<div class="muted" style="font-size:13px;">聽聲音＋看插畫，搶先選出正確單字！</div>'}
+            </div>
+
+            <div class="panel-card" style="justify-content:space-between; background:linear-gradient(180deg,#FFF1F2,#FFFFFF); border-color:#FDA4AF;">
+              <div class="row-between">
+                <strong style="font-size:18px; color:#BE123C;">🔴 2P 紅隊</strong>
+                <span class="badge-tag" style="background:#FFE4E6; color:#9F1239;">得分：${s.p2Score}</span>
+              </div>
+              ${p2Locked ? '<div class="badge-tag" style="background:#FFE4E6; color:#BE123C; text-align:center;">🔒 答錯鎖定 1.5 秒！</div>' : '<div class="muted" style="font-size:12px;">鍵盤 7/8/9 或 J/K/L 或點擊</div>'}
+              <div class="col" style="gap:10px;">
+                ${renderPlayerButtons(2, p2Keys, p2Locked, 'btn-berry')}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    _handleBattlePick(playerNum, idx) {
+      const s = this.session;
+      const profile = this.app.getActiveProfile();
+      if (!s || !profile || s.finished || s.roundResolved) return;
+      const now = Date.now();
+      if (playerNum === 1 && now < s.p1LockedUntil) return;
+      if (playerNum === 2 && now < s.p2LockedUntil) return;
+
+      const r = s.rounds[s.index];
+      const chosen = r && r.choices[idx];
+      if (!chosen) return;
+
+      if (chosen.id === r.target.id) {
+        s.roundResolved = true;
+        if (playerNum === 1) s.p1Score++;
+        else s.p2Score++;
+        s.combo++;
+        if (profile.economy) {
+          profile.economy.comboBest = Math.max(profile.economy.comboBest || 0, s.combo);
+        }
+        if (global.LangugooAudio && global.LangugooAudio.audioSynth) {
+          global.LangugooAudio.audioSynth.playCombo(s.combo);
+        }
+        s.roundWinnerMsg = `⚡ ${playerNum}P 搶答成功！就是 "${r.target.word}"（${r.target.meaningZh}）！`;
+        this.app.render();
+
+        const token = this._sessionToken;
+        setTimeout(() => {
+          if (this._sessionToken !== token || !this.session || this.mode !== 'battle2p') return;
+          s.index++;
+          if (s.index >= s.rounds.length) {
+            s.finished = true;
+            profile.stage1Progress.battle2p.played++;
+            if (s.p1Score > s.p2Score) profile.stage1Progress.battle2p.p1Wins++;
+            else if (s.p2Score > s.p1Score) profile.stage1Progress.battle2p.p2Wins++;
+            if (global.LangugooAudio && global.LangugooAudio.audioSynth) {
+              global.LangugooAudio.audioSynth.playVictory();
+            }
+            s.rewardResult = this._claimDailyReward(profile, 'stage1_battle2p', 15, 1);
+          } else {
+            s.roundResolved = false;
+            s.roundWinnerMsg = '';
+            s.p1LockedUntil = 0;
+            s.p2LockedUntil = 0;
+            if (global.LangugooAudio && global.LangugooAudio.ttsManager) {
+              global.LangugooAudio.ttsManager.speak(s.rounds[s.index].target.word);
+            }
+          }
+          this.app.render();
+        }, 1000);
+      } else {
+        s.combo = 0;
+        if (playerNum === 1) s.p1LockedUntil = now + 1500;
+        else s.p2LockedUntil = now + 1500;
+        if (global.LangugooAudio && global.LangugooAudio.audioSynth) {
+          global.LangugooAudio.audioSynth.playWrong();
+        }
+        this.app.render();
+
+        const token = this._sessionToken;
+        setTimeout(() => {
+          if (this._sessionToken !== token || !this.session || this.mode !== 'battle2p' || this.session.finished) return;
+          this.app.render();
+        }, 1520);
+      }
+    }
+
+    // =========================================================================
+    // Keyboard & Action Routing
+    // =========================================================================
+    handleKeyDown(event) {
+      if (!event || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return false;
+      const tag = event.target && event.target.tagName ? event.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return false;
+
+      const key = String(event.key || '').toLowerCase();
+
+      if (this.mode === 'battle2p' && this.session && !this.session.finished) {
+        if (key === '1' || key === 'a') { event.preventDefault(); this._handleBattlePick(1, 0); return true; }
+        if (key === '2' || key === 's') { event.preventDefault(); this._handleBattlePick(1, 1); return true; }
+        if (key === '3' || key === 'd') { event.preventDefault(); this._handleBattlePick(1, 2); return true; }
+        if (key === '7' || key === 'j') { event.preventDefault(); this._handleBattlePick(2, 0); return true; }
+        if (key === '8' || key === 'k') { event.preventDefault(); this._handleBattlePick(2, 1); return true; }
+        if (key === '9' || key === 'l') { event.preventDefault(); this._handleBattlePick(2, 2); return true; }
+      }
+
+      if (this.mode === 'spelling' && this.session && !this.session.finished && !this.session.locked) {
+        if (/^[a-z]$/.test(key)) {
+          const tile = this.session.tiles.find((t) => t.ch === key && !t.used);
+          const target = this.session.words[this.session.index];
+          if (tile && this.session.input.length < target.word.length) {
+            event.preventDefault();
+            tile.used = true;
+            this.session.input.push(tile);
+            if (global.LangugooAudio && global.LangugooAudio.audioSynth) {
+              global.LangugooAudio.audioSynth.playClick();
+            }
+            this.app.render();
+            return true;
+          }
+        } else if (key === 'backspace' && this.session.input.length > 0) {
+          event.preventDefault();
+          const last = this.session.input.pop();
+          if (last) last.used = false;
+          this.app.render();
+          return true;
+        } else if (key === 'enter') {
+          event.preventDefault();
+          this.handleAction('s1-submit-spelling', {});
+          return true;
+        }
+      }
+
+      return false;
     }
 
     handleAction(action, el) {
@@ -335,19 +1173,29 @@
       if (!profile) return false;
 
       if (action === 's1-back-hub') {
+        this._sessionToken++;
         this.mode = 'hub';
+        this.session = null;
         this.app.render();
         return true;
       }
       if (action === 's1-start-spelling') { this.startSpelling(); return true; }
       if (action === 's1-start-memory') { this.startMemory(); return true; }
       if (action === 's1-start-math') { this.startMath(); return true; }
+      if (action === 's1-start-tracing') { this.startTracing(); return true; }
+      if (action === 's1-start-battle2p') { this.startBattle2P(); return true; }
+
       if (action === 's1-speak-word') {
         global.LangugooAudio.ttsManager.speak(el.dataset.word);
         return true;
       }
+      if (action === 's1-speak-slow') {
+        global.LangugooAudio.ttsManager.speakPhonicsOrSlow(el.dataset.word);
+        return true;
+      }
 
-      if (action === 's1-pick-letter' && this.session) {
+      // Spelling actions
+      if (action === 's1-pick-letter' && this.session && !this.session.locked) {
         const uid = el.dataset.uid;
         const tile = this.session.tiles.find((t) => t.uid === uid && !t.used);
         const target = this.session.words[this.session.index];
@@ -360,7 +1208,18 @@
         return true;
       }
 
-      if (action === 's1-clear-letters' && this.session) {
+      if (action === 's1-unpick-slot' && this.session && !this.session.locked) {
+        const idx = Number(el.dataset.idx);
+        const removed = this.session.input.splice(idx, 1)[0];
+        if (removed) {
+          removed.used = false;
+          global.LangugooAudio.audioSynth.playClick();
+          this.app.render();
+        }
+        return true;
+      }
+
+      if (action === 's1-clear-letters' && this.session && !this.session.locked) {
         this.session.tiles.forEach((t) => { t.used = false; });
         this.session.input = [];
         this.session.feedback = null;
@@ -368,36 +1227,53 @@
         return true;
       }
 
-      if (action === 's1-submit-spelling' && this.session) {
+      if (action === 's1-submit-spelling' && this.session && !this.session.locked) {
         const target = this.session.words[this.session.index];
+        if (this.session.input.length < target.word.length) {
+          this.session.feedback = { ok: false, msg: `請先放滿 ${target.word.length} 個字母積木再送出喔！` };
+          this.app.render();
+          return true;
+        }
+
         const guess = this.session.input.map((t) => t.ch).join('').toLowerCase();
         if (guess === target.word.toLowerCase()) {
           global.LangugooAudio.audioSynth.playCorrect();
           this.session.score++;
-          this.session.feedback = { ok: true, msg: `🎉 答對了！就是 "${target.word}"！` };
+          this.session.locked = true;
+          this.session.feedback = { ok: true, msg: `🎉 答對了！就是 "${target.word.toLowerCase()}"！` };
           this.app.render();
-          setTimeout(() => {
-            if (!this.session) return;
-            this.session.index++;
-            if (this.session.index >= this.session.words.length) {
-              this.session.finished = true;
-              profile.stage1Progress.spelling.played++;
-              profile.stage1Progress.spelling.bestScore = Math.max(profile.stage1Progress.spelling.bestScore, this.session.score);
-              this.app.grantActivityReward(15, 1);
-            } else {
-              this._prepareSpellingQuestion();
-            }
-            this.app.render();
-          }, 700);
+          this._advanceSpellingAfterDelay(750);
         } else {
           global.LangugooAudio.audioSynth.playWrong();
-          this.session.feedback = { ok: false, msg: `再聽一次提示：${target.meaningZh}（共 ${target.word.length} 個字母）` };
-          global.LangugooAudio.ttsManager.speak(target.word, { rate: 0.75 });
-          this.app.render();
+          this.session.mistakes++;
+          const wordLower = target.word.toLowerCase();
+
+          if (this.session.mistakes <= 2) {
+            this.session.tiles.forEach((t) => { t.used = false; });
+            this.session.input = [];
+            const hintMsg = this.session.mistakes === 1
+              ? `第 1 次錯誤（還有 2 次機會）：開頭字母是「${wordLower[0]}」，聽聽慢速拼讀！`
+              : `第 2 次錯誤（最後 1 次機會）：開頭「${wordLower[0]}」、結尾「${wordLower[wordLower.length - 1]}」，再拼一次！`;
+            this.session.feedback = { ok: false, msg: hintMsg };
+            global.LangugooAudio.ttsManager.speakPhonicsOrSlow(target.word);
+            this.app.render();
+          } else {
+            // 3rd wrong attempt: reveal answer with audio, score 0, move to next question
+            this.session.revealed = true;
+            this.session.locked = true;
+            this.session.feedback = {
+              ok: false,
+              msg: `💡 本題已滿 3 次失誤，正確拼法是「${wordLower}」（${target.meaningZh}），即將進入下一題！`
+            };
+            global.LangugooAudio.ttsManager.speakPhonicsOrSlow(target.word);
+            this.app.render();
+            this._advanceSpellingAfterDelay(1800);
+          }
         }
         return true;
       }
 
+      // Memory Match actions
       if (action === 's1-flip-mem' && this.session && !this.session.locked) {
         const uid = el.dataset.uid;
         const card = this.session.cards.find((c) => c.uid === uid);
@@ -419,20 +1295,29 @@
             c1.matched = true;
             c2.matched = true;
             this.session.openedUids = [];
+            this.session.lastMatch = { word: c1.wordObj.word, meaningZh: c1.wordObj.meaningZh };
             global.LangugooAudio.audioSynth.playCorrect();
             global.LangugooAudio.ttsManager.speak(c1.wordObj.word);
+            if (this.app && typeof this.app.showToast === 'function') {
+              this.app.showToast(`🎉 配對成功：${c1.wordObj.word} ＝ ${c1.wordObj.meaningZh}`);
+            }
+
             if (this.session.cards.every((c) => c.matched)) {
               this.session.finished = true;
+              const earnedStars = this.session.moves <= 10 ? 3 : this.session.moves <= 15 ? 2 : 1;
+              this.session.earnedStars = earnedStars;
               profile.stage1Progress.memory.played++;
               const prevBest = profile.stage1Progress.memory.bestMoves;
               profile.stage1Progress.memory.bestMoves = prevBest ? Math.min(prevBest, this.session.moves) : this.session.moves;
-              this.app.grantActivityReward(15, 1);
+              profile.stage1Progress.memory.stars = Math.max(profile.stage1Progress.memory.stars || 0, earnedStars);
+              this.session.rewardResult = this._claimDailyReward(profile, 'stage1_memory', 15, 1);
             }
             this.app.render();
           } else {
             this.session.locked = true;
+            const token = this._sessionToken;
             setTimeout(() => {
-              if (!this.session) return;
+              if (this._sessionToken !== token || !this.session || this.mode !== 'memory') return;
               this.session.openedUids = [];
               this.session.locked = false;
               this.app.render();
@@ -442,34 +1327,111 @@
         return true;
       }
 
-      if (action === 's1-answer-math' && this.session) {
+      // Math Logic actions (1 click per question)
+      if (action === 's1-answer-math' && this.session && !this.session.answered) {
         const val = Number(el.dataset.val);
         const q = this.session.questions[this.session.index];
+        this.session.answered = true;
+        this.session.selectedVal = val;
+
+        const eqStr = `${toEnglishNumber(q.a)} ${q.isPlus ? '+' : '-'} ${toEnglishNumber(q.b)} = ${toEnglishNumber(q.ans)}`;
         if (val === q.ans) {
           global.LangugooAudio.audioSynth.playCorrect();
           this.session.score++;
-          this.session.feedback = `🌟 太棒了！答案就是 ${q.ans}！`;
-          this.app.render();
-          setTimeout(() => {
-            if (!this.session) return;
-            this.session.index++;
-            if (this.session.index >= this.session.questions.length) {
-              this.session.finished = true;
-              profile.stage1Progress.math.played++;
-              profile.stage1Progress.math.bestScore = Math.max(profile.stage1Progress.math.bestScore, this.session.score);
-              this.app.grantActivityReward(15, 1);
-            } else {
-              const nq = this.session.questions[this.session.index];
-              this.session.feedback = null;
-              global.LangugooAudio.ttsManager.speak(nq.promptEn.replace('+', 'plus').replace('-', 'minus').replace('= ?', 'equals how many?'));
-            }
-            this.app.render();
-          }, 650);
+          this.session.feedback = { ok: true, msg: `🌟 太棒了！${eqStr}！` };
         } else {
           global.LangugooAudio.audioSynth.playWrong();
-          this.session.feedback = '差一點點！數數看畫面上的圖案再試一次～';
-          this.app.render();
+          this.session.feedback = { ok: false, msg: `💡 小教練提醒：${eqStr}（${q.a} ${q.isPlus ? '+' : '-'} ${q.b} = ${q.ans}）！` };
+          global.LangugooAudio.ttsManager.speak(`${toEnglishNumber(q.a)} ${q.isPlus ? 'plus' : 'minus'} ${toEnglishNumber(q.b)} equals ${toEnglishNumber(q.ans)}`);
         }
+        this.app.render();
+
+        const token = this._sessionToken;
+        const delayMs = val === q.ans ? 850 : 1450;
+        setTimeout(() => {
+          if (this._sessionToken !== token || !this.session || this.mode !== 'math') return;
+          this.session.index++;
+          if (this.session.index >= this.session.questions.length) {
+            this.session.finished = true;
+            profile.stage1Progress.math.played++;
+            profile.stage1Progress.math.bestScore = Math.max(profile.stage1Progress.math.bestScore || 0, this.session.score);
+            if (this.session.score >= 3) {
+              const earnedStars = this.session.score === 5 ? 3 : this.session.score >= 4 ? 2 : 1;
+              profile.stage1Progress.math.stars = Math.max(profile.stage1Progress.math.stars || 0, earnedStars);
+              this.session.rewardResult = this._claimDailyReward(profile, 'stage1_math', 15, 1);
+            } else {
+              this.app.storage.save();
+            }
+          } else {
+            const nq = this.session.questions[this.session.index];
+            this.session.answered = false;
+            this.session.selectedVal = null;
+            this.session.feedback = null;
+            global.LangugooAudio.ttsManager.speak(nq.speechStr);
+          }
+          this.app.render();
+        }, delayMs);
+        return true;
+      }
+
+      // Tracing actions
+      if (action === 's1-tracing-clear' && this.session && this.mode === 'tracing') {
+        this.session.userStrokes = [];
+        this.session.feedback = null;
+        this._recomputeTracingCoverage();
+        this.app.render();
+        return true;
+      }
+
+      if (action === 's1-tracing-submit' && this.session && this.mode === 'tracing') {
+        const item = this.session.items[this.session.index];
+        const metrics = this._getTracingMetrics();
+
+        if (metrics.totalInkLength < 60 || metrics.pct < 45 || metrics.onPathRatio < 0.35) {
+          global.LangugooAudio.audioSynth.playWrong();
+          this.session.feedback = {
+            ok: false,
+            msg: metrics.totalInkLength < 60
+              ? '請先按住拖曳沿著虛線描寫喔！（單純點擊不算完成）'
+              : metrics.onPathRatio < 0.35
+                ? '筆畫跑出虛線外太多囉，清除後沿著虛線慢慢描寫吧！'
+                : `再沿著虛線多描幾筆喔！（目前覆蓋率 ${metrics.pct}%，需達 45%）`
+          };
+          this.app.render();
+          return true;
+        }
+
+        global.LangugooAudio.audioSynth.playCorrect();
+        const completed = Array.isArray(profile.stage1Progress.tracing.completedLetters)
+          ? profile.stage1Progress.tracing.completedLetters
+          : (profile.stage1Progress.tracing.completedLetters = []);
+        if (!completed.includes(item.text)) completed.push(item.text);
+
+        this.session.index++;
+        if (this.session.index >= this.session.items.length) {
+          this.session.finished = true;
+          profile.stage1Progress.tracing.played++;
+          this.session.rewardResult = this._claimDailyReward(profile, 'stage1_tracing', 15, 1);
+        } else {
+          this.session.userStrokes = [];
+          this.session.guidePoints = [];
+          this.session.guideBuiltFor = null;
+          this.session.totalInkLength = 0;
+          this.session.totalInkSamples = 0;
+          this.session.onPathInkSamples = 0;
+          this.session.feedback = null;
+          const nextItem = this.session.items[this.session.index];
+          if (nextItem) global.LangugooAudio.ttsManager.speak(nextItem.speech);
+        }
+        this.app.render();
+        return true;
+      }
+
+      // 2P Battle actions
+      if (action === 's1-battle-pick' && this.session && this.mode === 'battle2p') {
+        const player = Number(el.dataset.player);
+        const idx = Number(el.dataset.idx);
+        this._handleBattlePick(player, idx);
         return true;
       }
 
@@ -477,8 +1439,8 @@
     }
   }
 
-  global.LangugooStage1 = { Stage1Controller };
+  global.LangugooStage1 = { Stage1Controller, toEnglishNumber, NUMBER_WORDS };
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { Stage1Controller };
+    module.exports = { Stage1Controller, toEnglishNumber, NUMBER_WORDS };
   }
 })(typeof window !== 'undefined' ? window : globalThis);
