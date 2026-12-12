@@ -73,6 +73,7 @@ def main():
             page.wait_for_timeout(100)
 
             # AC-03: Onboarding free 7-trait customization -> create first profile
+            page.screenshot(path=str(SHOT_DIR / "onboarding_1280x720.png"))
             page.fill("#onboard-name-input", "測試小奇")
             page.click('[data-action="onboard-trait"][data-trait="eyeStyle"][data-val="star"]')
             page.click('[data-action="onboard-trait"][data-trait="tailLength"][data-val="curly"]')
