@@ -39,7 +39,7 @@
             <button class="btn btn-soft btn-sm" data-action="open-parent-gate">⚙️ 家長匯入舊檔</button>
           </div>
 
-          <div class="lobby-grid" style="grid-template-columns:360px 1fr; flex:1;">
+          <div class="lobby-grid" style="grid-template-columns:360px 1fr; flex:1; margin-top:8px;">
             <div class="panel-card pip-stage-card">
               <span class="badge-tag green">✨ 首次捏臉完全免費</span>
               <div>${pipSvg}</div>
@@ -51,8 +51,8 @@
               <button class="btn btn-leaf btn-lg" style="width:100%;" data-action="create-first-profile">🚀 完成捏臉，開始冒險！</button>
             </div>
 
-            <div class="panel-card" style="overflow-y:auto;">
-              <h3 style="margin:0 0 10px;">🎨 自訂 7 大外貌特徵（毛色／眼睛／鼻子／鼻毛／嘴巴／臉蛋／尾巴）</h3>
+            <div class="panel-card" style="justify-content:center;">
+              <h3 style="margin:0 0 12px;">🎨 自訂 7 大外貌特徵（毛色／眼睛／鼻子／鼻毛／嘴巴／臉蛋／尾巴）</h3>
               ${traitRows}
             </div>
           </div>
@@ -294,17 +294,19 @@
         cheekStyle: '6. 臉蛋',
         tailLength: '7. 尾巴長度'
       };
-      return Object.keys(labels).map((key) => {
+      const blocks = Object.keys(labels).map((key) => {
         const opts = traits[key].map((opt) => {
           const val = opt.hex || opt.id;
           const active = appearance[key] === val;
-          return `<button class="btn btn-sm ${active ? 'btn-primary' : 'btn-soft'}" data-action="${actionName}" data-trait="${key}" data-val="${val}">
-            ${opt.hex ? `<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${opt.hex};border:1px solid #3B2818;"></span>` : ''}
+          return `<button class="btn btn-sm ${active ? 'btn-primary' : 'btn-soft'}" style="padding:5px 10px; font-size:13px;" data-action="${actionName}" data-trait="${key}" data-val="${val}">
+            ${opt.hex ? `<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${opt.hex};border:1px solid #3B2818;"></span>` : ''}
             ${opt.label}
           </button>`;
         }).join('');
-        return `<div style="margin-bottom:8px;"><div style="font-weight:800; font-size:13px; margin-bottom:4px;">${labels[key]}</div><div class="row" style="flex-wrap:wrap; gap:6px;">${opts}</div></div>`;
+        const spanStyle = key === 'furColor' ? 'grid-column: 1 / -1;' : '';
+        return `<div style="${spanStyle} background:#FFFBF2; border:2px solid #FDE68A; border-radius:14px; padding:8px 10px;"><div style="font-weight:800; font-size:13px; margin-bottom:5px;">${labels[key]}</div><div class="row" style="flex-wrap:wrap; gap:6px;">${opts}</div></div>`;
       }).join('');
+      return `<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">${blocks}</div>`;
     }
 
     _renderCustomizerModal(profile) {
