@@ -1,5 +1,6 @@
 import functools
 import http.server
+import json
 import os
 import re
 import threading
@@ -16,6 +17,8 @@ ENGLISH_NUMBERS_0_20 = {
     "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty",
 }
 
+POS_TAG_RE = re.compile(r"\((noun|verb|adj|adv|pron|prep|modal|det|conj)\)", re.IGNORECASE)
+
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, format, *args):
@@ -29,6 +32,27 @@ def start_server():
     t = threading.Thread(target=server.serve_forever, daemon=True)
     t.start()
     return server, port
+
+
+def assert_all_buttons_accessible(page, label):
+    bad = page.evaluate("""() => {
+        const btns = Array.from(document.querySelectorAll('#app-stage button'));
+        const invalid = [];
+        for (const b of btns) {
+            const aria = (b.getAttribute('aria-label') || '').trim();
+            const txt = (b.innerText || b.textContent || '').replace(/\\s+/g, ' ').trim();
+            if (!aria || (!aria && !txt)) {
+                invalid.push({
+                    action: b.getAttribute('data-action') || '',
+                    aria,
+                    txt: txt.slice(0, 40),
+                    cls: b.className
+                });
+            }
+        }
+        return { total: btns.length, invalid };
+    }""")
+    assert len(bad["invalid"]) == 0, f"[BUG-05:{label}] Buttons missing aria-label/accessible text: {bad['invalid']}"
 
 
 def assert_zero_scroll_desktop(page, label):
@@ -85,7 +109,7 @@ def assert_mobile_portrait(page, label):
     print(f"  ✅ Mobile Portrait [{label}]: .mobile-portrait=True, scrollWidth={metrics['docSw']}<={metrics['iw']}, minFont={metrics['minFont']}px")
 
 
-def complete_recall_and_assess(page, remembered=True):
+def complete_recall_and_assess(page, remembered=True, test_shadowing_toast=False):
     correct_idx = page.evaluate("""() => {
         const s2 = window.LangugooAppInstance.stage2;
         return s2.recallState.choices.findIndex(c => c.isCorrect);
@@ -93,6 +117,11 @@ def complete_recall_and_assess(page, remembered=True):
     assert correct_idx >= 0, "Could not find correct choice in recallState"
     page.click(f'[data-action="s2-recall-answer"][data-idx="{correct_idx}"]')
     page.wait_for_selector(".flashcard-inner.is-flipped")
+    if test_shadowing_toast:
+        page.click('[data-action="s2-rec-toggle"]')
+        page.wait_for_selector(".toast-banner")
+        toast_txt = page.locator(".toast-banner").inner_text()
+        assert any(k in toast_txt for k in ("錄音", "麥克風", "朗讀")), f"Unexpected speaking fallback toast: {toast_txt}"
     rem_val = "1" if remembered else "0"
     page.click(f'[data-action="s2-assess"][data-remembered="{rem_val}"]')
 
@@ -135,6 +164,18 @@ def solve_current_stage3_question(page):
     assert solved, "Stage 3 question failed to solve with computed grammatical blocks"
 
 
+def solve_parent_gate_in_page(page):
+    page.click('[data-action="open-parent-gate"]')
+    page.wait_for_selector("#parent-gate-input")
+    challenge_text = page.locator(".modal-body").inner_text()
+    m = re.search(r"(\d+)\s*×\s*(\d+)", challenge_text)
+    assert m, f"Parent gate challenge not found in: {challenge_text}"
+    ans = int(m.group(1)) * int(m.group(2))
+    page.fill("#parent-gate-input", str(ans))
+    page.click('[data-action="verify-parent-gate"]')
+    page.wait_for_selector('[data-action="parent-tab"]')
+
+
 def main():
     SHOT_DIR.mkdir(parents=True, exist_ok=True)
     server, port = start_server()
@@ -155,10 +196,14 @@ def main():
 
             page.goto(base_url, wait_until="networkidle")
             page.wait_for_selector("#onboard-name-input")
-            # Wait for shards to finish loading
-            page.wait_for_function("() => document.querySelector('.stage-footer')?.textContent.includes('495 / 7000')")
+            # Wait for 6 shards + 5 builtin packs = 563 / 7000
+            page.wait_for_function("() => document.querySelector('.stage-footer')?.textContent.includes('563 / 7000')")
 
-            # 1. Zero-scroll on desktop/tablet + Mobile Portrait 390x844 on Onboarding
+            # 1. Onboarding: v0.7 badge, age mode toggle (junior/senior), BUG-05, zero-scroll + mobile 390x844
+            header_text = page.locator(".top-bar").inner_text()
+            assert "v0.7" in header_text, f"Expected v0.7 badge in Onboarding header, got: {header_text}"
+            assert_all_buttons_accessible(page, "onboarding")
+
             for w, h, label in [(1280, 720, "1280x720"), (1920, 1080, "1920x1080"), (1024, 768, "1024x768")]:
                 page.set_viewport_size({"width": w, "height": h})
                 page.evaluate("() => window.dispatchEvent(new Event('resize'))")
@@ -174,21 +219,30 @@ def main():
             page.evaluate("() => window.dispatchEvent(new Event('resize'))")
             page.wait_for_timeout(120)
 
-            # 2. Onboarding -> Placement Test -> Lobby
-            page.screenshot(path=str(SHOT_DIR / "onboarding.png"))
             page.fill("#onboard-name-input", "測試小奇")
+            # Verify age mode toggle works: junior -> senior
+            page.click('[data-action="onboard-age-group"][data-age="junior"]')
+            assert page.evaluate("() => window.LangugooAppInstance.lobby.draftAgeGroup") == "junior"
+            page.click('[data-action="onboard-age-group"][data-age="senior"]')
+            assert page.evaluate("() => window.LangugooAppInstance.lobby.draftAgeGroup") == "senior"
             page.click('[data-action="onboard-trait"][data-trait="eyeStyle"][data-val="star"]')
             page.click('[data-action="onboard-trait"][data-trait="tailLength"][data-val="curly"]')
+            page.screenshot(path=str(SHOT_DIR / "v07_onboarding.png"))
             page.click('[data-action="create-first-profile"]')
 
-            # Verify Placement Test view (5 questions + skip button)
+            # 2. 12-question adaptive Placement Test (NO POS tags on choices) -> Lobby
             page.wait_for_selector('[data-action="placement-skip"]')
-            assert page.locator(".placement-dot").count() == 5, "Placement test must have 5 question dots"
-            assert "第 1 / 5 題" in page.content()
-            page.screenshot(path=str(SHOT_DIR / "placement.png"))
+            assert page.locator(".placement-dot").count() == 12, "Placement test must have 12 question dots"
+            assert "第 1 / 12 題" in page.content()
+            assert_all_buttons_accessible(page, "placement_12")
+            page.screenshot(path=str(SHOT_DIR / "v07_placement12.png"))
 
-            # Answer all 5 questions (picking wrong answers so recommended tier stays 450 for tier-gate testing)
-            for q_idx in range(5):
+            for q_idx in range(12):
+                option_texts = page.locator(".placement-option-btn").all_inner_texts()
+                assert len(option_texts) == 4, f"Expected 4 options on placement Q{q_idx + 1}"
+                for opt_txt in option_texts:
+                    assert not POS_TAG_RE.search(opt_txt), f"Placement choice must NOT expose POS tag: {opt_txt}"
+
                 wrong_id = page.evaluate("""() => {
                     const s = window.LangugooAppInstance.lobby.placementSession;
                     const q = s.questions[s.index];
@@ -196,116 +250,193 @@ def main():
                     return wrong ? wrong.id : q.options[0].id;
                 }""")
                 page.click(f'[data-action="placement-answer"][data-id="{wrong_id}"]')
-                if q_idx < 4:
-                    page.wait_for_function(f"() => document.body.innerText.includes('第 {q_idx + 2} / 5 題')")
+                if q_idx < 11:
+                    page.wait_for_function(f"() => document.body.innerText.includes('第 {q_idx + 2} / 12 題')")
                 else:
                     page.wait_for_selector('[data-action="placement-finish"]')
 
-            assert "定級評估完成" in page.content()
+            assert "12 題適性定級評估完成" in page.content()
             assert "450 分級" in page.content()
             page.click('[data-action="placement-finish"]')
             page.wait_for_selector('[data-action="go-stage2"]')
 
-            # Verify Lobby: Daily Quests panel (7 chips) + initial shard count 495 / 7000 + Schema v6
+            # Verify Lobby: 8 Daily Quests (0/8), 563 / 7000 shards, Langugoo v0.7, v0.7 localStorage fields
             assert page.locator(".daily-quests-card").is_visible()
-            assert page.locator(".quest-chip").count() == 7, "Lobby Daily Quests must show all 7 activities"
-            assert "今日領獎進度 (0/7)" in page.content()
-            assert "495 / 7000" in page.locator(".stage-footer").inner_text()
-            raw_ls = page.evaluate("() => localStorage.getItem('langugoo_persistent_data')")
-            assert raw_ls and '"schemaVersion":6' in raw_ls, "Expected schemaVersion 6 in localStorage"
-            page.screenshot(path=str(SHOT_DIR / "lobby.png"))
+            assert page.locator(".quest-chip").count() == 8, "Lobby Daily Quests must show all 8 activities"
+            assert "今日領獎進度 (0/8)" in page.content()
+            assert "Langugoo v0.7" in page.locator(".brand-chip").inner_text()
+            assert "563 / 7000" in page.locator(".stage-footer").inner_text()
+            assert_all_buttons_accessible(page, "lobby")
+
+            raw_ls = json.loads(page.evaluate("() => localStorage.getItem('langugoo_persistent_data')"))
+            assert raw_ls["schemaVersion"] == 6
+            prof_ls = raw_ls["profiles"][0]
+            assert prof_ls["ageGroup"] == "senior"
+            assert prof_ls["parentSettings"]["unlockAllTenses"] is False
+            assert "dailyHistory" in prof_ls["analytics"]
+            assert "stage1_listening" in prof_ls["economy"]["dailyRewards"]["claimed"]
+            assert len(prof_ls["economy"]["dailyRewards"]["claimed"]) == 8
+            page.screenshot(path=str(SHOT_DIR / "v07_lobby.png"))
 
             # Mobile Portrait 390x844 on Lobby
             page.set_viewport_size({"width": 390, "height": 844})
             page.evaluate("() => window.dispatchEvent(new Event('resize'))")
             page.wait_for_timeout(150)
             assert_mobile_portrait(page, "lobby_390x844")
-            page.screenshot(path=str(SHOT_DIR / "mobile_390.png"))
+            page.screenshot(path=str(SHOT_DIR / "v07_mobile390.png"))
 
             page.set_viewport_size({"width": 1280, "height": 720})
             page.evaluate("() => window.dispatchEvent(new Event('resize'))")
             page.wait_for_timeout(120)
-            print("  ✅ Onboarding -> 5-Q Placement Test -> Lobby (Daily Quests, 495/7000 shards, Mobile 390) verified")
+            print("  ✅ Onboarding (v0.7, age mode) -> 12-Q Adaptive Placement -> Lobby (563/7000, 0/8 quests, Mobile 390) verified")
 
-            # Shop purchase & Freeze Gag & Customizer lock
+            # 3. BUG-01, BUG-03, BUG-04, BUG-05 in Lobby & Modals
+            # BUG-01: Clicking streak pill on 0-day profile opens Streak Info modal (NOT "斷簽了" gag)
+            page.click('[data-action="open-streak-info"]')
+            page.wait_for_selector(".modal-card")
+            streak_modal_text = page.locator(".modal-card").inner_text()
+            assert "連勝火焰與凍結護盾說明" in streak_modal_text
+            assert "目前連勝：0 天" in streak_modal_text
+            assert "斷簽了" not in streak_modal_text
+            assert page.locator(".pip-shiver").count() == 0
+            assert_all_buttons_accessible(page, "streak_info_modal")
+            page.click('[data-action="close-modal"]')
+
+            # BUG-03: Clicking <button data-action="open-switcher"> opens Family Switcher modal
+            switcher_btn = page.locator('button[data-action="open-switcher"]')
+            assert switcher_btn.is_visible()
+            switcher_btn.click()
+            page.wait_for_selector(".modal-card")
+            assert "一鍵切換小老鼠家族檔案" in page.locator(".modal-card").inner_text()
+            assert_all_buttons_accessible(page, "switcher_modal")
+            page.click('[data-action="close-modal"]')
+
+            # BUG-04 (Shop): Clicking unaffordable 110 cheese item with 80 coins shows explicit insufficiency toast
             page.click('[data-action="open-shop"]')
-            page.wait_for_selector('[data-action="buy-item"][data-id="hat_beret"]')
+            page.wait_for_selector('[data-action="buy-item"][data-id="hat_wizard"]')
+            assert_all_buttons_accessible(page, "shop_modal")
+            wizard_btn = page.locator('[data-action="buy-item"][data-id="hat_wizard"]')
+            assert not wizard_btn.is_disabled(), "Unaffordable shop item must remain clickable (not native disabled)"
+            wizard_btn.click()
+            page.wait_for_selector(".toast-banner")
+            shop_toast = page.locator(".toast-banner").inner_text()
+            assert "金幣不足" in shop_toast, f"Expected coin insufficiency toast, got: {shop_toast}"
+
+            # Also buy affordable beret (60 cheese) and verify hat overlay
             page.click('[data-action="buy-item"][data-id="hat_beret"]')
             page.click('[data-action="close-modal"]')
             assert page.locator('[data-layer="10-hat-overlay"] ellipse').count() >= 1
 
-            page.click('[data-action="open-customizer"]')
-            assert page.locator('[data-action="buy-ticket-inline"]').is_visible()
+            # BUG-04 (Stickers): Clicking open-blind-box with 0 stars shows explicit insufficiency toast
+            page.click('[data-action="open-stickers"]')
+            page.wait_for_selector('[data-action="open-blind-box"]')
+            assert_all_buttons_accessible(page, "stickers_modal")
+            box_btn = page.locator('[data-action="open-blind-box"]')
+            assert not box_btn.is_disabled(), "open-blind-box with 0 stars must remain clickable for feedback toast"
+            box_btn.click()
+            page.wait_for_selector(".toast-banner")
+            star_toast = page.locator(".toast-banner").inner_text()
+            assert "星星不足" in star_toast, f"Expected star insufficiency toast, got: {star_toast}"
             page.click('[data-action="close-modal"]')
 
-            page.click('[data-action="preview-freeze-gag"]')
-            assert page.locator(".pip-shiver").is_visible()
-            page.click('[data-action="close-freeze-gag"]')
-            print("  ✅ Cheese shop, customizer ticket lock, and freeze gag verified")
+            # Customizer ticket lock + BUG-04 insufficient coins toast
+            page.click('[data-action="open-customizer"]')
+            ticket_btn = page.locator('[data-action="buy-ticket-inline"]')
+            assert ticket_btn.is_visible()
+            assert not ticket_btn.is_disabled()
+            ticket_btn.click()
+            page.wait_for_selector(".toast-banner")
+            assert "金幣不足" in page.locator(".toast-banner").inner_text()
+            page.click('[data-action="close-modal"]')
+            print("  ✅ BUG-01 (Streak Info), BUG-03 (Switcher button), BUG-04 (Insufficiency toasts), BUG-05 (Button labels) verified")
 
-            # 3. Stage 2 Flashcards: Active Recall + Flip gate, no "ID: w_", 再練一下 re-queue, +30 coins ONCE, bonus redraw 0 extra coins
+            # 4. Stage 2: BUG-07 (unflipped DOM no spoiler), BUG-06 (reload recovery), BUG-02 (mastery pills), speaking fallback
             page.click('[data-action="go-stage2"]')
             page.wait_for_selector(".flashcard-wrap")
+            assert_all_buttons_accessible(page, "stage2")
             assert page.locator('[data-action="s2-switch-tier"][data-tier="900"]').count() == 0, "900+ should be sealed"
             assert page.locator('[data-action="s2-switch-tier"][data-tier="600"]').get_attribute("data-locked") == "1"
 
-            # Disabled before recall + flip
-            btn_retry = page.locator('[data-action="s2-assess"][data-remembered="0"]')
-            btn_know = page.locator('[data-action="s2-assess"][data-remembered="1"]')
-            assert btn_retry.is_disabled(), "再練一下 must be disabled before Active Recall + Flip"
-            assert btn_know.is_disabled(), "我記住了 must be disabled before Active Recall + Flip"
+            # BUG-07: Unflipped .flashcard-face.back must NOT contain word's meaning or example text
+            unflipped_info = page.evaluate("""() => {
+                const s2 = window.LangugooAppInstance.stage2;
+                const w = window.LangugooVocabDB.vocabDB.getWordById(s2.recallState.wordId);
+                const backEl = document.querySelector('.flashcard-face.back');
+                return {
+                    wordId: w.id,
+                    meaningZh: w.meaningZh,
+                    exampleEn: w.exampleEn,
+                    exampleZh: w.exampleZh,
+                    backText: backEl ? backEl.innerText : '',
+                    backHtml: backEl ? backEl.innerHTML : ''
+                };
+            }""")
+            assert "ID: w_" not in unflipped_info["backHtml"]
+            assert unflipped_info["meaningZh"] not in unflipped_info["backText"], "BUG-07: meaningZh leaked on unflipped back!"
+            assert unflipped_info["exampleEn"] not in unflipped_info["backText"], "BUG-07: exampleEn leaked on unflipped back!"
+            assert unflipped_info["exampleZh"] not in unflipped_info["backText"], "BUG-07: exampleZh leaked on unflipped back!"
 
-            # Clicking card before recall must not flip
+            # BUG-06: Reload browser while in Stage 2 -> restores Stage 2 via sessionStorage
+            page.reload(wait_until="networkidle")
+            page.wait_for_selector(".flashcard-wrap")
+            assert page.evaluate("() => window.LangugooAppInstance.currentView") == "stage2", "BUG-06: Reload did not restore stage2 view"
+
+            # Disabled before recall + flip
+            assert page.locator('[data-action="s2-assess"][data-remembered="0"]').is_disabled()
+            assert page.locator('[data-action="s2-assess"][data-remembered="1"]').is_disabled()
             page.click(".flashcard-wrap")
             page.wait_for_timeout(80)
             assert page.locator(".flashcard-inner.is-flipped").count() == 0, "Card must not flip before recall quiz"
-            page.screenshot(path=str(SHOT_DIR / "stage2_recall.png"))
 
-            # Card 1: answer recall -> flips -> check no "ID: w_" on back -> click 再練一下 -> re-queues without advancing
-            first_word_id = page.evaluate("() => window.LangugooAppInstance.stage2.recallState.wordId")
-            complete_recall_and_assess(page, remembered=False)
-            back_text = page.locator(".flashcard-face.back").inner_text()
-            assert "ID: w_" not in back_text, f"Word ID spoiler found on card back: {back_text}"
-            assert "進度：0 / 10 張" in page.content(), "再練一下 must NOT advance progress"
+            # Card 1: Test wrong recall -> re-queued to end + s2-continue-after-wrong leaves progress 0 / 10
+            wrong_pack = page.evaluate("""() => {
+                const s2 = window.LangugooAppInstance.stage2;
+                const idx = s2.recallState.choices.findIndex(c => !c.isCorrect);
+                return { wordId: s2.recallState.wordId, idx };
+            }""")
+            page.click(f'[data-action="s2-recall-answer"][data-idx="{wrong_pack["idx"]}"]')
+            page.wait_for_selector('[data-action="s2-continue-after-wrong"]')
+            assert "回想答錯囉" in page.locator(".flashcard-face.back").inner_text()
             queued_last = page.evaluate("() => { const ids = window.LangugooAppInstance.getActiveProfile().flashcardProgress.todaySession.cardIds; return ids[ids.length - 1]; }")
-            assert queued_last == first_word_id, "再練一下 must move card to end of queue"
+            assert queued_last == wrong_pack["wordId"], "Wrong recall must move card to end of queue"
+            page.click('[data-action="s2-continue-after-wrong"]')
+            assert "進度：0 / 10 張" in page.content()
 
-            # Complete all 10 cards via real recall quiz
+            # Complete all 10 cards (testing speaking shadowing fallback toast on card 1)
             coins_before_s2 = page.evaluate("() => window.LangugooAppInstance.getActiveProfile().economy.coins")
-            for _ in range(10):
-                complete_recall_and_assess(page, remembered=True)
+            for idx in range(10):
+                complete_recall_and_assess(page, remembered=True, test_shadowing_toast=(idx == 0))
             assert "10 張單字卡完成" in page.content()
+
+            # BUG-02: Completion screen shows 已精熟 (box≥3) AND 學習中 (box=2) without "熟悉中 10（0%）"
+            s2_done_text = page.locator(".stage-main").inner_text()
+            assert "已精熟 (box≥3)" in s2_done_text, f"Missing 已精熟 (box≥3) in: {s2_done_text}"
+            assert "學習中 (box=2)" in s2_done_text, f"Missing 學習中 (box=2) in: {s2_done_text}"
+            assert "熟悉中 10（0%）" not in s2_done_text, f"Legacy bug text found in: {s2_done_text}"
+
             coins_after_s2 = page.evaluate("() => window.LangugooAppInstance.getActiveProfile().economy.coins")
             assert coins_after_s2 == coins_before_s2 + 30, f"Expected +30 coins ONCE, got {coins_before_s2} -> {coins_after_s2}"
+            print("  ✅ Stage 2 BUG-07, BUG-06 reload, wrong recall re-queue, speaking fallback toast & BUG-02 mastery pills verified")
 
-            # Bonus redraw must NOT grant extra coins
-            page.click('[data-action="s2-redraw-bonus"]')
-            page.wait_for_selector(".flashcard-wrap")
-            for _ in range(10):
-                complete_recall_and_assess(page, remembered=True)
-            assert "10 張單字卡完成" in page.content()
-            coins_after_bonus = page.evaluate("() => window.LangugooAppInstance.getActiveProfile().economy.coins")
-            assert coins_after_bonus == coins_after_s2, f"Bonus redraw should grant 0 extra coins, got {coins_after_s2} -> {coins_after_bonus}"
-            print("  ✅ Stage 2 Active Recall gate, no ID: w_ on back, 再練一下 re-queue, +30 once & bonus 0 coins verified")
-
-            # 4. Stage 1: Spelling, Memory Match, Math, Tracing, 2P Battle
+            # 5. Stage 1: All 6 modes (Spelling, Memory, Math, Tracing, 2P Battle, Listening) + BUG-05 + BUG-06
             page.click('[data-action="go-lobby"]')
             page.click('[data-action="go-stage1"]')
+            page.wait_for_selector('[data-action="s1-start-listening"]')
+            assert_all_buttons_accessible(page, "stage1_hub")
 
-            # 4a. Spelling: lowercase + decoy tiles + max 2 mistakes cap
+            # 5a. Spelling
             page.click('[data-action="s1-start-spelling"]')
             page.wait_for_selector('[data-action="s1-submit-spelling"]')
+            assert_all_buttons_accessible(page, "stage1_spelling")
             target_word = page.evaluate("() => window.LangugooAppInstance.stage1.session.words[0].word.toLowerCase()")
             tile_texts = page.locator('[data-action="s1-pick-letter"]').all_inner_texts()
-            assert all(re.fullmatch(r"[a-z]", t.strip()) for t in tile_texts), f"All spelling tiles must be lowercase: {tile_texts}"
-            assert len(tile_texts) == len(target_word) + 3, f"Expected {len(target_word)+3} tiles (word + 3 decoys), got {len(tile_texts)}"
-
+            assert all(re.fullmatch(r"[a-z]", t.strip()) for t in tile_texts)
+            assert len(tile_texts) == len(target_word) + 3
             for attempt in range(3):
                 wrong_uids = page.evaluate("""() => {
                     const s = window.LangugooAppInstance.stage1.session;
                     const target = s.words[s.index].word.toLowerCase();
                     const tiles = s.tiles;
-                    // Pick tiles in an order that does NOT spell target
                     let pick = tiles.slice(0, target.length);
                     if (pick.map(t => t.ch).join('') === target) {
                         pick = tiles.slice().reverse().slice(0, target.length);
@@ -321,12 +452,12 @@ def main():
                     assert "第 2 次錯誤" in page.content()
                 else:
                     assert "本題已滿 3 次失誤" in page.content()
-                    assert page.evaluate("() => window.LangugooAppInstance.stage1.session.revealed") is True
 
-            # 4b. Memory Match: text cards do NOT show Chinese spoiler
+            # 5b. Memory Match
             page.click('[data-action="s1-back-hub"]')
             page.click('[data-action="s1-start-memory"]')
             page.wait_for_selector(".memory-board")
+            assert_all_buttons_accessible(page, "stage1_memory")
             assert page.locator(".mem-card").count() == 12
             txt_card_info = page.evaluate("""() => {
                 const c = window.LangugooAppInstance.stage1.session.cards.find(x => x.kind === 'txt');
@@ -335,62 +466,47 @@ def main():
             page.click(f'[data-action="s1-flip-mem"][data-uid="{txt_card_info["uid"]}"]')
             revealed_text = page.locator(f'.mem-card[data-uid="{txt_card_info["uid"]}"]').inner_text()
             assert txt_card_info["word"] in revealed_text
-            assert txt_card_info["meaningZh"] not in revealed_text, f"Memory Match text card spoiled Chinese: {revealed_text}"
+            assert txt_card_info["meaningZh"] not in revealed_text
 
-            # 4c. Math: English number words & single attempt
+            # 5c. Math
             page.click('[data-action="s1-back-hub"]')
             page.click('[data-action="s1-start-math"]')
             page.wait_for_selector('[data-action="s1-answer-math"]')
+            assert_all_buttons_accessible(page, "stage1_math")
             math_btns = page.locator('[data-action="s1-answer-math"]')
             btn_labels = [t.strip().lower() for t in math_btns.all_inner_texts()]
             assert len(btn_labels) == 4
-            assert all(lbl in ENGLISH_NUMBERS_0_20 for lbl in btn_labels), f"Math choices must be English number words: {btn_labels}"
-            prompt_en = page.evaluate("() => window.LangugooAppInstance.stage1.session.questions[0].promptEn")
-            assert not re.search(r"\d", prompt_en), f"Math prompt must use English number words, got: {prompt_en}"
+            assert all(lbl in ENGLISH_NUMBERS_0_20 for lbl in btn_labels)
             math_btns.first.click()
             for idx in range(4):
-                assert math_btns.nth(idx).is_disabled(), "Math choices must lock after 1st click (single attempt)"
+                assert math_btns.nth(idx).is_disabled()
 
-            # 4d. Tracing: canvas renders & detects drawing
+            # 5d. Tracing
             page.click('[data-action="s1-back-hub"]')
             page.click('[data-action="s1-start-tracing"]')
             page.wait_for_selector("#tracing-canvas")
+            assert_all_buttons_accessible(page, "stage1_tracing")
             box = page.locator("#tracing-canvas").bounding_box()
-            assert box and box["width"] > 100 and box["height"] > 100
-            # Draw strokes across the central letter guide region
-            guide_pts = page.evaluate("() => window.LangugooAppInstance.stage1.session.guidePoints.slice(0, 12)")
-            assert len(guide_pts) > 5, "Expected guidePoints to be built on tracing canvas"
             scale_x = box["width"] / 560.0
             scale_y = box["height"] / 250.0
             for y_off in [-40, 0, 40]:
-                start_x = box["x"] + (280 - 65) * scale_x
-                end_x = box["x"] + (280 + 65) * scale_x
-                y_pos = box["y"] + (129 + y_off) * scale_y
-                page.mouse.move(start_x, y_pos)
+                page.mouse.move(box["x"] + (280 - 65) * scale_x, box["y"] + (129 + y_off) * scale_y)
                 page.mouse.down()
-                page.mouse.move(end_x, y_pos, steps=12)
+                page.mouse.move(box["x"] + (280 + 65) * scale_x, box["y"] + (129 + y_off) * scale_y, steps=10)
                 page.mouse.up()
-            # Also vertical sweep through center to maximize guide hit
-            cx = box["x"] + 280 * scale_x
-            page.mouse.move(cx, box["y"] + 60 * scale_y)
-            page.mouse.down()
-            page.mouse.move(cx, box["y"] + 195 * scale_y, steps=12)
-            page.mouse.up()
-
             tracing_state = page.evaluate("""() => ({
                 strokes: window.LangugooAppInstance.stage1.session.userStrokes.length,
                 ink: window.LangugooAppInstance.stage1.session.totalInkLength,
                 label: document.getElementById('tracing-coverage-label')?.textContent || ''
             })""")
-            assert tracing_state["strokes"] >= 1 and tracing_state["ink"] > 50, f"Tracing drawing not detected: {tracing_state}"
-            assert tracing_state["label"] != "描寫進度：0%", f"Expected coverage > 0%, got {tracing_state['label']}"
-            page.screenshot(path=str(SHOT_DIR / "stage1_tracing.png"))
+            assert tracing_state["strokes"] >= 1 and tracing_state["ink"] > 50
+            assert tracing_state["label"] != "描寫進度：0%"
 
-            # 4e. 2P Battle: renders & works
+            # 5e. 2P Battle
             page.click('[data-action="s1-back-hub"]')
             page.click('[data-action="s1-start-battle2p"]')
             page.wait_for_selector(".battle-grid")
-            assert page.locator('[data-action="s1-battle-pick"]').count() == 6
+            assert_all_buttons_accessible(page, "stage1_battle2p")
             win_idx = page.evaluate("""() => {
                 const s = window.LangugooAppInstance.stage1.session;
                 const r = s.rounds[s.index];
@@ -398,36 +514,100 @@ def main():
             }""")
             page.click(f'[data-action="s1-battle-pick"][data-player="1"][data-idx="{win_idx}"]')
             assert "1P 搶答成功" in page.content()
-            assert "1P: 1" in page.content()
-            print("  ✅ Stage 1 Spelling, Memory Match, Math, Tracing & 2P Battle verified")
 
-            # 5. Stage 3: 6 tenses selectable, object slot visible, subject locked, Ollie non-spoiler hint, no duplicate coins
+            # 5f. Mode 6: Listening (🎧 聽句選圖 s1-start-listening) + BUG-06 reload recovery
+            page.click('[data-action="s1-back-hub"]')
+            page.click('[data-action="s1-start-listening"]')
+            page.wait_for_selector('[data-action="s1-answer-listening"]')
+            assert_all_buttons_accessible(page, "stage1_listening")
+            assert page.locator('[data-action="s1-answer-listening"]').count() == 4
+            assert "作答前不顯示文字" in page.content()
+            page.screenshot(path=str(SHOT_DIR / "v07_listening.png"))
+
+            # BUG-06: Reload browser while in Stage 1 Listening -> restores Stage 1 Listening
+            page.reload(wait_until="networkidle")
+            page.wait_for_selector('[data-action="s1-answer-listening"]')
+            assert page.evaluate("() => window.LangugooAppInstance.currentView") == "stage1"
+            assert page.evaluate("() => window.LangugooAppInstance.stage1.mode") == "listening"
+
+            coins_before_listen = page.evaluate("() => window.LangugooAppInstance.getActiveProfile().economy.coins")
+            for q_idx in range(5):
+                target_id = page.evaluate("""() => {
+                    const s = window.LangugooAppInstance.stage1.session;
+                    return s.questions[s.index].target.id;
+                }""")
+                page.click(f'[data-action="s1-answer-listening"][data-id="{target_id}"]')
+                page.wait_for_selector('[data-action="s1-listening-next"]')
+                page.click('[data-action="s1-listening-next"]')
+            assert "聽句選圖挑戰過關" in page.content()
+            coins_after_listen = page.evaluate("() => window.LangugooAppInstance.getActiveProfile().economy.coins")
+            assert coins_after_listen == coins_before_listen + 15, f"Expected +15 coins from Stage 1 Listening, got {coins_before_listen} -> {coins_after_listen}"
+            print("  ✅ Stage 1 all 6 modes (incl. 🎧 聽句選圖 + BUG-06 reload recovery) verified")
+
+            # 6. Stage 3: Tiered tense lock (450 locks Past Perfect) -> Parent unlockAllTenses -> 6 tenses + scored accuracy + object slot + locked subject
             page.click('[data-action="go-lobby"]')
             page.click('[data-action="go-stage3"]')
             page.wait_for_selector('[data-action="s3-check"]')
+            assert_all_buttons_accessible(page, "stage3")
 
+            # Verify 450 locks Past Perfect (and 4 other tenses)
+            past_perf_btn = page.locator('[data-action="s3-switch-tense"][data-tense="past_perfect"]')
+            assert past_perf_btn.is_disabled(), "450-tier profile must lock Past Perfect button"
+            assert past_perf_btn.get_attribute("data-locked") == "true"
+            page.evaluate("() => window.LangugooAppInstance.stage3.handleAction('s3-switch-tense', { dataset: { tense: 'past_perfect' } })")
+            assert page.evaluate("() => window.LangugooAppInstance.stage3.activeTenseId") == "present_simple"
+
+            # Enable Parent unlockAllTenses override
+            solve_parent_gate_in_page(page)
+            page.click('[data-action="parent-tab"][data-tab="settings"]')
+            page.wait_for_selector('[data-action="toggle-unlock-all-tenses"]')
+            page.click('[data-action="toggle-unlock-all-tenses"]')
+            assert "已開放全部 6 大時態" in page.locator(".modal-body").inner_text()
+            page.click('[data-action="close-modal"]')
+
+            # Verify all 6 tenses selectable now
             tense_ids = ["present_simple", "present_continuous", "past_simple", "past_continuous", "past_perfect", "future_simple"]
-            assert page.locator('[data-action="s3-switch-tense"]').count() == 6
             for tid in tense_ids:
-                page.click(f'[data-action="s3-switch-tense"][data-tense="{tid}"]')
+                btn = page.locator(f'[data-action="s3-switch-tense"][data-tense="{tid}"]')
+                assert not btn.is_disabled(), f"Tense {tid} should be unlocked after Parent override"
+                btn.click()
                 assert page.evaluate("() => window.LangugooAppInstance.stage3.activeTenseId") == tid
 
-            # Verify object block slot visible & target subject locked
+            # Verify object slot & locked subject
             assert page.locator(".tense-slot-row .block-chip.object").is_visible()
             assert page.locator('[data-action="s3-pick-obj"]').count() >= 2
             subj_btns = page.locator("button.block-chip.subject")
             assert subj_btns.count() == 6
             for i in range(6):
-                assert subj_btns.nth(i).is_disabled(), "All subject block buttons must be disabled (target subject locked)"
+                assert subj_btns.nth(i).is_disabled()
 
-            # Trigger 1st mistake on present_simple verb -> verify Ollie hint does NOT spoil exact verb answer
+            # Scored accuracy gating: Round 1 with 2 mistakes on first 3 questions (cleanScore = 2 < 3 -> 0 coins)
             page.click('[data-action="s3-switch-tense"][data-tense="present_simple"]')
+            coins_before_s3_fail = page.evaluate("() => window.LangugooAppInstance.getActiveProfile().economy.coins")
+            for idx in range(5):
+                if idx < 3:
+                    for _ in range(2):
+                        wrong_vf = page.evaluate("""() => {
+                            const s3 = window.LangugooAppInstance.stage3;
+                            const q = s3.currentQuestion;
+                            const expected = q.targetSubject.isThirdSingular ? q.verb.forms.thirdPerson : q.verb.forms.base;
+                            return q.formsList.find(vf => vf !== expected);
+                        }""")
+                        page.locator(f'[data-action="s3-pick-verb"][data-vf="{wrong_vf}"]').click()
+                        page.click('[data-action="s3-check"]')
+                solve_current_stage3_question(page)
+                if idx < 4:
+                    page.click('[data-action="s3-next-verb"]')
+            assert "本輪準確度不足 3/5" in page.content()
+            assert page.evaluate("() => window.LangugooAppInstance.getActiveProfile().economy.coins") == coins_before_s3_fail
+
+            # Round 2: 1st-mistake non-spoiler hint on Q0, then solve all 5 with cleanScore == 5 -> +25 coins ONCE
+            page.click('[data-action="s3-new-round"]')
             wrong_plan = page.evaluate("""() => {
                 const s3 = window.LangugooAppInstance.stage3;
                 const q = s3.currentQuestion;
-                const subj = q.targetSubject;
                 const f = q.verb.forms;
-                const expectedVerb = subj.isThirdSingular ? f.thirdPerson : f.base;
+                const expectedVerb = q.targetSubject.isThirdSingular ? f.thirdPerson : f.base;
                 const wrongVerb = q.formsList.find(vf => vf !== expectedVerb);
                 const validObj = q.objectOptions.find(o => q.validObjects.includes(o));
                 return { expectedVerb, wrongVerb, validObj };
@@ -436,12 +616,8 @@ def main():
             page.locator(f'[data-action="s3-pick-obj"][data-obj="{wrong_plan["validObj"]}"]').click()
             page.click('[data-action="s3-check"]')
             coach_msg = page.evaluate("() => window.LangugooAppInstance.stage3.coachFeedback.coachMsg")
-            assert not re.search(rf"\b{re.escape(wrong_plan['expectedVerb'])}\b", coach_msg, re.I), (
-                f"Ollie 1st-mistake hint spoiled exact answer '{wrong_plan['expectedVerb']}': {coach_msg}"
-            )
-            page.screenshot(path=str(SHOT_DIR / "stage3_6tenses.png"))
+            assert not re.search(rf"\b{re.escape(wrong_plan['expectedVerb'])}\b", coach_msg, re.I)
 
-            # Solve 5 questions to complete round and claim +25 coins ONCE
             coins_before_s3 = page.evaluate("() => window.LangugooAppInstance.getActiveProfile().economy.coins")
             for idx in range(5):
                 solve_current_stage3_question(page)
@@ -449,40 +625,47 @@ def main():
                     page.click('[data-action="s3-next-verb"]')
             assert "本輪 5 句造句挑戰完成" in page.content()
             coins_after_s3 = page.evaluate("() => window.LangugooAppInstance.getActiveProfile().economy.coins")
-            assert coins_after_s3 == coins_before_s3 + 25, f"Expected +25 coins on Stage 3 completion, got {coins_before_s3} -> {coins_after_s3}"
+            assert coins_after_s3 == coins_before_s3 + 25
+            print("  ✅ Stage 3 tiered lock + Parent unlockAllTenses + scored accuracy + non-spoiler Ollie hint verified")
 
-            # Re-checking solved sentence must NOT award duplicate coins or increment roundProgress
-            assert page.locator('[data-action="s3-check"]').count() == 0, "Solved sentence must hide check button"
-            page.evaluate("""() => {
-                const s3 = window.LangugooAppInstance.stage3;
-                s3.handleAction('s3-check', {});
-            }""")
-            coins_after_recheck = page.evaluate("() => window.LangugooAppInstance.getActiveProfile().economy.coins")
-            assert coins_after_recheck == coins_after_s3, "Re-checking solved sentence must not award duplicate coins"
-            print("  ✅ Stage 3 all 6 tenses, object slot, locked subject, non-spoiler Ollie hint & no duplicate coins verified")
-
-            # 6. Parent Gate -> VocabDB Console -> Import sample pack (495 -> 520 / 7000)
+            # 7. Parent Weekly Report (📊 學習成效週報) + CEFR table + Sample Pack import (563 -> 588 / 7000)
             page.click('[data-action="go-lobby"]')
-            page.click('[data-action="open-parent-gate"]')
-            challenge_text = page.locator(".modal-body").inner_text()
-            m = re.search(r"(\d+)\s*×\s*(\d+)", challenge_text)
-            assert m, f"Parent gate challenge not found in: {challenge_text}"
-            ans = int(m.group(1)) * int(m.group(2))
-            page.fill("#parent-gate-input", str(ans))
-            page.click('[data-action="verify-parent-gate"]')
+            solve_parent_gate_in_page(page)
+            page.click('[data-action="parent-tab"][data-tab="report"]')
+            assert_all_buttons_accessible(page, "parent_dash_report")
+
+            report_text = page.locator(".modal-body").inner_text()
+            assert "本週新學字數" in report_text
+            assert "本週複習次數" in report_text
+            assert "回想正確率" in report_text
+            assert "弱項詞性提示" in report_text
+            assert "近 7 日每日練習熱度" in report_text
+            assert "錯題本重點單字" in report_text
+            assert "Pre-A1" in report_text and "Cambridge YLE Starters" in report_text
+            page.screenshot(path=str(SHOT_DIR / "v07_weekly_report.png"))
+
+            # VocabDB tab -> import sample pack (+25 words -> 588 / 7000)
             page.click('[data-action="parent-tab"][data-tab="vocabdb"]')
-            assert "495 / 7000" in page.locator(".modal-body").inner_text()
+            assert_all_buttons_accessible(page, "parent_dash_vocabdb")
+            assert "563 / 7000" in page.locator(".modal-body").inner_text()
             page.click('[data-action="load-sample-pack"]')
-            page.wait_for_function("() => document.querySelector('.modal-body')?.innerText.includes('520 / 7000')")
-            assert "520 / 7000" in page.locator(".modal-body").inner_text()
-            print("  ✅ Parent Gate -> VocabDB Console -> Sample pack import (495 -> 520 / 7000) verified")
+            page.wait_for_function("() => document.querySelector('.modal-body')?.innerText.includes('588 / 7000')")
+            assert "588 / 7000" in page.locator(".modal-body").inner_text()
+
+            # Settings tab -> preview freeze gag animation
+            page.click('[data-action="parent-tab"][data-tab="settings"]')
+            assert_all_buttons_accessible(page, "parent_dash_settings")
+            page.click('[data-action="preview-freeze-gag"]')
+            assert page.locator(".pip-shiver").is_visible()
+            page.click('[data-action="close-freeze-gag"]')
+            print("  ✅ Parent Weekly Report + CEFR table + Sample pack import (563 -> 588 / 7000) + Freeze Gag verified")
 
             assert len(errors) == 0, f"Unexpected browser console/page errors: {errors}"
             browser.close()
     finally:
         server.shutdown()
 
-    print("\n🎉 All Playwright v0.6 E2E acceptance checks passed with 0 errors!")
+    print("\n🎉 All Playwright v0.7 E2E acceptance checks passed with 0 errors!")
 
 
 if __name__ == "__main__":

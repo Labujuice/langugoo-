@@ -11,14 +11,84 @@
     850: 2000,
     900: 500
   };
-  const VALID_POS = ['noun', 'verb', 'adj', 'adv'];
+  const CEFR_TIER_STANDARDS = {
+    450: {
+      code: 'Pre-A1',
+      yle: 'Cambridge YLE Starters',
+      grade: '國小 1–3 年級啟蒙',
+      desc: '高頻具象名詞、基礎動作、顏色數字與核心功能詞'
+    },
+    600: {
+      code: 'A1',
+      yle: 'Cambridge YLE Movers',
+      grade: '國小 3–5 年級應用',
+      desc: '校園生活、天氣交通、情緒感受與連接/介系詞'
+    },
+    750: {
+      code: 'A1+ ~ A2',
+      yle: 'Cambridge YLE Flyers',
+      grade: '國小高年級～國一銜接',
+      desc: '探索科學、時間行程、複合句連接詞與多義詞'
+    },
+    850: {
+      code: 'A2+ ~ B1 基礎',
+      yle: '國中會考 / GEPT 初級',
+      grade: '國小資優～國中進階',
+      desc: '因果邏輯、品格抽象詞、科學探索與過去完成式'
+    },
+    900: {
+      code: 'B2 ~ C1',
+      yle: '成人商務進階',
+      grade: '國中以上選修封存庫',
+      desc: '金融法務與商務字彙（兒童模式預設封存）'
+    }
+  };
+  const VALID_POS = ['noun', 'verb', 'adj', 'adv', 'pron', 'prep', 'modal', 'det', 'conj'];
+  const POS_LABELS_ZH = {
+    noun: '名詞',
+    verb: '動詞',
+    adj: '形容詞',
+    adv: '副詞',
+    pron: '代名詞',
+    prep: '介系詞',
+    modal: '情態/助動詞',
+    det: '冠詞/限定詞',
+    conj: '連接詞'
+  };
+  const THEME_GROUPS = {
+    daily_life: { id: 'daily_life', titleZh: '日常生活與居家', icon: '🏠', tags: ['daily', 'home', 'clothes', 'toy', 'shopping'] },
+    food_kitchen: { id: 'food_kitchen', titleZh: '美食與廚房', icon: '🍎', tags: ['food', 'fruit', 'drink', 'party'] },
+    school_study: { id: 'school_study', titleZh: '校園與學習', icon: '🏫', tags: ['school', 'language', 'math', 'thinking', 'achievement'] },
+    animals_nature: { id: 'animals_nature', titleZh: '動物與自然生態', icon: '🌿', tags: ['animal', 'nature', 'weather', 'ocean', 'geography'] },
+    people_character: { id: 'people_character', titleZh: '人物、情緒與品格', icon: '🤝', tags: ['people', 'family', 'social', 'feeling', 'character'] },
+    travel_city: { id: 'travel_city', titleZh: '交通、城市與冒險', icon: '🚆', tags: ['travel', 'transport', 'city', 'place', 'adventure', 'camp', 'safety'] },
+    science_space: { id: 'science_space', titleZh: '科學、太空與科技', icon: '🔭', tags: ['science', 'space', 'tech', 'health'] },
+    arts_sports: { id: 'arts_sports', titleZh: '藝術、音樂與運動', icon: '🎨', tags: ['art', 'music', 'sport', 'culture', 'hobby'] },
+    function_grammar: { id: 'function_grammar', titleZh: '核心功能詞與文法橋樑', icon: '🧩', tags: ['function', 'pronoun', 'preposition', 'question', 'determiner', 'auxiliary', 'conjunction'] },
+    time_manner: { id: 'time_manner', titleZh: '時間、頻率與描述', icon: '⏰', tags: ['time', 'manner', 'degree', 'color', 'size', 'shape', 'quality', 'sound', 'touch'] }
+  };
   const SHARD_URLS = [
     'data/shards/shard_450_daily.json',
+    'data/shards/shard_450_function_words.json',
     'data/shards/shard_600_life.json',
+    'data/shards/shard_600_function_words.json',
     'data/shards/shard_750_world.json',
     'data/shards/shard_850_master.json'
   ];
   const MANIFEST_URL = 'data/shards/manifest.json';
+
+  function getPosLabelZh(pos) {
+    return POS_LABELS_ZH[pos] || pos || '';
+  }
+
+  function resolveWordTheme(w) {
+    if (w && typeof w.theme === 'string' && THEME_GROUPS[w.theme]) return w.theme;
+    const tags = Array.isArray(w && w.tags) ? w.tags : [];
+    for (const group of Object.values(THEME_GROUPS)) {
+      if (tags.some((t) => group.tags.includes(t))) return group.id;
+    }
+    return 'daily_life';
+  }
 
   /**
    * Unbiased cryptographic Fisher-Yates shuffle ("出字一定是隨機出")
@@ -91,22 +161,98 @@
     if (!w.meaningZh) {
       errors.push(`Missing meaningZh for ${w.id}`);
     }
+    if (w.secondaryMeaningZh !== undefined && w.secondaryMeaningZh !== null) {
+      if (typeof w.secondaryMeaningZh !== 'string' || !w.secondaryMeaningZh.trim()) {
+        errors.push(`Invalid secondaryMeaningZh for ${w.id}`);
+      }
+    }
 
     return { valid: errors.length === 0, errors };
   }
 
-  function getStage3VerbPromptData(verbRecord) {
+  const INTRANSITIVE_PREP_RE = /^(in|on|at|to|for|with|under|over|around|across|along|into|from|up|out|onto|through|near|beside|towards?)\b/i;
+  const GENERIC_PHRASE_RE = /^(happily|carefully|softly|loudly|quietly|every day|with happy friends|with best friends|with good friends|at home|in class)$/i;
+
+  function inferVerbObjectType(verbRecord) {
+    if (verbRecord && typeof verbRecord.objectType === 'string' && verbRecord.objectType.trim()) {
+      return verbRecord.objectType.trim();
+    }
+    const objs = Array.isArray(verbRecord && verbRecord.objects) ? verbRecord.objects : [];
+    const tags = new Set(Array.isArray(verbRecord && verbRecord.tags) ? verbRecord.tags : []);
+    if (objs.length > 0 && objs.every((o) => INTRANSITIVE_PREP_RE.test(String(o).trim()))) {
+      return 'place_prep';
+    }
+    if (tags.has('food') || tags.has('drink')) return 'food_drink';
+    if (tags.has('clothes')) return 'clothes';
+    if (tags.has('school') || tags.has('math') || tags.has('language') || tags.has('thinking')) return 'study_book';
+    if (tags.has('art') || tags.has('music')) return 'art_music';
+    if (tags.has('animal')) return 'animal';
+    return 'general_object';
+  }
+
+  const FALLBACK_CLASH_OBJECTS = {
+    food_drink: ['a picture book', 'the broken bicycle wheel', 'in a soft bed'],
+    study_book: ['a glass of cold milk', 'warm cheese pizza', 'across the green park'],
+    art_music: ['a glass of cold milk', 'fresh fruit salad', 'at the bus stop'],
+    place_prep: ['warm cheese pizza', 'a glass of cold milk', 'a picture book'],
+    clothes: ['a glass of cold milk', 'three short stories', 'to the music'],
+    animal: ['a picture book', 'the math puzzle', 'on the guitar'],
+    general_object: ['a glass of cold milk', 'a picture book', 'across the green park']
+  };
+
+  function getStage3VerbPromptData(verbRecord, poolOrOpts = null) {
     if (!verbRecord || verbRecord.pos !== 'verb') {
       return null;
     }
     const hasValidObjects = Array.isArray(verbRecord.objects) && verbRecord.objects.length > 0;
     const objects = hasValidObjects
       ? verbRecord.objects.filter((o) => typeof o === 'string' && o.trim())
-      : ['happily', 'with good friends', 'every day'];
+      : ['to the music', 'in the park', 'every morning'];
+    const validObjects = objects.length > 0 ? objects : ['to the music', 'in the park', 'every morning'];
+    const objectType = inferVerbObjectType(verbRecord);
+    const validSet = new Set(validObjects.map((o) => o.toLowerCase()));
+
+    const pool = Array.isArray(poolOrOpts)
+      ? poolOrOpts
+      : (poolOrOpts && Array.isArray(poolOrOpts.verbPool) ? poolOrOpts.verbPool : []);
+
+    const decoyObjects = [];
+    for (const other of cryptoShuffle(pool)) {
+      if (!other || other.pos !== 'verb' || other.id === verbRecord.id) continue;
+      if (other.scoreTier >= 900 && !(poolOrOpts && poolOrOpts.tier5Unlocked)) continue;
+      const otherType = inferVerbObjectType(other);
+      if (otherType === objectType) continue;
+      const otherObjs = Array.isArray(other.objects) ? other.objects : [];
+      for (const phrase of otherObjs) {
+        const clean = typeof phrase === 'string' ? phrase.trim() : '';
+        if (!clean) continue;
+        if (validSet.has(clean.toLowerCase())) continue;
+        if (GENERIC_PHRASE_RE.test(clean)) continue;
+        // Avoid prepositional overlap for intransitive verbs
+        if (objectType === 'place_prep' && INTRANSITIVE_PREP_RE.test(clean)) continue;
+        if (!decoyObjects.includes(clean)) {
+          decoyObjects.push(clean);
+          break; // draw from different verbs
+        }
+      }
+      if (decoyObjects.length >= 3) break;
+    }
+
+    const fallbackList = FALLBACK_CLASH_OBJECTS[objectType] || FALLBACK_CLASH_OBJECTS.general_object;
+    for (const fb of fallbackList) {
+      if (decoyObjects.length >= 3) break;
+      if (!validSet.has(fb.toLowerCase()) && !decoyObjects.includes(fb)) {
+        decoyObjects.push(fb);
+      }
+    }
+
     return {
       verb: verbRecord,
       forms: verbRecord.forms,
-      objects: objects.length > 0 ? objects : ['happily', 'with good friends', 'every day']
+      objectType,
+      objects: validObjects,
+      validObjects,
+      decoyObjects
     };
   }
 
@@ -396,6 +542,8 @@
       tier = null,
       maxTier = null,
       pos = null,
+      theme = null,
+      tag = null,
       search = '',
       packId = null,
       tier5Unlocked = false
@@ -408,8 +556,15 @@
         if (maxTier !== null && Number(w.scoreTier) > Number(maxTier)) continue;
         if (pos && w.pos !== pos) continue;
         if (packId && w.packId !== packId) continue;
+        if (tag && !(Array.isArray(w.tags) && w.tags.includes(tag))) continue;
+        if (theme) {
+          const group = THEME_GROUPS[theme];
+          const wTheme = resolveWordTheme(w);
+          const hasTag = Array.isArray(w.tags) && (w.tags.includes(theme) || (group && w.tags.some((t) => group.tags.includes(t))));
+          if (wTheme !== theme && !hasTag) continue;
+        }
         if (q) {
-          const hay = `${w.word} ${w.meaningZh} ${w.exampleEn} ${w.exampleZh} ${(w.tags || []).join(' ')}`.toLowerCase();
+          const hay = `${w.word} ${w.meaningZh} ${w.secondaryMeaningZh || ''} ${w.exampleEn} ${w.exampleZh} ${(w.tags || []).join(' ')}`.toLowerCase();
           if (!hay.includes(q)) continue;
         }
         results.push(w);
@@ -420,6 +575,8 @@
     getUnlockedTiersWords({
       unlockedTiers = [450],
       pos = null,
+      theme = null,
+      tag = null,
       search = '',
       tier5Unlocked = false
     } = {}) {
@@ -430,8 +587,15 @@
         if (!tier5Unlocked && w.scoreTier >= 900) continue;
         if (!allowed.has(Number(w.scoreTier))) continue;
         if (pos && w.pos !== pos) continue;
+        if (tag && !(Array.isArray(w.tags) && w.tags.includes(tag))) continue;
+        if (theme) {
+          const group = THEME_GROUPS[theme];
+          const wTheme = resolveWordTheme(w);
+          const hasTag = Array.isArray(w.tags) && (w.tags.includes(theme) || (group && w.tags.some((t) => group.tags.includes(t))));
+          if (wTheme !== theme && !hasTag) continue;
+        }
         if (q) {
-          const hay = `${w.word} ${w.meaningZh} ${w.exampleEn} ${w.exampleZh} ${(w.tags || []).join(' ')}`.toLowerCase();
+          const hay = `${w.word} ${w.meaningZh} ${w.secondaryMeaningZh || ''} ${w.exampleEn} ${w.exampleZh} ${(w.tags || []).join(' ')}`.toLowerCase();
           if (!hay.includes(q)) continue;
         }
         results.push(w);
@@ -451,15 +615,19 @@
       excludeIds = [],
       dueIds = [],
       pos = null,
+      theme = null,
+      tag = null,
       tier5Unlocked = false
     } = {}) {
       const excluded = new Set(excludeIds);
       const basePool = Array.isArray(unlockedTiers) && unlockedTiers.length > 0
-        ? this.getUnlockedTiersWords({ unlockedTiers, pos, tier5Unlocked })
+        ? this.getUnlockedTiersWords({ unlockedTiers, pos, theme, tag, tier5Unlocked })
         : this.queryWords({
           tier: maxTier !== null ? null : tier,
           maxTier,
           pos,
+          theme,
+          tag,
           tier5Unlocked
         });
       const pool = basePool.filter((w) => !excluded.has(w.id));
@@ -474,6 +642,59 @@
       return cryptoShuffle(pool).slice(0, count);
     }
 
+    getThematicUnits({
+      tier = null,
+      maxTier = null,
+      unlockedTiers = null,
+      tier5Unlocked = false
+    } = {}) {
+      const basePool = Array.isArray(unlockedTiers) && unlockedTiers.length > 0
+        ? this.getUnlockedTiersWords({ unlockedTiers, tier5Unlocked })
+        : this.queryWords({ tier, maxTier, tier5Unlocked });
+
+      const grouped = new Map();
+      for (const g of Object.values(THEME_GROUPS)) {
+        grouped.set(g.id, { ...g, count: 0, wordIds: [] });
+      }
+      for (const w of basePool) {
+        const tid = resolveWordTheme(w);
+        const entry = grouped.get(tid) || grouped.get('daily_life');
+        entry.count++;
+        entry.wordIds.push(w.id);
+      }
+      return Array.from(grouped.values()).filter((g) => g.count > 0);
+    }
+
+    getThematicNewWords({
+      theme = null,
+      tier = null,
+      maxTier = null,
+      unlockedTiers = null,
+      count = 10,
+      excludeIds = [],
+      dueIds = [],
+      knownIds = [],
+      tier5Unlocked = false
+    } = {}) {
+      const excluded = new Set(excludeIds);
+      const known = new Set(knownIds);
+      const dueSet = new Set(dueIds);
+      const basePool = Array.isArray(unlockedTiers) && unlockedTiers.length > 0
+        ? this.getUnlockedTiersWords({ unlockedTiers, theme, tier5Unlocked })
+        : this.queryWords({
+          tier: maxTier !== null && tier === null ? null : tier,
+          maxTier,
+          theme,
+          tier5Unlocked
+        });
+
+      const pool = basePool.filter((w) => !excluded.has(w.id));
+      const duePool = cryptoShuffle(pool.filter((w) => dueSet.has(w.id)));
+      const brandNewPool = cryptoShuffle(pool.filter((w) => !dueSet.has(w.id) && !known.has(w.id)));
+      const remainingPool = cryptoShuffle(pool.filter((w) => !dueSet.has(w.id) && known.has(w.id)));
+      return [...duePool, ...brandNewPool, ...remainingPool].slice(0, count);
+    }
+
     getVerbsForTenses({ maxTier = 850, unlockedTiers = null, tier5Unlocked = false } = {}) {
       const verbs = Array.isArray(unlockedTiers) && unlockedTiers.length > 0
         ? this.getUnlockedTiersWords({ unlockedTiers, pos: 'verb', tier5Unlocked })
@@ -481,14 +702,21 @@
       return cryptoShuffle(verbs);
     }
 
-    getStage3VerbPromptData(verbOrId) {
+    getStage3VerbPromptData(verbOrId, opts = {}) {
       const verb = typeof verbOrId === 'string' ? this.getWordById(verbOrId) : verbOrId;
-      return getStage3VerbPromptData(verb);
+      const pool = Array.isArray(opts)
+        ? opts
+        : (opts && Array.isArray(opts.verbPool) ? opts.verbPool : Array.from(this.wordsMap.values()));
+      return getStage3VerbPromptData(verb, {
+        verbPool: pool,
+        tier5Unlocked: Boolean(opts && opts.tier5Unlocked)
+      });
     }
 
     getDatabaseStats({ tier5Unlocked = false } = {}) {
       const byTier = { 450: 0, 600: 0, 750: 0, 850: 0, 900: 0 };
-      const byPos = { noun: 0, verb: 0, adj: 0, adv: 0 };
+      const byPos = {};
+      for (const p of VALID_POS) byPos[p] = 0;
       let visibleCount = 0;
 
       for (const w of this.wordsMap.values()) {
@@ -504,7 +732,9 @@
         goalPercent: Number(((this.wordsMap.size / TARGET_TOTAL_WORDS) * 100).toFixed(2)),
         byTier,
         tierTargets: TIER_TARGETS,
+        cefrStandards: CEFR_TIER_STANDARDS,
         byPos,
+        posLabelsZh: POS_LABELS_ZH,
         packs: Array.from(this.packsMap.values())
       };
     }
@@ -512,16 +742,26 @@
 
   const vocabDB = new VocabDatabase();
 
+  function getThematicNewWords(opts = {}) {
+    return vocabDB.getThematicNewWords(opts);
+  }
+
   const exported = {
     DB_NAME,
     TARGET_TOTAL_WORDS,
     TIER_TARGETS,
+    CEFR_TIER_STANDARDS,
     VALID_POS,
+    POS_LABELS_ZH,
+    THEME_GROUPS,
     SHARD_URLS,
     MANIFEST_URL,
+    getPosLabelZh,
+    resolveWordTheme,
     cryptoShuffle,
     validateWordRecord,
     getStage3VerbPromptData,
+    getThematicNewWords,
     VocabDatabase,
     vocabDB
   };

@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  function makeWord(tier, word, pos, phonetic, meaningZh, formsOrTags, spec, exampleEn, exampleZh, tags = [], objects = null) {
+  function makeWord(tier, word, pos, phonetic, meaningZh, formsOrTags, spec, exampleEn, exampleZh, tags = [], objects = null, extra = null) {
     const isVerb = pos === 'verb';
     const forms = isVerb ? formsOrTags : null;
     const finalTags = isVerb ? tags : (Array.isArray(formsOrTags) ? formsOrTags : tags);
@@ -20,6 +20,11 @@
     };
     if (isVerb && Array.isArray(objects)) {
       rec.objects = objects;
+    }
+    if (extra && typeof extra === 'object') {
+      if (extra.secondaryMeaningZh) rec.secondaryMeaningZh = extra.secondaryMeaningZh;
+      if (extra.objectType) rec.objectType = extra.objectType;
+      if (extra.theme) rec.theme = extra.theme;
     }
     return rec;
   }
@@ -60,10 +65,10 @@
       'Please drink plenty of fresh water after running.', '跑完步後請多喝新鮮的水。'),
     makeWord(450, 'book', 'noun', '/bʊk/', '書本', ['school'],
       { backdrop: 'classroom', buddy: 'ollie', emoji: '📖', subEmoji: '💡', sceneDesc: 'Pip 與 Ollie 一起翻開圖畫書' },
-      'Pip reads a colorful picture book in class.', 'Pip 在教室裡讀一本彩色圖畫書。'),
+      'Amy reads a colorful picture book in class.', 'Amy 在教室裡讀一本彩色圖畫書。'),
     makeWord(450, 'school', 'noun', '/skuːl/', '學校', ['school', 'place'],
       { backdrop: 'classroom', buddy: 'leo', emoji: '🏫', subEmoji: '🎒', sceneDesc: 'Pip 與 Leo 揹書包去學校上學' },
-      'Pip walks to school with his friend Leo.', 'Pip 和好朋友 Leo 一起走路上學。'),
+      'Tom walks to school with his friend Leo.', 'Tom 和好朋友 Leo 一起走路上學。'),
     makeWord(450, 'friend', 'noun', '/frend/', '朋友', ['people'],
       { backdrop: 'meadow', buddy: 'bella', emoji: '🤝', subEmoji: '💛', sceneDesc: 'Pip 與兔子 Bella 手牽手成為好朋友' },
       'Bella is my best friend in Langugoo town.', 'Bella 是我在 Langugoo 小鎮最好的朋友。'),
@@ -72,19 +77,19 @@
       'My family eats dinner together every evening.', '我的家人每天晚上一起吃晚餐。'),
     makeWord(450, 'happy', 'adj', '/ˈhæp.i/', '開心的', ['feeling'],
       { backdrop: 'meadow', buddy: 'leo', emoji: '😄', subEmoji: '🎉', sceneDesc: 'Pip 與 Leo 開懷大笑跳躍' },
-      'Pip feels very happy on his birthday!', 'Pip 在生日這天感到非常開心！'),
+      'Sam feels very happy on his birthday!', 'Sam 在生日這天感到非常開心！'),
     makeWord(450, 'big', 'adj', '/bɪɡ/', '大的', ['size'],
       { backdrop: 'meadow', buddy: 'benny', emoji: '🐘', subEmoji: '📏', sceneDesc: '大大的大象和小小的 Pip 形成對比' },
       'A big gentle elephant stands beside tiny Pip.', '一隻大大的溫馴大象站在小小的 Pip 旁邊。'),
     makeWord(450, 'small', 'adj', '/smɔːl/', '小的', ['size'],
       { backdrop: 'meadow', buddy: null, emoji: '🐭', subEmoji: '🍓', sceneDesc: '小巧可愛的草莓在 Pip 手裡' },
-      'Pip holds a small strawberry in his paws.', 'Pip 用小爪子拿著一顆小小的草莓。'),
+      'My little sister holds a small strawberry carefully.', '我的小妹妹小心地拿著一顆小草莓。'),
     makeWord(450, 'red', 'adj', '/red/', '紅色的', ['color'],
       { backdrop: 'meadow', buddy: null, emoji: '🔴', subEmoji: '🎈', sceneDesc: '天空中飄著紅色氣球' },
       'Bella holds a bright red balloon.', 'Bella 拿著一顆鮮豔的紅色氣球。'),
     makeWord(450, 'blue', 'adj', '/bluː/', '藍色的', ['color'],
       { backdrop: 'ocean', buddy: null, emoji: '🔵', subEmoji: '🧢', sceneDesc: '藍色的海浪與藍色帽子' },
-      'Pip wears his favorite blue baseball cap.', 'Pip 戴著他最喜歡的藍色棒球帽。'),
+      'He wears his favorite blue baseball cap.', '他戴著他最喜歡的藍色棒球帽。'),
     makeWord(450, 'share', 'verb', '/ʃer/', '分享',
       { base: 'share', past: 'shared', pastParticiple: 'shared', presentParticiple: 'sharing', thirdPerson: 'shares' },
       { backdrop: 'kitchen', buddy: 'benny', motif: 'share_cheese', emoji: '🧀', sceneDesc: 'Pip 把起司切一半分享給 Benny' },
@@ -93,7 +98,7 @@
     makeWord(450, 'run', 'verb', '/rʌn/', '跑步',
       { base: 'run', past: 'ran', pastParticiple: 'run', presentParticiple: 'running', thirdPerson: 'runs' },
       { backdrop: 'meadow', buddy: 'leo', motif: 'run_motion', emoji: '🏃', sceneDesc: 'Pip 在草地上迎風奔跑' },
-      'Pip and Leo run across the green park.', 'Pip 和 Leo 在綠色公園裡跑步。', ['action', 'sport'],
+      'Two friends run across the green park.', '兩個好朋友在綠色公園裡跑步。', ['action', 'sport'],
       ['across the green park', 'around the playground', 'along the sunny path']),
     makeWord(450, 'jump', 'verb', '/dʒʌmp/', '跳躍',
       { base: 'jump', past: 'jumped', pastParticiple: 'jumped', presentParticiple: 'jumping', thirdPerson: 'jumps' },
@@ -103,12 +108,12 @@
     makeWord(450, 'eat', 'verb', '/iːt/', '吃',
       { base: 'eat', past: 'ate', pastParticiple: 'eaten', presentParticiple: 'eating', thirdPerson: 'eats' },
       { backdrop: 'kitchen', buddy: 'benny', emoji: '🍽️', subEmoji: '🍕', sceneDesc: 'Pip 與 Benny 在餐桌大口吃披薩' },
-      'Pip and Benny eat warm cheese pizza in the kitchen.', 'Pip 和 Benny 在廚房吃熱呼呼的起司披薩。', ['action', 'food'],
+      'We eat warm cheese pizza in the kitchen.', '我們在廚房吃熱呼呼的起司披薩。', ['action', 'food'],
       ['warm cheese pizza', 'fresh fruit salad', 'sweet red apples']),
     makeWord(450, 'drink', 'verb', '/drɪŋk/', '喝',
       { base: 'drink', past: 'drank', pastParticiple: 'drunk', presentParticiple: 'drinking', thirdPerson: 'drinks' },
       { backdrop: 'kitchen', buddy: null, emoji: '🥛', subEmoji: '🥤', sceneDesc: 'Pip 拿著吸管喝新鮮牛奶' },
-      'Pip drinks a glass of cold milk before bed.', 'Pip 睡前會喝一杯冰牛奶。', ['action', 'food'],
+      'She drinks a glass of cold milk before bed.', '她睡前會喝一杯冰牛奶。', ['action', 'food'],
       ['a glass of cold milk', 'fresh apple juice', 'plenty of clean water']),
     makeWord(450, 'sleep', 'verb', '/sliːp/', '睡覺',
       { base: 'sleep', past: 'slept', pastParticiple: 'slept', presentParticiple: 'sleeping', thirdPerson: 'sleeps' },
@@ -118,7 +123,7 @@
     makeWord(450, 'read', 'verb', '/riːd/', '閱讀',
       { base: 'read', past: 'read', pastParticiple: 'read', presentParticiple: 'reading', thirdPerson: 'reads' },
       { backdrop: 'classroom', buddy: 'ollie', emoji: '📚', actionEmoji: '👀', sceneDesc: 'Ollie 戴眼鏡陪 Pip 閱讀故事書' },
-      'Pip reads three short English stories today.', 'Pip 今天讀了三篇簡短的英文故事。', ['action', 'school'],
+      'Our teacher reads three short English stories today.', '我們的老師今天讀了三篇簡短的英文故事。', ['action', 'school'],
       ['a picture book', 'three short stories', 'a funny comic']),
     makeWord(450, 'write', 'verb', '/raɪt/', '寫字',
       { base: 'write', past: 'wrote', pastParticiple: 'written', presentParticiple: 'writing', thirdPerson: 'writes' },
@@ -129,12 +134,13 @@
       { base: 'play', past: 'played', pastParticiple: 'played', presentParticiple: 'playing', thirdPerson: 'plays' },
       { backdrop: 'meadow', buddy: 'leo', emoji: '⚽', subEmoji: '🎈', sceneDesc: 'Pip 和 Leo 在公園踢足球玩耍' },
       'Children play soccer together after school.', '小朋友放學後一起踢足球玩耍。', ['action'],
-      ['a fun soccer game', 'board games with friends', 'music on the drum']),
+      ['soccer with friends', 'a fun board game', 'music on the drum'],
+      { secondaryMeaningZh: '彈奏（樂器）；戲劇' }),
     makeWord(450, 'smile', 'verb', '/smaɪl/', '微笑',
       { base: 'smile', past: 'smiled', pastParticiple: 'smiled', presentParticiple: 'smiling', thirdPerson: 'smiles' },
       { backdrop: 'meadow', buddy: 'bella', emoji: '😊', subEmoji: '✨', sceneDesc: 'Pip 對著相機露出甜甜的微笑' },
       'Bella smiles warmly when she sees her friends.', 'Bella 看到朋友時露出溫暖的微笑。', ['action', 'feeling'],
-      ['at good friends', 'for the class photo', 'with a happy heart']),
+      ['at the camera', 'at my friend', 'happily']),
     makeWord(450, 'walk', 'verb', '/wɔːk/', '走路',
       { base: 'walk', past: 'walked', pastParticiple: 'walked', presentParticiple: 'walking', thirdPerson: 'walks' },
       { backdrop: 'forest', buddy: 'benny', emoji: '🚶', subEmoji: '👣', sceneDesc: 'Pip 與 Benny 在森林步道散步' },
@@ -175,13 +181,14 @@
       'Leo rides his bicycle to the park every Sunday.', 'Leo 每個星期天都騎腳踏車去公園。'),
     makeWord(600, 'train', 'noun', '/treɪn/', '火車', ['transport'],
       { backdrop: 'city', buddy: null, motif: 'passenger_train', emoji: '🚆', sceneDesc: '紅色車廂的快速火車駛過車站' },
-      'The fast red train arrives at the station on time.', '快速的紅色火車準時抵達車站。'),
+      'The fast red train arrives at the station on time.', '快速的紅色火車準時抵達車站。', [], null,
+      { secondaryMeaningZh: '（動詞）訓練；培養' }),
     makeWord(600, 'kitchen', 'noun', '/ˈkɪtʃ.ən/', '廚房', ['home'],
       { backdrop: 'kitchen', buddy: 'benny', emoji: '🍳', subEmoji: '🧁', sceneDesc: '飄散餅乾香氣的溫馨廚房' },
       'Mom bakes cheese cookies in the warm kitchen.', '媽媽在溫暖的廚房裡烘烤起司餅乾。'),
     makeWord(600, 'backpack', 'noun', '/ˈbæk.pæk/', '雙肩背包', ['school'],
       { backdrop: 'classroom', buddy: null, emoji: '🎒', subEmoji: '📓', sceneDesc: '裝滿課本與水壺的可愛後背包' },
-      'Pip packs his books and water bottle in his backpack.', 'Pip 把書本和水壺放進雙肩背包裡。'),
+      'Mia packs her books and water bottle in her backpack.', 'Mia 把書本和水壺放進雙肩背包裡。'),
     makeWord(600, 'guitar', 'noun', '/ɡɪˈtɑːr/', '吉他', ['music'],
       { backdrop: 'meadow', buddy: 'leo', emoji: '🎸', subEmoji: '🎶', sceneDesc: 'Leo 彈奏木吉他唱出輕快音符' },
       'Leo plays a cheerful song on his wooden guitar.', 'Leo 用他的木吉他彈奏一首輕快的歌。'),
@@ -193,12 +200,12 @@
     makeWord(600, 'climb', 'verb', '/klaɪm/', '攀爬',
       { base: 'climb', past: 'climbed', pastParticiple: 'climbed', presentParticiple: 'climbing', thirdPerson: 'climbs' },
       { backdrop: 'mountain', buddy: 'benny', emoji: '🧗', subEmoji: '⛰️', sceneDesc: 'Pip 和 Benny 一步步往上爬山坡' },
-      'Pip and Benny climb up the rocky trail carefully.', 'Pip 和 Benny 小心地沿著石頭步道往上爬。', ['action', 'nature'],
+      'The hikers climb up the rocky trail carefully.', '健行者們小心地沿著石頭步道往上爬。', ['action', 'nature'],
       ['up the rocky hill', 'the wooden ladder', 'to the treehouse']),
     makeWord(600, 'cook', 'verb', '/kʊk/', '烹飪',
       { base: 'cook', past: 'cooked', pastParticiple: 'cooked', presentParticiple: 'cooking', thirdPerson: 'cooks' },
       { backdrop: 'kitchen', buddy: 'benny', emoji: '👨‍🍳', subEmoji: '🍲', sceneDesc: '戴廚師帽在鍋子裡煮蔬菜濃湯' },
-      'Pip cooks delicious corn soup with Benny.', 'Pip 和 Benny 一起煮美味的玉米濃湯。', ['action', 'food'],
+      'Dad cooks delicious corn soup with Benny.', '爸爸和 Benny 一起煮美味的玉米濃湯。', ['action', 'food'],
       ['delicious corn soup', 'warm vegetable pasta', 'crispy cheese toast']),
     makeWord(600, 'draw', 'verb', '/drɔː/', '畫畫',
       { base: 'draw', past: 'drew', pastParticiple: 'drawn', presentParticiple: 'drawing', thirdPerson: 'draws' },
@@ -224,12 +231,13 @@
       { base: 'fly', past: 'flew', pastParticiple: 'flown', presentParticiple: 'flying', thirdPerson: 'flies' },
       { backdrop: 'meadow', buddy: 'ollie', emoji: '🪁', subEmoji: '🦅', sceneDesc: '風箏與貓頭鷹在藍天高飛' },
       'Our colorful kites fly high in the windy sky.', '我們五顏六色的風箏在有風的天空高飛。', ['action'],
-      ['a colorful kite', 'a paper airplane', 'high above the clouds']),
+      ['a colorful kite', 'a paper airplane', 'high in the sky'],
+      { secondaryMeaningZh: '（名詞）蒼蠅；放（風箏）' }),
     makeWord(600, 'swim', 'verb', '/swɪm/', '游泳',
       { base: 'swim', past: 'swam', pastParticiple: 'swum', presentParticiple: 'swimming', thirdPerson: 'swims' },
       { backdrop: 'ocean', buddy: null, emoji: '🏊', subEmoji: '🐬', sceneDesc: '戴泳鏡開心地在水中游蛙式' },
-      'Pip swims like a little fish in the pool.', 'Pip 在泳池裡像小魚一樣游泳。', ['action', 'sport'],
-      ['across the clear pool', 'in the blue ocean', 'like a little fish']),
+      'She swims like a little fish in the pool.', '她在泳池裡像小魚一樣游泳。', ['action', 'sport'],
+      ['across the clear pool', 'in the blue ocean', 'at the beach']),
     makeWord(600, 'bring', 'verb', '/brɪŋ/', '帶來',
       { base: 'bring', past: 'brought', pastParticiple: 'brought', presentParticiple: 'bringing', thirdPerson: 'brings' },
       { backdrop: 'meadow', buddy: 'bella', emoji: '🧺', actionEmoji: '➡️', sceneDesc: 'Bella 提著野餐籃帶點心來聚會' },
@@ -238,7 +246,7 @@
     makeWord(600, 'sing', 'verb', '/sɪŋ/', '唱歌',
       { base: 'sing', past: 'sang', pastParticiple: 'sung', presentParticiple: 'singing', thirdPerson: 'sings' },
       { backdrop: 'classroom', buddy: 'bella', emoji: '🎤', subEmoji: '🎵', sceneDesc: '拿起麥克風開心地唱歌' },
-      'Pip and Bella sing an English song together.', 'Pip 和 Bella 一起唱一首英文歌。', ['action', 'music'],
+      'The children sing an English song together.', '孩子們一起唱一首英文歌。', ['action', 'music'],
       ['a cheerful English song', 'the alphabet tune', 'with the school choir']),
     makeWord(600, 'excited', 'adj', '/ɪkˈsaɪ.tɪd/', '興奮的', ['feeling'],
       { backdrop: 'meadow', buddy: 'leo', emoji: '🤩', subEmoji: '🎆', sceneDesc: '眼冒星星、雙手高舉的超級興奮表情' },
@@ -248,16 +256,18 @@
       'The brave little mouse crosses the wooden bridge.', '勇敢的小老鼠走過木頭吊橋。'),
     makeWord(600, 'bright', 'adj', '/braɪt/', '明亮的', ['nature'],
       { backdrop: 'night', buddy: 'ollie', emoji: '💡', subEmoji: '🌟', sceneDesc: '夜空與燈泡散發耀眼光芒' },
-      'A bright lantern lights up the dark camping tent.', '一盞明亮的提燈照亮了漆黑的露營帳篷。'),
+      'A bright lantern lights up the dark camping tent.', '一盞明亮的提燈照亮了漆黑的露營帳篷。', [], null,
+      { secondaryMeaningZh: '聰穎的；鮮豔的' }),
     makeWord(600, 'quiet', 'adj', '/ˈkwaɪ.ət/', '安靜的', ['school'],
       { backdrop: 'classroom', buddy: 'ollie', emoji: '🤫', subEmoji: '📚', sceneDesc: '圖書館裡輕聲細語安靜看書' },
       'Everyone stays quiet inside the school library.', '每個人在學校圖書館裡都保持安靜。'),
     makeWord(600, 'warm', 'adj', '/wɔːrm/', '溫暖的', ['weather'],
       { backdrop: 'kitchen', buddy: 'benny', emoji: '🧣', subEmoji: '☕', sceneDesc: '圍著圍巾捧著熱可可的溫暖時光' },
-      'A warm scarf keeps Pip cozy in winter.', '一條溫暖的圍巾讓 Pip 在冬天覺得好舒服。'),
+      'A warm scarf keeps my little brother cozy in winter.', '一條溫暖的圍巾讓弟弟在冬天覺得好舒服。', [], null,
+      { secondaryMeaningZh: '親切熱情的；（動詞）加熱' }),
     makeWord(600, 'early', 'adv', '/ˈɜːr.li/', '提早地', ['time'],
       { backdrop: 'meadow', buddy: null, emoji: '⏰', subEmoji: '🌅', sceneDesc: '太陽剛升起就精神飽滿早起出發' },
-      'Pip wakes up early to catch the morning bus.', 'Pip 提早起床去趕早班公車。')
+      'Sam wakes up early to catch the morning bus.', 'Sam 提早起床去趕早班公車。')
   ];
 
   // =========================================================================
@@ -266,7 +276,7 @@
   const TIER_750_WORDS = [
     makeWord(750, 'schedule', 'noun', '/ˈskedʒ.uːl/', '行程表', ['time', 'school'],
       { backdrop: 'classroom', buddy: 'ollie', motif: 'schedule_clock', emoji: '📅', sceneDesc: '日曆與時鐘整齊排列著每日計畫' },
-      'Pip checks his study schedule every Monday.', 'Pip 每個星期一都會確認他的讀書行程表。'),
+      'Tom checks his study schedule every Monday.', 'Tom 每個星期一都會確認他的讀書行程表。'),
     makeWord(750, 'passenger', 'noun', '/ˈpæs.ən.dʒər/', '乘客', ['travel'],
       { backdrop: 'city', buddy: 'bella', motif: 'passenger_train', emoji: '🚆', sceneDesc: '火車窗邊坐著揮手的快樂乘客' },
       'Every passenger on the train enjoys the mountain view.', '火車上的每一位乘客都欣賞著山景。'),
@@ -281,7 +291,7 @@
       'Our class saw huge dinosaur bones at the museum.', '我們班在博物館看到巨大的恐龍化石。'),
     makeWord(750, 'library', 'noun', '/ˈlaɪ.brer.i/', '圖書館', ['school', 'place'],
       { backdrop: 'classroom', buddy: 'ollie', emoji: '📚', subEmoji: '🤫', sceneDesc: '擺滿整齊書架的安靜圖書館' },
-      'Pip borrows science books from the city library.', 'Pip 從市立圖書館借科學書籍。'),
+      'Students borrow science books from the city library.', '學生們從市立圖書館借科學書籍。'),
     makeWord(750, 'bridge', 'noun', '/brɪdʒ/', '橋樑', ['travel'],
       { backdrop: 'ocean', buddy: null, emoji: '🌉', subEmoji: '🚗', sceneDesc: '橫跨藍色河面的美麗拱橋' },
       'The stone bridge connects two peaceful villages.', '這座石橋連接了兩個寧靜的村莊。'),
@@ -290,13 +300,13 @@
       'We sailed a wooden boat to a sunny green island.', '我們駕著木船航向一座陽光綠島。'),
     makeWord(750, 'volcano', 'noun', '/vɑːlˈkeɪ.noʊ/', '火山', ['science', 'nature'],
       { backdrop: 'mountain', buddy: null, emoji: '🌋', subEmoji: '🪨', sceneDesc: '科學小實驗模擬冒泡泡的火山模型' },
-      'Pip made a baking-soda volcano for the science fair.', 'Pip 為科學展覽做了一個小蘇打火山模型。'),
+      'Our group made a baking-soda volcano for the science fair.', '我們這組為科學展覽做了一個小蘇打火山模型。'),
     makeWord(750, 'planet', 'noun', '/ˈplæn.ɪt/', '行星', ['space', 'science'],
       { backdrop: 'night', buddy: 'ollie', emoji: '🪐', subEmoji: '🚀', sceneDesc: '太空中有光環的美麗行星' },
       'Saturn is a giant planet with bright icy rings.', '土星是一顆擁有明亮冰環的巨型行星。'),
     makeWord(750, 'journal', 'noun', '/ˈdʒɜːr.nəl/', '日誌；日記', ['school'],
       { backdrop: 'classroom', buddy: null, emoji: '📓', subEmoji: '✒️', sceneDesc: '寫滿每天冒險記錄與貼紙的日記本' },
-      'Pip writes three new English words in his journal.', 'Pip 在他的日記本寫下三個新的英文單字。'),
+      'Maya writes three new English words in her journal.', 'Maya 在她的日記本寫下三個新的英文單字。'),
     makeWord(750, 'festival', 'noun', '/ˈfes.tɪ.vəl/', '節慶；慶典', ['culture'],
       { backdrop: 'city', buddy: 'bella', emoji: '🎪', subEmoji: '🎆', sceneDesc: '掛滿彩旗與氣球的熱鬧嘉年華會' },
       'The spring lantern festival attracts families from everywhere.', '春季燈節吸引了各地的家庭前來參加。'),
@@ -357,13 +367,13 @@
       { base: 'grow', past: 'grew', pastParticiple: 'grown', presentParticiple: 'growing', thirdPerson: 'grows' },
       { backdrop: 'meadow', buddy: 'bella', emoji: '🌱', subEmoji: '🌻', sceneDesc: '小嫩芽喝水曬太陽慢慢長成大花朵' },
       'Sunflowers grow taller under the warm spring sun.', '向日葵在溫暖春陽下越長越高。', ['nature', 'action'],
-      ['tall yellow sunflowers', 'fresh green vegetables', 'stronger and wiser']),
+      ['tall yellow sunflowers', 'fresh green vegetables', 'stronger every year']),
     makeWord(750, 'delicious', 'adj', '/dɪˈlɪʃ.əs/', '美味的', ['food'],
       { backdrop: 'kitchen', buddy: 'benny', emoji: '🍰', subEmoji: '😋', sceneDesc: '香味四溢、讓動物夥伴流口水的蛋糕' },
       'Grandma’s apple pie tastes sweet and delicious.', '奶奶的蘋果派吃起來又甜又美味。'),
     makeWord(750, 'creative', 'adj', '/kriˈeɪ.tɪv/', '有創意的', ['character', 'art'],
       { backdrop: 'classroom', buddy: 'bella', emoji: '🎨', subEmoji: '✨', sceneDesc: '用色紙與畫筆做出獨一無二的點子' },
-      'Pip decorated his sticker scene in a creative way.', 'Pip 用非常有創意的方式佈置他的貼紙場景。'),
+      'Lucy decorated her sticker scene in a creative way.', 'Lucy 用非常有創意的方式佈置她的貼紙場景。'),
     makeWord(750, 'careful', 'adj', '/ˈker.fəl/', '小心的', ['character'],
       { backdrop: 'forest', buddy: null, emoji: '🧐', subEmoji: '🐾', sceneDesc: '小心翼翼端著滿杯水走過獨木橋' },
       'Be careful when you cross the busy street.', '過忙碌的馬路時請務必小心。'),
@@ -481,29 +491,31 @@
       { base: 'support', past: 'supported', pastParticiple: 'supported', presentParticiple: 'supporting', thirdPerson: 'supports' },
       { backdrop: 'meadow', buddy: 'benny', emoji: '🤗', subEmoji: '💪', sceneDesc: 'Benny 伸出大手支持並幫助夥伴站起來' },
       'Our parents support us whenever we learn new skills.', '每當我們學習新技能時，父母都全力支持我們。', ['social', 'action'],
-      ['every hard-working friend', 'the school library', 'local nature clubs']),
+      ['every hard-working friend', 'the school library', 'local nature clubs'],
+      { secondaryMeaningZh: '（名詞）支持；支撐物' }),
     makeWord(850, 'curious', 'adj', '/ˈkjʊr.i.əs/', '好奇的', ['character', 'science'],
       { backdrop: 'forest', buddy: 'ollie', motif: 'magnifier_curious', emoji: '🧐', sceneDesc: 'Pip 拿著放大鏡對一切充滿好奇心' },
       'A curious mind asks why the sky turns orange at sunset.', '充滿好奇心的頭腦會問為什麼夕陽會變橘色。'),
     makeWord(850, 'confident', 'adj', '/ˈkɑːn.fɪ.dənt/', '有自信的', ['character'],
       { backdrop: 'classroom', buddy: 'leo', emoji: '😎', subEmoji: '🌟', sceneDesc: '抬頭挺胸站上舞台自信演說' },
-      'Pip feels confident speaking English in front of class.', 'Pip 在全班面前說英文時充滿自信。'),
+      'David feels confident speaking English in front of class.', 'David 在全班面前說英文時充滿自信。'),
     makeWord(850, 'generous', 'adj', '/ˈdʒen.ər.əs/', '慷慨大方的', ['character'],
       { backdrop: 'kitchen', buddy: 'benny', motif: 'share_cheese', emoji: '🎁', sceneDesc: '把滿滿一籃起司點心大方分給大家' },
       'Benny is generous and shares his lunch with everyone.', 'Benny 很大方，把自己的午餐分享給每個人。'),
     makeWord(850, 'patient', 'adj', '/ˈpeɪ.ʃənt/', '有耐心的', ['character'],
       { backdrop: 'meadow', buddy: 'ollie', emoji: '🐢', subEmoji: '⏳', sceneDesc: '微笑靜靜等待小花慢慢發芽綻放' },
-      'Gardeners are patient as they wait for seeds to sprout.', '園丁等待種子發芽時總是很有耐心。'),
+      'Gardeners are patient as they wait for seeds to sprout.', '園丁等待種子發芽時總是很有耐心。', [], null,
+      { secondaryMeaningZh: '（名詞）病人' }),
     makeWord(850, 'determined', 'adj', '/dɪˈtɜːr.mɪnd/', '意志堅定的', ['character'],
       { backdrop: 'mountain', buddy: 'leo', motif: 'mountain_flag', emoji: '🔥', sceneDesc: '眼神堅定一步步朝山頂皇冠邁進' },
       'She is determined to master all six English tenses.', '她下定決心要精通全部六大英文時態。'),
     makeWord(850, 'gratitude', 'noun', '/ˈɡræt̬.ə.tuːd/', '感激之情', ['character', 'social'],
       { backdrop: 'meadow', buddy: 'bella', emoji: '🙏', subEmoji: '💐', sceneDesc: '送出一束向日葵表達真誠的感謝' },
-      'Pip wrote a thank-you card to express his gratitude.', 'Pip 寫了一張感謝卡表達他的感激之情。')
+      'Nina wrote a thank-you card to express her gratitude.', 'Nina 寫了一張感謝卡表達她的感激之情。')
   ];
 
   // =========================================================================
-  // Tier 5: 900+ 分 (Adult Business Archive — 兒童模式預設封存，15 樣本)
+  // Tier 5: 900+ 分 (Adult Business Archive — 兒童模式預設封存，16 樣本)
   // =========================================================================
   const TIER_900_WORDS = [
     makeWord(900, 'amortization', 'noun', '/əˌmɔːr.təˈzeɪ.ʃən/', '分期攤銷', ['business', 'finance'],
@@ -554,7 +566,10 @@
       'Diversifying your portfolio reduces long-term market risk.', '分散投資組合可以降低長期市場風險。'),
     makeWord(900, 'prospectus', 'noun', '/prəˈspek.təs/', '公開說明書', ['finance'],
       { backdrop: 'city', buddy: null, emoji: '📕', subEmoji: '📈', sceneDesc: '新股上市公開說明書文件' },
-      'Investors must read the prospectus before buying shares.', '投資人在購買股份前必須閱讀公開說明書。')
+      'Investors must read the prospectus before buying shares.', '投資人在購買股份前必須閱讀公開說明書。'),
+    makeWord(900, 'enthusiastically', 'adv', '/ɪnˌθuː.ziˈæs.tɪk.li/', '熱情地；熱心地', ['business', 'manner'],
+      { backdrop: 'city', buddy: null, emoji: '🎉', subEmoji: '🙌', sceneDesc: '在國際發表會上熱情鼓掌迎接新方案' },
+      'The audience responded enthusiastically to the product launch.', '觀眾對這場新產品發表會反應非常熱烈。')
   ];
 
   const BUILTIN_PACKS = [

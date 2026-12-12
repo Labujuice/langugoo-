@@ -84,6 +84,9 @@ html, body {
   border: 2.5px solid #F3C98B;
   border-radius: 999px;
   padding: 5px 14px 5px 8px;
+  font-family: inherit;
+  color: var(--ink);
+  text-align: left;
   transition: transform 0.14s ease;
 }
 
@@ -115,6 +118,7 @@ html, body {
   gap: 6px;
   padding: 7px 14px;
   border-radius: 999px;
+  font-family: inherit;
   font-weight: 800;
   font-size: 15px;
   background: #FFFFFF;
@@ -183,6 +187,12 @@ html, body {
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.btn-insufficient {
+  opacity: 0.58;
+  filter: saturate(0.68);
+  cursor: pointer;
 }
 
 .btn-primary { background: #F59E0B; color: #FFFFFF; border: 2px solid #D97706; }
@@ -346,7 +356,7 @@ html, body {
 
 .stage1-hub-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 12px;
   min-height: 0;
 }
@@ -683,7 +693,8 @@ html, body {
   min-height: 54px;
   font-size: 17px;
   padding: 10px 16px;
-  justify-content: space-between;
+  justify-content: center;
+  text-align: center;
 }
 
 .placement-option-btn.correct {
@@ -751,7 +762,7 @@ html, body {
 
 .daily-quests-row {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(8, 1fr);
   gap: 6px;
 }
 
@@ -793,6 +804,86 @@ html, body {
 .quest-status-badge {
   font-size: 11px;
   font-weight: 900;
+}
+
+/* Parent Weekly Report & CEFR Table */
+.report-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.report-metric-card {
+  background: #FFFFFF;
+  border: 2px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.report-metric-num {
+  font-size: 24px;
+  font-weight: 900;
+  color: #0369A1;
+}
+
+.report-bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  align-items: end;
+  padding-top: 6px;
+}
+
+.report-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.report-bar-val {
+  font-size: 12px;
+  font-weight: 900;
+  color: #475569;
+}
+
+.report-bar-track {
+  width: 100%;
+  max-width: 44px;
+  height: 74px;
+  background: #F1F5F9;
+  border-radius: 10px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  padding: 2px;
+}
+
+.report-bar-fill {
+  width: 100%;
+  background: #CBD5E1;
+  border-radius: 8px;
+  transition: height 0.3s ease;
+}
+
+.report-bar-fill.active {
+  background: linear-gradient(180deg, #38BDF8 0%, #22C55E 100%);
+}
+
+.report-bar-date {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+
+.cefr-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 2px solid #E2E8F0;
+  border-radius: 14px;
 }
 
 .trait-opt-btn {
@@ -899,6 +990,11 @@ html, body {
   gap: 14px;
 }
 
+#app-stage.mobile-portrait .report-metrics-grid {
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 10px;
+}
+
 #app-stage.mobile-portrait .panel-card,
 #app-stage.mobile-portrait .stages-column,
 #app-stage.mobile-portrait .stage-portal-card,
@@ -1002,6 +1098,7 @@ html, body {
 #app-stage.mobile-portrait .memory-board,
 #app-stage.mobile-portrait .tense-slot-row,
 #app-stage.mobile-portrait .speech-bubble,
+#app-stage.mobile-portrait .cefr-table-wrap,
 #app-stage.mobile-portrait input,
 #app-stage.mobile-portrait select,
 #app-stage.mobile-portrait canvas {

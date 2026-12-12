@@ -65,8 +65,8 @@
       "meaningZh": "鴨子",
       "forms": null,
       "illustrationSpec": { "backdrop": "ocean", "buddy": null, "emoji": "🦆", "subEmoji": "💧", "sceneDesc": "黃色小鴨排隊在水面游水" },
-      "exampleEn": "Three yellow ducks swim across the pond.",
-      "exampleZh": "三隻小黃鴨游過池塘。",
+      "exampleEn": "A cute yellow duck swims across the pond.",
+      "exampleZh": "一隻可愛的小黃鴨游過池塘。",
       "tags": ["animal"]
     },
     {
@@ -102,10 +102,11 @@
       "pos": "noun",
       "phonetic": "/reɪn/",
       "meaningZh": "雨；雨水",
+      "secondaryMeaningZh": "（動詞）下雨",
       "forms": null,
       "illustrationSpec": { "backdrop": "meadow", "buddy": null, "emoji": "🌧️", "subEmoji": "☂️", "sceneDesc": "撐起黃色雨傘迎接清涼的小雨" },
-      "exampleEn": "Pip opens his yellow umbrella in the rain.",
-      "exampleZh": "Pip 在雨中撐開他的黃色雨傘。",
+      "exampleEn": "Ken opens his yellow umbrella in the rain.",
+      "exampleZh": "Ken 在雨中撐開他的黃色雨傘。",
       "tags": ["nature", "weather"]
     },
     {
@@ -115,6 +116,7 @@
       "pos": "noun",
       "phonetic": "/snoʊ/",
       "meaningZh": "雪；雪花",
+      "secondaryMeaningZh": "（動詞）下雪",
       "forms": null,
       "illustrationSpec": { "backdrop": "mountain", "buddy": "benny", "emoji": "❄️", "subEmoji": "☃️", "sceneDesc": "Pip 與 Benny 在白雪堆裡堆雪人" },
       "exampleEn": "Soft white snow covers the winter hill.",
@@ -128,6 +130,7 @@
       "pos": "noun",
       "phonetic": "/stɑːr/",
       "meaningZh": "星星",
+      "secondaryMeaningZh": "明星；（動詞）主演",
       "forms": null,
       "illustrationSpec": { "backdrop": "night", "buddy": "ollie", "emoji": "⭐", "subEmoji": "✨", "sceneDesc": "夜空中一閃一閃亮晶晶的星星" },
       "exampleEn": "Look at that shining star in the night sky!",
@@ -220,7 +223,7 @@
       "phonetic": "/dæns/",
       "meaningZh": "跳舞",
       "forms": { "base": "dance", "past": "danced", "pastParticiple": "danced", "presentParticiple": "dancing", "thirdPerson": "dances" },
-      "objects": ["to the cheerful music", "around the campfire", "with happy friends"],
+      "objects": ["to the cheerful music", "around the campfire", "at the school party"],
       "illustrationSpec": { "backdrop": "meadow", "buddy": "bella", "emoji": "💃", "subEmoji": "🎶", "sceneDesc": "Pip 和 Bella 隨著音樂擺動跳舞" },
       "exampleEn": "Pip and Bella dance happily to the music.",
       "exampleZh": "Pip 和 Bella 跟著音樂開心地跳舞。",
@@ -236,8 +239,8 @@
       "forms": { "base": "wash", "past": "washed", "pastParticiple": "washed", "presentParticiple": "washing", "thirdPerson": "washes" },
       "objects": ["both small hands", "the fresh red apples", "sticky paintbrushes"],
       "illustrationSpec": { "backdrop": "kitchen", "buddy": null, "emoji": "🧼", "subEmoji": "🫧", "sceneDesc": "用肥皂搓出好多泡泡洗乾淨手" },
-      "exampleEn": "Always wash your paws before eating cheese!",
-      "exampleZh": "吃起司前一定要洗乾淨小手爪喔！",
+      "exampleEn": "Always wash your hands before eating cheese!",
+      "exampleZh": "吃起司前一定要洗乾淨雙手喔！",
       "tags": ["action", "daily"]
     },
     {
@@ -262,10 +265,10 @@
       "phonetic": "/læf/",
       "meaningZh": "大笑",
       "forms": { "base": "laugh", "past": "laughed", "pastParticiple": "laughed", "presentParticiple": "laughing", "thirdPerson": "laughs" },
-      "objects": ["at a funny story", "with best friends", "at the silly joke"],
+      "objects": ["at a funny story", "at the silly joke", "with my classmates"],
       "illustrationSpec": { "backdrop": "meadow", "buddy": "leo", "emoji": "😂", "subEmoji": "🎉", "sceneDesc": "聽到搞笑故事大家都哈哈大笑" },
-      "exampleEn": "Everyone laughs happily at Pip’s funny animal story!",
-      "exampleZh": "大家聽到 Pip 搞笑的動物故事都開懷大笑！",
+      "exampleEn": "Everyone laughs happily at Leo’s funny animal story!",
+      "exampleZh": "大家聽到 Leo 搞笑的動物故事都開懷大笑！",
       "tags": ["action", "feeling"]
     },
     {
@@ -275,6 +278,7 @@
       "pos": "adj",
       "phonetic": "/kliːn/",
       "meaningZh": "乾淨的",
+      "secondaryMeaningZh": "（動詞）打掃；清理",
       "forms": null,
       "illustrationSpec": { "backdrop": "classroom", "buddy": null, "emoji": "✨", "subEmoji": "🧹", "sceneDesc": "擦得閃閃發亮一塵不染的桌面" },
       "exampleEn": "Our classroom table looks bright and clean.",
@@ -288,6 +292,7 @@
       "pos": "adj",
       "phonetic": "/fæst/",
       "meaningZh": "快速的",
+      "secondaryMeaningZh": "（副詞）快速地；緊緊地",
       "forms": null,
       "illustrationSpec": { "backdrop": "meadow", "buddy": "leo", "motif": "run_motion", "emoji": "⚡", "sceneDesc": "像閃電一樣飛奔的快速小貓 Leo" },
       "exampleEn": "Leo is a very fast runner on sports day.",
@@ -316,8 +321,8 @@
       "meaningZh": "可愛的",
       "forms": null,
       "illustrationSpec": { "backdrop": "meadow", "buddy": "bella", "emoji": "🥰", "subEmoji": "🎀", "sceneDesc": "眨著亮晶晶大眼睛的超可愛表情" },
-      "exampleEn": "Pip looks super cute in his new red beret!",
-      "exampleZh": "Pip 戴上新的紅貝雷帽看起來超可愛！",
+      "exampleEn": "That little puppy looks super cute in its red scarf!",
+      "exampleZh": "那隻小狗戴著紅圍巾看起來超可愛！",
       "tags": ["character"]
     },
     {

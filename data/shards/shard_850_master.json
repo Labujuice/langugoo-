@@ -37,6 +37,7 @@
       "pos": "noun",
       "phonetic": "/ˈæt.məs.fɪr/",
       "meaningZh": "大氣層；氣氛",
+      "secondaryMeaningZh": "（雙義）地球大氣層／環境氣氛",
       "forms": null,
       "illustrationSpec": { "backdrop": "night", "buddy": null, "emoji": "🌍", "subEmoji": "☁️", "sceneDesc": "地球周圍保護生命的美麗藍色大氣層" },
       "exampleEn": "Earth's thin blue atmosphere protects us from harsh sunlight.",
@@ -104,8 +105,8 @@
       "meaningZh": "好奇心",
       "forms": null,
       "illustrationSpec": { "backdrop": "forest", "buddy": "ollie", "emoji": "🔍", "subEmoji": "🦋", "sceneDesc": "拿著放大鏡探索大自然奧秘的滿滿好奇心" },
-      "exampleEn": "Pip's curiosity led him to discover how rainbows form.",
-      "exampleZh": "Pip 的好奇心引領他發現彩虹是如何形成的。",
+      "exampleEn": "Leo's curiosity led him to discover how rainbows form.",
+      "exampleZh": "Leo 的好奇心引領他發現彩虹是如何形成的。",
       "tags": ["character", "science"]
     },
     {
@@ -471,6 +472,7 @@
       "pos": "verb",
       "phonetic": "/ˈbæl.əns/",
       "meaningZh": "平衡",
+      "secondaryMeaningZh": "（名詞）天平；平衡感；餘額",
       "forms": { "base": "balance", "past": "balanced", "pastParticiple": "balanced", "presentParticiple": "balancing", "thirdPerson": "balances" },
       "objects": ["study and outdoor play", "the wooden blocks", "on one foot"],
       "illustrationSpec": { "backdrop": "meadow", "buddy": "leo", "emoji": "⚖️", "subEmoji": "🤸", "sceneDesc": "在平衡木上張開雙手穩穩保持平衡" },
@@ -513,11 +515,12 @@
       "pos": "verb",
       "phonetic": "/kəmˈpliːt/",
       "meaningZh": "完成",
+      "secondaryMeaningZh": "（形容詞）完整的；全部的",
       "forms": { "base": "complete", "past": "completed", "pastParticiple": "completed", "presentParticiple": "completing", "thirdPerson": "completes" },
       "objects": ["the daily quest", "the science poster", "ten flashcard reviews"],
       "illustrationSpec": { "backdrop": "classroom", "buddy": "leo", "emoji": "✅", "subEmoji": "🎉", "sceneDesc": "將最後一塊任務拼圖放上宣告完成" },
-      "exampleEn": "Pip worked steadily to complete every daily quest.",
-      "exampleZh": "Pip 穩定努力地完成每一個每日任務。",
+      "exampleEn": "Ethan worked steadily to complete every daily quest.",
+      "exampleZh": "Ethan 穩定努力地完成每一個每日任務。",
       "tags": ["achievement", "school"]
     },
     {
@@ -528,7 +531,7 @@
       "phonetic": "/ˈkɑːn.sən.treɪt/",
       "meaningZh": "專心；集中注意力",
       "forms": { "base": "concentrate", "past": "concentrated", "pastParticiple": "concentrated", "presentParticiple": "concentrating", "thirdPerson": "concentrates" },
-      "objects": ["on the spelling puzzle", "during reading time", "on Ollie’s explanation"],
+      "objects": ["on the spelling puzzle", "on the science book", "on Ollie’s explanation"],
       "illustrationSpec": { "backdrop": "classroom", "buddy": "ollie", "emoji": "🎯", "subEmoji": "🧠", "sceneDesc": "在安靜書桌前全神貫注思考解題" },
       "exampleEn": "Quiet music helps many students concentrate while studying.",
       "exampleZh": "輕柔的音樂幫助許多學生在讀書時專心。",
@@ -640,7 +643,7 @@
       "phonetic": "/ɪnˈspaɪr/",
       "meaningZh": "鼓舞；啟發",
       "forms": { "base": "inspire", "past": "inspired", "pastParticiple": "inspired", "presentParticiple": "inspiring", "thirdPerson": "inspires" },
-      "objects": ["classmates to read more", "young artists", "us to dream big"],
+      "objects": ["classmates to read more", "young artists", "young readers to dream big"],
       "illustrationSpec": { "backdrop": "night", "buddy": "leo", "emoji": "✨", "subEmoji": "🚀", "sceneDesc": "太空人故事啟發小朋友勇敢追尋夢想" },
       "exampleEn": "Great storybooks inspire children to imagine new worlds.",
       "exampleZh": "很棒的故事書啟發孩子們想像新世界。",
@@ -682,7 +685,7 @@
       "phonetic": "/pərˈsweɪd/",
       "meaningZh": "說服",
       "forms": { "base": "persuade", "past": "persuaded", "pastParticiple": "persuaded", "presentParticiple": "persuading", "thirdPerson": "persuades" },
-      "objects": ["friends to recycle cans", "the class to plant trees", "Benny to try spinach"],
+      "objects": ["friends to recycle cans", "the class to plant trees", "everyone to save water"],
       "illustrationSpec": { "backdrop": "classroom", "buddy": "bella", "emoji": "🗣️", "subEmoji": "🌱", "sceneDesc": "用清楚的理由說服大家一起改用環保杯" },
       "exampleEn": "Bella persuaded her teammates to try the new recycling plan.",
       "exampleZh": "Bella 說服了她的隊友嘗試新的回收計畫。",
@@ -895,8 +898,8 @@
       "meaningZh": "獨立的；自主的",
       "forms": null,
       "illustrationSpec": { "backdrop": "classroom", "buddy": null, "emoji": "🎒", "subEmoji": "⭐", "sceneDesc": "自己整理好書包並準時完成學習的小學生" },
-      "exampleEn": "Pip became more independent and packed his own backpack.",
-      "exampleZh": "Pip 變得更獨立，自己整理好書包了。",
+      "exampleEn": "Grace became more independent and packed her own backpack.",
+      "exampleZh": "Grace 變得更獨立，自己整理好書包了。",
       "tags": ["character"]
     },
     {
@@ -973,8 +976,8 @@
       "meaningZh": "準確地",
       "forms": null,
       "illustrationSpec": { "backdrop": "classroom", "buddy": "ollie", "emoji": "🎯", "subEmoji": "📝", "sceneDesc": "拼字挑戰一字不差準確拼出單字" },
-      "exampleEn": "Pip spelled all ten challenge words accurately today!",
-      "exampleZh": "Pip 今天準確地拼出了全部十個挑戰單字！",
+      "exampleEn": "Noah spelled all ten challenge words accurately today!",
+      "exampleZh": "Noah 今天準確地拼出了全部十個挑戰單字！",
       "tags": ["manner", "school"]
     },
     {
@@ -1030,17 +1033,17 @@
       "tags": ["manner"]
     },
     {
-      "id": "w_850_enthusiastically",
-      "word": "enthusiastically",
+      "id": "w_850_patiently",
+      "word": "patiently",
       "scoreTier": 850,
       "pos": "adv",
-      "phonetic": "/ɪnˌθuː.ziˈæs.tɪk.li/",
-      "meaningZh": "熱情地；熱心地",
+      "phonetic": "/ˈpeɪ.ʃənt.li/",
+      "meaningZh": "有耐心地",
       "forms": null,
-      "illustrationSpec": { "backdrop": "meadow", "buddy": "leo", "emoji": "🎉", "subEmoji": "🙌", "sceneDesc": "雙眼閃亮熱情地拍手歡迎新同學" },
-      "exampleEn": "Everyone cheered enthusiastically when the rocket launched!",
-      "exampleZh": "火箭發射時大家都熱情地歡呼！",
-      "tags": ["manner", "feeling"]
+      "illustrationSpec": { "backdrop": "meadow", "buddy": "ollie", "emoji": "🐢", "subEmoji": "🌱", "sceneDesc": "微笑著有耐心地等待小種子一天天長大" },
+      "exampleEn": "The young gardener waited patiently for the seeds to sprout.",
+      "exampleZh": "小小園丁有耐心地等待種子發芽。",
+      "tags": ["manner", "character"]
     },
     {
       "id": "w_850_frequently",

@@ -106,3 +106,78 @@
 #### 6. 7,000 字庫漸進分片架構（`data/shards/`）
 - 維持 `js/vocab_data.js` 輕量快速啟動，並擴充 `data/shards/manifest.json` 與 4 個級別分片 JSON（`shard_450_daily.json`、`shard_600_life.json`、`shard_750_world.json`、`shard_850_master.json`），使 Milestone 2 總列管詞彙達 ~520+ 字（含每個動詞完整 `forms` 與 `objects`），且總靜態資源維持 `< 1.5 MB`。
 
+---
+
+## 週期 2：QA 實測總結與 30 年英語教育專家評鑑升級規格（v0.7.0 Cycle 2）
+
+> **研究日期**：2026-12-12 ｜ **目標版本**：`v0.7.0`（Milestone 2.5 — QA 修復與教育專家評鑑全面強化）
+> **診斷依據**：50 項自動化／實機 QA 測試報告（通過 41、部分通過 6、未通過 3，主控台零錯誤）＆ 30 年台灣國小／兒童英語教育專家審查建議
+
+---
+
+### 一、CEFR / Cambridge YLE / 臺灣課綱對齊標準（P0-1）
+
+為使家長、教師與評審能直觀理解 Langugoo `450–900+` 分級光譜的英語能力對應，正式確立以下標準並寫入 `VocabDB` (`CEFR_TIER_STANDARDS`)：
+
+| Langugoo 分級 | 稱號 | CEFR 等級 | Cambridge YLE / 檢定對齊 | 臺灣學齡對應 | 核心教學內容與詞彙範圍 |
+| --- | --- | --- | --- | --- | --- |
+| **450** | Starter 基礎啟航 | `Pre-A1` | Cambridge YLE Starters | 國小 1–3 年級啟蒙 | 高頻具象名詞、基礎動作、顏色數字、現在簡單式與 40 個核心功能詞 |
+| **600** | Explorer 生活應用 | `A1` | Cambridge YLE Movers | 國小 3–5 年級應用 | 校園生活、天氣交通、情緒感受、進行/過去簡單式與 +25 個進階功能詞 |
+| **750** | Builder 進階表達 | `A1+ ~ A2` | Cambridge YLE Flyers | 國小高年級～國一銜接 | 探索科學、時間行程、複合句連接詞、未來/過去進行式與常見多義詞 |
+| **850** | Champion 少年達人 | `A2+ ~ B1 基礎` | 國中會考 / GEPT 初級 | 國小資優～國中進階 | 因果邏輯、品格抽象詞、科學探索、過去完成式（精熟 80% 授予畢業皇冠） |
+| **900+** | Business 成人商務 | `B2 ~ C1` | 成人商務進階 | 國中以上選修封存庫 | 金融法務與商務字彙（兒童模式預設封存，須經家長安全門開關解鎖） |
+
+---
+
+### 二、v0.6.0-beta QA 報告缺陷修復清單（BUG-01 ～ BUG-07）
+
+| 編號 | 嚴重度 | v0.6.0-beta 問題描述 | v0.7.0 修復規格 |
+| --- | --- | --- | --- |
+| **BUG-01** | Minor | 新建立 0 天連勝檔案點擊頂部 `🔥` 連勝膠囊，誤觸發「斷簽了！凍結火焰護盾緊急解凍中」假動畫並宣稱保留 0 天紀錄 | 改為開啟親切的「連勝火焰與護盾說明」彈窗（`open-streak-info`），僅於真實斷簽消耗護盾或家長後台測試按鈕才觸發凍結解凍搞笑動畫。 |
+| **BUG-02** | Minor | 階段二結算畫面顯示 `熟悉中 10（0%）` 易混淆精熟與學習中比例 | 透過 `getMasteryBreakdown()` 清楚拆分為 `已精熟 (box≥3): X/N (Y%)` 與 `學習中 (box=2): Z/N (W%)` 雙指標顯示。 |
+| **BUG-03** | Minor | 點擊頁首暱稱下拉（如 `小奇 ▾`）無明顯檔案切換回饋 | 將 `.brand-chip` 改為正式語意 `<button type="button" data-action="open-switcher" aria-label="切換兒童檔案">`，穩定開啟檔案切換器 `_renderSwitcherModal`。 |
+| **BUG-04** | Minor | 起司商店金幣不足或盲盒星星為 0 時，按鈕直接 `disabled` 導致點擊無反應 | 允許點擊並以 Toast 明確引導原因（如 `🧀 金幣還差 X 枚，先去玩遊戲或翻單字卡賺起司吧！` / `⭐ 今日星星不足...`）。 |
+| **BUG-05** | Minor | 全站 21 個純圖示按鈕（`🎵`、`🎶`、`✖` 等）缺少 `aria-label` 無障礙屬性 | 為頁首、彈窗與三大學習階段所有圖示按鈕補齊語意化 `aria-label`。 |
+| **BUG-06** | Info | 學習中途重新整理頁面（Refresh）會退回大廳並遺失階段一/二/三作答進度 | 以檔案 ID 為鍵值於 `sessionStorage` 即時保存當前檢視與進行中題組快照，重整後無縫恢復。 |
+| **BUG-07** | Info | 階段二單字卡翻面前，背面中文釋義與例句已存在於 DOM 中 | 卡片未翻面或尚未觸發確認時，延遲／省略渲染背面答案節點，杜絕檢查 DOM 偷看答案。 |
+| **UI Note** | Info | Onboarding 與家族選擇頁頁首未標示版本號 | 於 `renderHeader(null)` 同步顯示 `v0.7` 版本徽章，與登入後大廳一致。 |
+
+---
+
+### 三、30 年英語教育專家 P0 & P1 核心升級規格
+
+#### 1. P0-2：65 個核心功能詞補齊與詞性體系擴充
+- **教育痛點**：v0.6.0 幾乎全為實詞（名詞/動詞/形容詞/副詞），缺少代名詞、介系詞、疑問詞與連接詞，兒童無法組成真實日常英語語流。
+- **v0.7.0 規格**：
+  - `VALID_POS` 擴充至 9 大詞性：`['noun', 'verb', 'adj', 'adv', 'pron', 'prep', 'modal', 'det', 'conj']`，並輸出中文標籤對照 `POS_LABELS_ZH`。
+  - 新增 `data/shards/shard_450_function_words.json`（40 個 450 級必備功能詞：`I/you/he/she/it/we/they/me/my/your/our/this/that`、`what/where/when/who/why/how`、`in/on/under/near/with/for/to/at`、`a/an/the/some/every`、`am/is/are/do/does/can/will`、`and/but/or`）。
+  - 新增 `data/shards/shard_600_function_words.json`（25 個 600 級功能詞：`him/her/us/them/his/their/these/those/which/whose`、`behind/between/into/over/from/by`、`was/were/did/must/should`、`because/so/if/both`）。
+  - 總列管詞彙由 520 字擴充至 **585 字**，維持 100% 通過 4 大列管檢核與 `< 1.5 MB` 靜態包限制。
+
+#### 2. P0-3：12 題同詞性自適應定級測驗（POS-Clean Adaptive Placement Test）
+- **教育痛點**：v0.6.0 僅 5 題樣本過小、選項旁直接印出 `(${opt.pos})` 詞性標籤且未統一誘答選項詞性，導致兒童看 `(verb)` 即可猜中答案。
+- **v0.7.0 規格**：
+  - 升級為 **12 題自適應定級測驗**：依前面題組表現動態調整後續題目難度（450 → 600 → 750 → 850），涵蓋聽音辨義與詞彙理解。
+  - **POS-Clean 防猜題設計**：所有題目選項強制抽選與目標字**相同詞性**的誘答字，並移除選項上的 `(pos)` 標籤洩漏。
+
+#### 3. P0-4：時態分階漸進解鎖、錯題加權與動詞搭配詞品管
+- **時態分階解鎖 (`getUnlockedTensesForProfile`)**：
+  - `450 分級`：先專精 `present_simple`（現在簡單式），避免 6–8 歲初學者認知超載。
+  - `600 分級`：解鎖 `present_continuous`（現在進行式）與 `past_simple`（過去簡單式）。
+  - `750 分級`：解鎖 `future_simple`（未來式）與 `past_continuous`（過去進行式）。
+  - `850 分級`：解鎖 `past_perfect`（過去完成式）；家長亦可於後台透過 `parentSettings.unlockAllTenses` 一鍵全開 6 大時態。
+- **錯題加權與搭配詞修正**：全面審核並修正 `speak`（`["English clearly", "to my friend", "loudly in class"]`）、`listen`、`talk`、`smile` 等動詞 `objects` 自然搭配；強化 `getStage3VerbPromptData` 干擾項過濾避免與及物/不及物語意重疊；計分導入錯題權重追蹤。
+
+#### 4. P1-1 ～ P1-4：記憶提取階梯、聽句選圖、口說跟讀與家長學習週報
+- **P1-1 階段二 Box 分層主動回想檢核（Box-Tiered Retrieval Modes）**：
+  - `box 1`：圖音識別選擇（Recognition）➔ `box 2`：盲聽看圖選英文單字（Blind Scene + Audio）➔ `box 3`：字母拼寫檢核（Spelling Recall）➔ `box 4+`：看中文產出英文（Production Recall）。
+  - 導入**主題式新字導入**（`theme` 分組）搭配真隨機複習；`updateCardSM2` 真正落實 Ease 係數調整間隔：`Math.max(1, Math.round(base * (next.ease / 2.5)))`；為 15+ 個常見多義字（`bright`, `patient`, `play`, `fast`, `light`, `hard`, `kind`, `park`, `spring` 等）補齊 `secondaryMeaningZh`。
+- **P1-2 階段一新增第 6 感官模式「句子聽力理解 (`🎧 聽句選圖 stage1_listening`)」**：
+  - 訓練兒童聽懂完整英文情境短句並選出正確場景插畫；同步將每日首輪獎勵清單 (`DAILY_REWARD_KEYS`) 由 7 項擴充為 **8 項**。
+- **P1-3 口說跟讀錄音比對（Speaking Shadowing）**：
+  - 於 `js/audio.js` 實作 `SpeakingRecorder`（封裝 `navigator.mediaDevices.getUserMedia` + `MediaRecorder` + `URL.createObjectURL` 即時回放），讓兒童錄下自己跟讀單字／例句的聲音並與標準發音比對；無麥克風或瀏覽器不支援時安全降級回傳 `{ ok, reason }`，絕不拋出未捕捉例外。
+- **P1-4 雙齡層適配與家長學習成效週報（Weekly Learning Report）**：
+  - 支援 `junior`（6–8 歲低年級啟蒙）與 `senior`（9–12 歲中高年級進階）年齡層設定 (`profile.ageGroup`)。
+  - 新增 `profile.analytics.dailyHistory` 記錄每日新學字數、複習次數、回想正確率、各詞性錯題分佈 (`posErrors`) 與遊戲次數；透過 `getWeeklyAnalyticsSummary()` 於家長後台呈現「📊 學習成效週報（7 日趨勢、累計精熟、正確率與最弱詞性診斷）」。
+
+

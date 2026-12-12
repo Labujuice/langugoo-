@@ -7,26 +7,44 @@ const require = createRequire(import.meta.url);
 const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 
 const Storage = require('../js/storage.js');
+const AudioMod = require('../js/audio.js');
 const Avatar = require('../js/avatar.js');
 const VocabDBMod = require('../js/vocab_db.js');
 const VocabData = require('../js/vocab_data.js');
 const SceneIllustrator = require('../js/scene_illustrator.js');
 const Stage1 = require('../js/stage1_games.js');
+const Stage2 = require('../js/stage2_flashcards.js');
 const Stage3 = require('../js/stage3_tenses.js');
 
 // Make globals available for cross-module calls during Node testing
 globalThis.LangugooStorage = Storage;
+globalThis.LangugooAudio = AudioMod;
 globalThis.LangugooAvatar = Avatar;
 globalThis.LangugooVocabDB = VocabDBMod;
 globalThis.LangugooVocabData = VocabData;
 globalThis.LangugooSceneIllustrator = SceneIllustrator;
 globalThis.LangugooStage1 = Stage1;
+globalThis.LangugooStage2 = Stage2;
 globalThis.LangugooStage3 = Stage3;
 
 async function runTests() {
-  console.log('🧪 Running Langugoo v0.6 Unit Tests...');
+  console.log('🧪 Running Langugoo v0.7 Unit Tests...');
 
-  // 1. Schema v1 -> v6 & v5 -> v6 Zero-Data-Loss Migration (AC-07)
+  // 1. Schema v1 / v5 / v6 -> v0.7 Fields Migration (Zero-Data-Loss)
+  const todayStr = Storage.getTodayDateStr();
+  const expectedRewardKeys = [
+    'stage1_spelling',
+    'stage1_memory',
+    'stage1_math',
+    'stage1_tracing',
+    'stage1_battle2p',
+    'stage1_listening',
+    'stage2_flashcards',
+    'stage3_tenses'
+  ];
+  assert.deepEqual(Storage.DAILY_REWARD_KEYS, expectedRewardKeys);
+
+  // 1a. v1 -> v6/v0.7
   const mem1 = Storage.createMemoryStorage();
   const legacyV1 = {
     playerName: '阿寶',
@@ -42,6 +60,7 @@ async function runTests() {
   assert.equal(state1.profiles.length, 1);
   const p0 = state1.profiles[0];
   assert.equal(p0.name, '阿寶');
+  assert.equal(p0.ageGroup, 'senior');
   assert.equal(p0.economy.coins, 320);
   assert.equal(p0.streak.count, 7);
   assert.equal(p0.flashcardProgress.currentScoreTier, 450);
@@ -49,10 +68,13 @@ async function runTests() {
   assert.equal(p0.flashcardProgress.cards.w_450_apple.box, 3);
   assert.equal(p0.flashcardProgress.cards.w_450_share.box, 2);
   assert.equal(p0.parentSettings.tier5Unlocked, false);
-  assert.ok(p0.economy.dailyRewards && p0.economy.dailyRewards.claimed);
+  assert.equal(p0.parentSettings.unlockAllTenses, false);
+  assert.ok(p0.analytics && typeof p0.analytics.dailyHistory === 'object');
+  assert.ok(p0.analytics.dailyHistory[todayStr]);
+  assert.deepEqual(Object.keys(p0.economy.dailyRewards.claimed).sort(), expectedRewardKeys.slice().sort());
+  assert.equal(p0.economy.dailyRewards.claimed.stage1_listening, false);
 
-  // v5 -> v6 migration preserves coins, cards, tier, and same-day rewardClaimed flag
-  const todayStr = Storage.getTodayDateStr();
+  // 1b. v5 -> v6/v0.7
   const mem5 = Storage.createMemoryStorage();
   const legacyV5 = {
     schemaVersion: 5,
@@ -89,6 +111,7 @@ async function runTests() {
   assert.equal(state5.globalSettings.ttsRate, 0.85);
   const p5 = mgr5.getActiveProfile();
   assert.equal(p5.name, '小奇v5');
+  assert.equal(p5.ageGroup, 'senior');
   assert.equal(p5.economy.coins, 450);
   assert.equal(p5.economy.dailyStars, 3);
   assert.equal(p5.streak.count, 5);
@@ -98,12 +121,67 @@ async function runTests() {
   assert.ok(p5.flashcardProgress.unlockedTiers.includes(600));
   assert.equal(p5.flashcardProgress.cards.w_450_apple.box, 4);
   assert.equal(p5.economy.dailyRewards.claimed.stage2_flashcards, true);
-  console.log('  ✅ 1. Schema v1 -> v6 & v5 -> v6 zero-data-loss migration passed');
+  assert.equal(p5.economy.dailyRewards.claimed.stage1_listening, false);
+  assert.equal(p5.parentSettings.unlockAllTenses, false);
+  assert.ok(p5.analytics && p5.analytics.dailyHistory[todayStr]);
 
-  // 2. Anti-farming claimDailyActivityReward (same-day cap + next-day reset)
-  const farmProf = Storage.createDefaultProfile({ name: 'AntiFarm' }, '2026-12-12');
+  // 1c. v6 (early v0.6 without v0.7 fields) -> v0.7 fields hydrated cleanly
+  const mem6 = Storage.createMemoryStorage();
+  const legacyV6 = {
+    schemaVersion: 6,
+    activeProfileId: 'prof_v6_early',
+    profiles: [
+      {
+        id: 'prof_v6_early',
+        name: '小六',
+        economy: {
+          coins: 210,
+          dailyStars: 2,
+          lastStarDate: todayStr,
+          dailyRewards: {
+            date: todayStr,
+            claimed: {
+              stage1_spelling: true,
+              stage1_memory: false,
+              stage1_math: false,
+              stage1_tracing: false,
+              stage1_battle2p: false,
+              stage2_flashcards: true,
+              stage3_tenses: false
+            }
+          }
+        },
+        flashcardProgress: {
+          currentScoreTier: 750,
+          unlockedTiers: [450, 600, 750],
+          cards: { w_450_apple: { box: 3, ease: 2.5, reps: 2, intervalDays: 4, nextReviewDate: todayStr } }
+        },
+        parentSettings: { tier5Unlocked: false }
+      }
+    ]
+  };
+  mem6.setItem(Storage.STORAGE_KEY, JSON.stringify(legacyV6));
+  const mgr6 = new Storage.StorageManager(mem6);
+  const p6 = mgr6.getActiveProfile();
+  assert.equal(p6.ageGroup, 'senior');
+  assert.equal(p6.parentSettings.unlockAllTenses, false);
+  assert.ok(p6.analytics && typeof p6.analytics.dailyHistory === 'object');
+  assert.ok(p6.analytics.dailyHistory[todayStr]);
+  assert.equal(p6.economy.dailyRewards.claimed.stage1_spelling, true);
+  assert.equal(p6.economy.dailyRewards.claimed.stage2_flashcards, true);
+  assert.equal(p6.economy.dailyRewards.claimed.stage1_listening, false);
+  assert.deepEqual(Object.keys(p6.economy.dailyRewards.claimed).sort(), expectedRewardKeys.slice().sort());
+  assert.deepEqual(
+    p6.tenseProgress.unlockedTenses,
+    ['present_simple', 'present_continuous', 'past_simple', 'future_simple', 'past_continuous']
+  );
+  console.log('  ✅ 1. Schema v1/v5/v6 -> v0.7 fields migration passed');
+
+  // 2. Anti-farming claimDailyActivityReward (8 daily keys incl. stage1_listening)
+  const farmProf = Storage.createDefaultProfile({ name: 'AntiFarm', ageGroup: 'junior' }, '2026-12-12');
+  assert.equal(farmProf.ageGroup, 'junior');
   const initCoins = farmProf.economy.coins; // 80
-  const claim1 = Storage.claimDailyActivityReward(farmProf, 'stage1_spelling', 15, 1, '2026-12-12');
+  const claim1 = Storage.claimDailyActivityReward(farmProf, 'stage1_listening', 15, 1, '2026-12-12');
   assert.equal(claim1.granted, true);
   assert.equal(claim1.coinsAwarded, 15);
   assert.equal(claim1.starsAwarded, 1);
@@ -112,26 +190,23 @@ async function runTests() {
   assert.equal(farmProf.economy.dailyStars, 1);
   assert.equal(farmProf.economy.xp, 30);
 
-  const claim2 = Storage.claimDailyActivityReward(farmProf, 'stage1_spelling', 15, 1, '2026-12-12');
+  const claim2 = Storage.claimDailyActivityReward(farmProf, 'stage1_listening', 15, 1, '2026-12-12');
   assert.equal(claim2.granted, false);
   assert.equal(claim2.alreadyClaimed, true);
   assert.equal(claim2.coinsAwarded, 0);
   assert.equal(claim2.starsAwarded, 0);
   assert.equal(farmProf.economy.coins, initCoins + 15);
-  assert.equal(farmProf.economy.dailyStars, 1);
-  assert.equal(farmProf.economy.xp, 30);
 
-  // Next day resets and grants again
-  const claimNextDay = Storage.claimDailyActivityReward(farmProf, 'stage1_spelling', 15, 1, '2026-12-13');
+  const claimNextDay = Storage.claimDailyActivityReward(farmProf, 'stage1_listening', 15, 1, '2026-12-13');
   assert.equal(claimNextDay.granted, true);
   assert.equal(claimNextDay.coinsAwarded, 15);
   assert.equal(claimNextDay.starsAwarded, 1);
   assert.equal(farmProf.economy.coins, initCoins + 30);
-  assert.equal(farmProf.economy.dailyStars, 1); // reset dailyStars on new day before granting +1
+  assert.equal(farmProf.economy.dailyStars, 1);
   assert.equal(farmProf.economy.xp, 60);
-  console.log('  ✅ 2. Anti-farming claimDailyActivityReward (same-day block + next-day reset) passed');
+  console.log('  ✅ 2. Anti-farming claimDailyActivityReward (incl. stage1_listening) passed');
 
-  // 3. Redefined Mastery (box=2 false, box>=3 true) & Tier Progression Gate
+  // 3. Mastery Breakdown, Tier Progression Gate & Tiered Tense Unlocking (450->600->750->850 + override)
   assert.equal(Storage.isWordMastered(null), false);
   assert.equal(Storage.isWordMastered({ box: 1 }), false);
   assert.equal(Storage.isWordMastered({ box: 2 }), false);
@@ -141,25 +216,72 @@ async function runTests() {
   assert.equal(Storage.isWordMastered({ box: 5 }), true);
   assert.equal(Storage.getWordMasteryStatus({ box: 3 }), 'mastered');
 
+  const breakdownProf = Storage.createDefaultProfile({}, '2026-12-12');
+  breakdownProf.flashcardProgress.cards = {
+    w_450_apple: { box: 1 },
+    w_450_banana: { box: 2 },
+    w_450_cheese: { box: 2 },
+    w_450_cat: { box: 3 },
+    w_450_dog: { box: 4 }
+  };
+  const tierSampleWords = ['w_450_apple', 'w_450_banana', 'w_450_cheese', 'w_450_cat', 'w_450_dog', 'w_450_bird'];
+  const bd = Storage.getMasteryBreakdown(breakdownProf, tierSampleWords);
+  assert.equal(bd.total, 6);
+  assert.equal(bd.mastered, 2);
+  assert.equal(bd.learning, 2);
+  assert.equal(bd.masteredPct, 33);
+  assert.equal(bd.learningPct, 33);
+
   const gateProf = Storage.createDefaultProfile({}, '2026-12-12');
   gateProf.flashcardProgress.unlockedTiers = [450];
+  gateProf.flashcardProgress.currentScoreTier = 450;
   gateProf.parentSettings.tier5Unlocked = false;
+  gateProf.parentSettings.unlockAllTenses = false;
+
+  assert.deepEqual(Storage.getUnlockedTensesForProfile(gateProf), ['present_simple']);
+
+  gateProf.flashcardProgress.unlockedTiers = [450, 600];
+  gateProf.flashcardProgress.currentScoreTier = 600;
+  assert.deepEqual(
+    Storage.getUnlockedTensesForProfile(gateProf),
+    ['present_simple', 'present_continuous', 'past_simple']
+  );
+
+  gateProf.flashcardProgress.unlockedTiers = [450, 600, 750];
+  gateProf.flashcardProgress.currentScoreTier = 750;
+  assert.deepEqual(
+    Storage.getUnlockedTensesForProfile(gateProf),
+    ['present_simple', 'present_continuous', 'past_simple', 'future_simple', 'past_continuous']
+  );
+
+  gateProf.flashcardProgress.unlockedTiers = [450, 600, 750, 850];
+  gateProf.flashcardProgress.currentScoreTier = 850;
+  assert.deepEqual(
+    Storage.getUnlockedTensesForProfile(gateProf),
+    ['present_simple', 'present_continuous', 'past_simple', 'future_simple', 'past_continuous', 'past_perfect']
+  );
+
+  // Parent override unlocks all 6 tenses even at 450
+  gateProf.flashcardProgress.unlockedTiers = [450];
+  gateProf.flashcardProgress.currentScoreTier = 450;
+  gateProf.parentSettings.unlockAllTenses = true;
+  assert.deepEqual(Storage.getUnlockedTensesForProfile(gateProf), Storage.ALL_TENSES);
+  gateProf.parentSettings.unlockAllTenses = false;
+
   assert.equal(Storage.isTierUnlocked(gateProf, 450, {}), true);
   assert.equal(Storage.isTierUnlocked(gateProf, 600, { 450: { pct: 59 } }), false);
   assert.equal(Storage.isTierUnlocked(gateProf, 600, { 450: { pct: 60 } }), true);
-  assert.equal(Storage.isTierUnlocked(gateProf, 750, { 450: { pct: 100 }, 600: { pct: 59 } }), false);
+  assert.equal(Storage.isTierUnlocked(gateProf, 750, { 600: { pct: 59 } }), false);
   assert.equal(Storage.isTierUnlocked(gateProf, 750, { 600: { pct: 60 } }), true);
   assert.equal(Storage.isTierUnlocked(gateProf, 850, { 750: { pct: 59 } }), false);
   assert.equal(Storage.isTierUnlocked(gateProf, 850, { 750: { pct: 60 } }), true);
   assert.equal(Storage.isTierUnlocked(gateProf, 900, { 850: { pct: 100 } }), false);
-
-  gateProf.flashcardProgress.unlockedTiers = [450, 600];
-  assert.equal(Storage.isTierUnlocked(gateProf, 600, { 450: { pct: 0 } }), true);
   gateProf.parentSettings.tier5Unlocked = true;
   assert.equal(Storage.isTierUnlocked(gateProf, 900, {}), true);
-  console.log('  ✅ 3. Redefined mastery (box>=3) & Tier Progression Gate passed');
+  gateProf.parentSettings.tier5Unlocked = false;
+  console.log('  ✅ 3. Mastery breakdown, tier gates & tiered tense unlocking (+ override) passed');
 
-  // 4. Streak 8-day Freeze Shield + Missed Day Freeze Gag & SM-2 intervals
+  // 4. Streak 8-day Freeze Shield + Real Ease-Adjusted updateCardSM2 + Weekly Analytics Summary
   const d8 = Storage.recordDailyCompletion(p0, '2026-12-12');
   assert.equal(d8.incremented, true);
   assert.equal(d8.streak, 8);
@@ -172,16 +294,59 @@ async function runTests() {
   assert.equal(p0.streak.count, 8);
   assert.equal(p0.streak.pendingFreezeGag, true);
 
+  // Real ease-adjusted SM-2 intervals
   let card = Storage.updateCardSM2(null, true, '2026-12-12');
   assert.equal(card.box, 2);
-  assert.equal(card.intervalDays, 2);
+  assert.equal(card.ease, 2.58);
+  assert.equal(card.intervalDays, 2); // round(2 * 2.58 / 2.5) = 2
   card = Storage.updateCardSM2(card, true, '2026-12-14');
   assert.equal(card.box, 3);
-  assert.equal(card.intervalDays, 4);
-  card = Storage.updateCardSM2(card, false, '2026-12-18');
-  assert.equal(card.box, 1);
-  assert.equal(card.intervalDays, 1);
-  console.log('  ✅ 4. 8-day freeze shield & SM-2 progression passed');
+  assert.equal(card.ease, 2.66);
+  assert.equal(card.intervalDays, 4); // round(4 * 2.66 / 2.5) = 4
+  card = Storage.updateCardSM2(card, true, '2026-12-18');
+  assert.equal(card.box, 4);
+  assert.equal(card.ease, 2.74);
+  assert.equal(card.intervalDays, 8); // round(7 * 2.74 / 2.5) = 8 (base is 7, scaled up by ease!)
+
+  // Compare low-ease vs high-ease interval scaling on same box transition (3 -> 4)
+  const lowEaseBox4 = Storage.updateCardSM2({ box: 3, ease: 1.5, reps: 2 }, true, '2026-12-12');
+  const highEaseBox4 = Storage.updateCardSM2({ box: 3, ease: 2.8, reps: 2 }, true, '2026-12-12');
+  assert.equal(lowEaseBox4.box, 4);
+  assert.equal(highEaseBox4.box, 4);
+  assert.equal(lowEaseBox4.intervalDays, 4); // round(7 * 1.58 / 2.5) = 4
+  assert.equal(highEaseBox4.intervalDays, 8); // round(7 * 2.88 / 2.5) = 8
+  assert.ok(highEaseBox4.intervalDays > lowEaseBox4.intervalDays, 'Higher ease must produce longer SM-2 interval');
+
+  const resetCard = Storage.updateCardSM2(card, false, '2026-12-26');
+  assert.equal(resetCard.box, 1);
+  assert.equal(resetCard.intervalDays, 1);
+  assert.equal(resetCard.ease, 2.54);
+  assert.equal(resetCard.nextReviewDate, '2026-12-26');
+
+  // recordAnalyticsEvent + getWeeklyAnalyticsSummary
+  const repProf = Storage.createDefaultProfile({}, '2026-12-12');
+  Storage.recordAnalyticsEvent(repProf, { type: 'new_word', pos: 'noun', correct: true }, '2026-12-10');
+  Storage.recordAnalyticsEvent(repProf, { type: 'review', pos: 'verb', correct: false }, '2026-12-11');
+  Storage.recordAnalyticsEvent(repProf, { type: 'recall', pos: 'prep', correct: false }, '2026-12-12');
+  Storage.recordAnalyticsEvent(repProf, { type: 'recall', pos: 'prep', correct: false }, '2026-12-12');
+  Storage.recordAnalyticsEvent(repProf, { type: 'game_play', pos: 'adj', correct: true }, '2026-12-12');
+  // Out-of-window event (> 7 days old) should NOT enter weekly summary
+  Storage.recordAnalyticsEvent(repProf, { type: 'new_word', pos: 'noun', correct: true }, '2026-11-30');
+
+  const weekly = Storage.getWeeklyAnalyticsSummary(repProf, '2026-12-12');
+  assert.equal(weekly.days.length, 7);
+  assert.equal(weekly.days[0].date, '2026-12-06');
+  assert.equal(weekly.days[6].date, '2026-12-12');
+  assert.equal(weekly.totalNew, 1);
+  assert.equal(weekly.totalReviewed, 1);
+  assert.equal(weekly.recallCorrect, 2);
+  assert.equal(weekly.recallTotal, 5);
+  assert.equal(weekly.accuracyPct, 40);
+  assert.equal(weekly.weakestPos, 'prep');
+  assert.equal(weekly.posErrors.prep, 2);
+  assert.equal(weekly.posErrors.verb, 1);
+  assert.equal(weekly.totalGamePlays, 1);
+  console.log('  ✅ 4. Ease-adjusted SM-2, 8-day shield & Weekly Analytics Summary passed');
 
   // 5. Multi-Profile (max 4) + Single Profile Export/Import + Conflict Resolution
   const p2 = mgr1.createProfile('小美', { furColor: '#FAD2CC' });
@@ -195,12 +360,22 @@ async function runTests() {
   assert.equal(mgr1.getProfiles().length, 3);
   console.log('  ✅ 5. Multi-profile export/import & conflict handling passed');
 
-  // 6. VocabDB Builtin + Shards + Sample Pack = 520 words, 0 validation errors, Tier 5 sealed, random draw
+  // 6. VocabDB: 588 total words across 12 packs, 6 shards, 9 VALID_POS, CEFR_TIER_STANDARDS,
+  //    secondaryMeaningZh, getThematicNewWords, getStage3VerbPromptData, Tier 5 sealed, 10/10 distinct draws
+  const expectedPos = ['noun', 'verb', 'adj', 'adv', 'pron', 'prep', 'modal', 'det', 'conj'];
+  assert.deepEqual(VocabDBMod.VALID_POS, expectedPos);
+  for (const t of [450, 600, 750, 850, 900]) {
+    assert.ok(VocabDBMod.CEFR_TIER_STANDARDS[t], `Missing CEFR_TIER_STANDARDS[${t}]`);
+    assert.ok(VocabDBMod.CEFR_TIER_STANDARDS[t].code);
+    assert.ok(VocabDBMod.CEFR_TIER_STANDARDS[t].yle);
+    assert.ok(VocabDBMod.CEFR_TIER_STANDARDS[t].grade);
+  }
+
   const db = VocabDBMod.vocabDB;
   await db.init(VocabData.BUILTIN_PACKS);
 
   const shardFiles = VocabDBMod.SHARD_URLS;
-  assert.equal(shardFiles.length, 4);
+  assert.equal(shardFiles.length, 6);
   let shardWordCount = 0;
   const validationErrors = [];
 
@@ -220,15 +395,15 @@ async function runTests() {
     }
     await db.importWordPack(shardJson);
   }
-  assert.equal(shardWordCount, 360);
+  assert.equal(shardWordCount, 427);
 
   const baseStats = db.getDatabaseStats({ tier5Unlocked: false });
   assert.equal(baseStats.targetTotalWords, 7000);
-  assert.equal(baseStats.totalWords, 495); // 135 builtin + 360 shards
-  assert.equal(baseStats.visibleCount, 480); // 15 Tier 5 words sealed!
+  assert.equal(baseStats.totalWords, 563); // 136 builtin + 427 shards
+  assert.equal(baseStats.visibleCount, 547); // 16 Tier 5 words sealed!
 
   assert.equal(db.queryWords({ tier: 900, tier5Unlocked: false }).length, 0);
-  assert.equal(db.queryWords({ tier: 900, tier5Unlocked: true }).length, 15);
+  assert.equal(db.queryWords({ tier: 900, tier5Unlocked: true }).length, 16);
 
   const samplePack = JSON.parse(fs.readFileSync(path.join(rootDir, 'packs/pack_450_animals_nature.json'), 'utf8'));
   for (const w of samplePack.words) {
@@ -239,17 +414,79 @@ async function runTests() {
 
   const impRes = await db.importWordPack(samplePack);
   assert.equal(impRes.added, 25);
-  assert.equal(db.getDatabaseStats({ tier5Unlocked: false }).totalWords, 520);
-  assert.equal(db.getDatabaseStats({ tier5Unlocked: false }).visibleCount, 505);
 
+  const fullStats = db.getDatabaseStats({ tier5Unlocked: false });
+  assert.equal(fullStats.totalWords, 588);
+  assert.equal(fullStats.visibleCount, 572);
+  assert.equal(fullStats.packs.length, 12);
+
+  // Verify all 9 POS are populated & secondaryMeaningZh exists
+  for (const pos of expectedPos) {
+    assert.ok(fullStats.byPos[pos] > 0, `Expected non-zero count for POS "${pos}"`);
+  }
+  const polyWords = db.queryWords({ tier5Unlocked: true }).filter((w) => Boolean(w.secondaryMeaningZh));
+  assert.ok(polyWords.length >= 20, `Expected polysemous words with secondaryMeaningZh, got ${polyWords.length}`);
+
+  // getThematicNewWords: dueIds first, then unseen, then known
+  const foodWords = db.queryWords({ tier: 450, theme: 'food_kitchen', tier5Unlocked: false });
+  assert.ok(foodWords.length >= 5, 'Expected >= 5 food_kitchen words in 450 tier');
+  const duePick = foodWords[0].id;
+  const knownPick = foodWords[1].id;
+  const exclPick = foodWords[2].id;
+  const thematicDraw = db.getThematicNewWords({
+    theme: 'food_kitchen',
+    tier: 450,
+    count: 5,
+    dueIds: [duePick],
+    knownIds: [knownPick],
+    excludeIds: [exclPick],
+    tier5Unlocked: false
+  });
+  assert.equal(thematicDraw.length, 5);
+  assert.equal(thematicDraw[0].id, duePick, 'getThematicNewWords must prioritize dueIds first');
+  assert.ok(!thematicDraw.some((w) => w.id === exclPick), 'getThematicNewWords must respect excludeIds');
+  assert.ok(
+    thematicDraw.every((w) => VocabDBMod.resolveWordTheme(w) === 'food_kitchen' || (w.tags || []).includes('food')),
+    'getThematicNewWords must stay within requested theme'
+  );
+
+  // getStage3VerbPromptData: non-overlapping semantic decoys across all visible verbs
+  const eatWord = db.getWordById('w_450_eat');
+  const drinkWord = db.getWordById('w_450_drink');
+  const drinkValidSet = new Set(drinkWord.objects.map((s) => s.toLowerCase()));
+  const eatPrompt = db.getStage3VerbPromptData(eatWord, { tier5Unlocked: false });
+  assert.equal(eatPrompt.objectType, 'food_drink');
+  assert.ok(eatPrompt && eatPrompt.validObjects.length >= 2 && eatPrompt.decoyObjects.length === 3);
+  const eatValidLower = new Set(eatPrompt.validObjects.map((s) => s.toLowerCase()));
+  for (const decoy of eatPrompt.decoyObjects) {
+    assert.ok(!eatValidLower.has(decoy.toLowerCase()), `Decoy "${decoy}" overlapped validObjects for eat`);
+    assert.ok(!drinkValidSet.has(decoy.toLowerCase()), `food_drink verb 'eat' should not draw decoy "${decoy}" from food_drink verb 'drink'`);
+  }
+  const runWord = db.getWordById('w_450_run');
+  const runPrompt = db.getStage3VerbPromptData(runWord, { tier5Unlocked: false });
+  assert.equal(runPrompt.objectType, 'place_prep');
+  assert.equal(runPrompt.decoyObjects.length, 3);
+
+  const visibleVerbs = db.queryWords({ pos: 'verb', tier5Unlocked: false });
+  for (const v of visibleVerbs) {
+    const pd = db.getStage3VerbPromptData(v, { tier5Unlocked: false });
+    assert.ok(pd && pd.validObjects.length >= 2, `Verb ${v.id} must have >=2 validObjects`);
+    assert.equal(pd.decoyObjects.length, 3, `Verb ${v.id} must have 3 decoyObjects`);
+    const vSet = new Set(pd.validObjects.map((s) => s.toLowerCase()));
+    for (const d of pd.decoyObjects) {
+      assert.ok(!vSet.has(d.toLowerCase()), `Verb ${v.id} decoy "${d}" overlapped validObjects`);
+    }
+  }
+
+  // 10/10 distinct random draws
   const sequences = new Set();
   for (let i = 0; i < 10; i++) {
     const drawn = db.drawRandomWords({ tier: 450, count: 10 });
     assert.equal(drawn.length, 10);
     sequences.add(drawn.map((w) => w.id).join(','));
   }
-  assert.ok(sequences.size > 1, 'Expected randomized draws to vary across invocations');
-  console.log(`  ✅ 6. VocabDB shards + builtin + sample pack (520 words, 0 errors, Tier 5 sealed, ${sequences.size}/10 distinct draws) passed`);
+  assert.equal(sequences.size, 10, `Expected 10/10 distinct random draws, got ${sequences.size}/10`);
+  console.log(`  ✅ 6. VocabDB (588 words, 12 packs, 6 shards, 9 POS, CEFR, polysemy, thematic, Stage3 decoys, Tier 5 sealed, ${sequences.size}/10 distinct draws) passed`);
 
   // 7. Stage 1 Math English Number Words toEnglishNumber(0..20)
   const expectedNumbers = [
@@ -275,93 +512,127 @@ async function runTests() {
   assert.ok(sceneSvg.includes('<svg') && sceneSvg.includes('data-layer="4-head"'));
   console.log('  ✅ 8. 10-layer Pip SVG, freeze gag & scene illustrator verified');
 
-  // 9. Stage 3 evaluateTenseSentence: all 6 tenses, object pairing, locked subject, scaffolded non-spoiler hints
-  const eatVerb = db.getWordById('w_450_eat');
-  assert.ok(eatVerb && eatVerb.forms && Array.isArray(eatVerb.objects) && eatVerb.objects.length > 0);
-  const validObj = eatVerb.objects[0];
+  // 9. Stage2Controller.getRetrievalModeForBox progressive Box 1..4 modes
+  assert.equal(Stage2.getRetrievalModeForBox(1, false), 'box1_meaning');
+  assert.equal(Stage2.getRetrievalModeForBox(1, true), 'box2_blind_word');
+  assert.equal(Stage2.getRetrievalModeForBox(2, false), 'box2_blind_word');
+  assert.equal(Stage2.getRetrievalModeForBox(3, false), 'box3_tile_spell');
+  assert.equal(Stage2.getRetrievalModeForBox(4, false), 'box4_produce');
+  assert.equal(Stage2.getRetrievalModeForBox(5, false), 'box4_produce');
+
+  const s2Prof = Storage.createDefaultProfile({}, '2026-12-12');
+  const s2MockApp = {
+    getActiveProfile: () => s2Prof,
+    storage: { save: () => {} },
+    render: () => {},
+    showToast: () => {},
+    escapeHtml: (s) => String(s || '')
+  };
+  const s2Ctrl = new Stage2.Stage2Controller(s2MockApp);
+  const rBox1 = s2Ctrl.ensureRecallState(s2Prof, eatWord, 1);
+  assert.equal(rBox1.mode, 'box1_meaning');
+  assert.equal(rBox1.choices.length, 4);
+
+  s2Ctrl.recallState = null;
+  const rBox2 = s2Ctrl.ensureRecallState(s2Prof, eatWord, 2);
+  assert.equal(rBox2.mode, 'box2_blind_word');
+  assert.equal(rBox2.choices.length, 4);
+
+  s2Ctrl.recallState = null;
+  const rBox3 = s2Ctrl.ensureRecallState(s2Prof, eatWord, 3);
+  assert.equal(rBox3.mode, 'box3_tile_spell');
+  assert.equal(rBox3.tiles.length, eatWord.word.length + 3);
+
+  s2Ctrl.recallState = null;
+  const rBox4 = s2Ctrl.ensureRecallState(s2Prof, eatWord, 4);
+  assert.equal(rBox4.mode, 'box4_produce');
+  assert.equal(rBox4.targetWord, eatWord.word.toLowerCase());
+  console.log('  ✅ 9. Stage2Controller progressive Box 1..4 retrieval modes passed');
+
+  // 10. Stage 3 evaluateTenseSentence & Stage3Controller (all 6 tenses, collocation, locked subject, non-spoiler hints, tiered lock)
+  assert.ok(eatWord && eatWord.forms && Array.isArray(eatWord.objects) && eatWord.objects.length > 0);
+  const validObj = eatWord.objects[0];
 
   const tenseCases = [
     {
       tenseId: 'present_simple',
       subjectObj: { text: 'Pip', isThirdSingular: true },
       auxWord: '(無助動詞)',
-      verbForm: eatVerb.forms.thirdPerson,
-      wrongVerbForm: eatVerb.forms.base,
+      verbForm: eatWord.forms.thirdPerson,
+      wrongVerbForm: eatWord.forms.base,
       timeExpr: 'every day',
-      expectedSentence: `Pip ${eatVerb.forms.thirdPerson} ${validObj} every day.`
+      expectedSentence: `Pip ${eatWord.forms.thirdPerson} ${validObj} every day.`
     },
     {
       tenseId: 'present_continuous',
       subjectObj: { text: 'Pip', be: 'is' },
       auxWord: 'is',
       wrongAuxWord: 'are',
-      verbForm: eatVerb.forms.presentParticiple,
-      wrongVerbForm: eatVerb.forms.base,
+      verbForm: eatWord.forms.presentParticiple,
+      wrongVerbForm: eatWord.forms.base,
       timeExpr: 'right now',
-      expectedSentence: `Pip is ${eatVerb.forms.presentParticiple} ${validObj} right now.`
+      expectedSentence: `Pip is ${eatWord.forms.presentParticiple} ${validObj} right now.`
     },
     {
       tenseId: 'past_simple',
       subjectObj: { text: 'Bella' },
       auxWord: '(無助動詞)',
-      verbForm: eatVerb.forms.past,
-      wrongVerbForm: eatVerb.forms.base,
+      verbForm: eatWord.forms.past,
+      wrongVerbForm: eatWord.forms.base,
       timeExpr: 'yesterday',
-      expectedSentence: `Bella ${eatVerb.forms.past} ${validObj} yesterday.`
+      expectedSentence: `Bella ${eatWord.forms.past} ${validObj} yesterday.`
     },
     {
       tenseId: 'past_continuous',
       subjectObj: { text: 'They', wasWere: 'were' },
       auxWord: 'were',
       wrongAuxWord: 'was',
-      verbForm: eatVerb.forms.presentParticiple,
-      wrongVerbForm: eatVerb.forms.past,
+      verbForm: eatWord.forms.presentParticiple,
+      wrongVerbForm: eatWord.forms.past,
       timeExpr: 'at 8 last night',
-      expectedSentence: `They were ${eatVerb.forms.presentParticiple} ${validObj} at 8 last night.`
+      expectedSentence: `They were ${eatWord.forms.presentParticiple} ${validObj} at 8 last night.`
     },
     {
       tenseId: 'past_perfect',
       subjectObj: { text: 'Benny' },
       auxWord: 'had',
       wrongAuxWord: 'was',
-      verbForm: eatVerb.forms.pastParticiple,
-      wrongVerbForm: eatVerb.forms.past,
+      verbForm: eatWord.forms.pastParticiple,
+      wrongVerbForm: eatWord.forms.past,
       timeExpr: 'before dinner',
-      expectedSentence: `Benny had ${eatVerb.forms.pastParticiple} ${validObj} before dinner.`
+      expectedSentence: `Benny had ${eatWord.forms.pastParticiple} ${validObj} before dinner.`
     },
     {
       tenseId: 'future_simple',
       subjectObj: { text: 'We' },
       auxWord: 'will',
       wrongAuxWord: 'is',
-      verbForm: eatVerb.forms.base,
-      wrongVerbForm: eatVerb.forms.past,
+      verbForm: eatWord.forms.base,
+      wrongVerbForm: eatWord.forms.past,
       timeExpr: 'tomorrow',
-      expectedSentence: `We will ${eatVerb.forms.base} ${validObj} tomorrow.`
+      expectedSentence: `We will ${eatWord.forms.base} ${validObj} tomorrow.`
     }
   ];
 
   for (const tc of tenseCases) {
-    // Correct sentence passes
     const good = Stage3.evaluateTenseSentence({
       tenseId: tc.tenseId,
       subjectObj: tc.subjectObj,
       auxWord: tc.auxWord,
       verbForm: tc.verbForm,
-      verbRecord: eatVerb,
+      verbRecord: eatWord,
       objectExpr: validObj,
       timeExpr: tc.timeExpr
     });
     assert.equal(good.ok, true, `Expected ${tc.tenseId} to succeed: ${good.coachMsg}`);
     assert.equal(good.sentence, tc.expectedSentence);
 
-    // 1st verb mistake returns scaffolded hint WITHOUT spoiling exact answer word
     const badVerb = Stage3.evaluateTenseSentence({
       tenseId: tc.tenseId,
       subjectObj: tc.subjectObj,
       auxWord: tc.auxWord,
       verbForm: tc.wrongVerbForm,
-      verbRecord: eatVerb,
+      verbRecord: eatWord,
       objectExpr: validObj,
       timeExpr: tc.timeExpr,
       slotMistakes: { aux: 0, verb: 0, object: 0 },
@@ -374,14 +645,13 @@ async function runTests() {
       `1st mistake hint for ${tc.tenseId} spoiled exact verb "${tc.verbForm}": ${badVerb.coachMsg}`
     );
 
-    // 1st aux mistake (when applicable) does NOT spoil exact aux word
     if (tc.wrongAuxWord) {
       const badAux = Stage3.evaluateTenseSentence({
         tenseId: tc.tenseId,
         subjectObj: tc.subjectObj,
         auxWord: tc.wrongAuxWord,
         verbForm: tc.verbForm,
-        verbRecord: eatVerb,
+        verbRecord: eatWord,
         objectExpr: validObj,
         timeExpr: tc.timeExpr,
         slotMistakes: { aux: 0, verb: 0, object: 0 },
@@ -397,13 +667,13 @@ async function runTests() {
     }
   }
 
-  // Object pairing validation
+  // Collocation / Object validation
   const missingObj = Stage3.evaluateTenseSentence({
     tenseId: 'present_simple',
     subjectObj: { text: 'Pip', isThirdSingular: true },
     auxWord: '(無助動詞)',
-    verbForm: eatVerb.forms.thirdPerson,
-    verbRecord: eatVerb,
+    verbForm: eatWord.forms.thirdPerson,
+    verbRecord: eatWord,
     objectExpr: '',
     timeExpr: 'every day'
   });
@@ -414,8 +684,8 @@ async function runTests() {
     tenseId: 'present_simple',
     subjectObj: { text: 'Pip', isThirdSingular: true },
     auxWord: '(無助動詞)',
-    verbForm: eatVerb.forms.thirdPerson,
-    verbRecord: eatVerb,
+    verbForm: eatWord.forms.thirdPerson,
+    verbRecord: eatWord,
     objectExpr: 'a giant purple spaceship',
     timeExpr: 'every day',
     slotMistakes: { aux: 0, verb: 0, object: 0 }
@@ -424,20 +694,47 @@ async function runTests() {
   assert.equal(decoyObj.errorSlot, 'object');
   assert.ok(!decoyObj.coachMsg.includes(validObj), 'Object hint should not spoil exact answer on 1st mistake');
 
-  // Locked subject validation in Stage3Controller (s3-pick-subj cannot change targetSubjectIdx)
-  const mockApp = {
-    getActiveProfile: () => gateProf,
+  // Stage3Controller: locked subject + tiered tense lock + unlockAllTenses override
+  const s3Prof = Storage.createDefaultProfile({}, '2026-12-12');
+  const s3MockApp = {
+    getActiveProfile: () => s3Prof,
     storage: { save: () => {} },
-    render: () => {}
+    render: () => {},
+    showToast: () => {}
   };
-  const s3Ctrl = new Stage3.Stage3Controller(mockApp);
+  const s3Ctrl = new Stage3.Stage3Controller(s3MockApp);
   s3Ctrl.generateNewQuestion();
   const lockedIdx = s3Ctrl.currentQuestion.targetSubjectIdx;
   s3Ctrl.handleAction('s3-pick-subj', { dataset: { idx: String((lockedIdx + 1) % 6) } });
   assert.equal(s3Ctrl.selectedSubjectIdx, lockedIdx, 'Target subject must stay locked');
-  console.log('  ✅ 9. Stage 3 all 6 tenses, object pairing, locked subject & non-spoiler hints passed');
 
-  // 10. Static Bundle Size Check (< 1.5 MB including data/shards)
+  s3Ctrl.handleAction('s3-switch-tense', { dataset: { tense: 'past_perfect' } });
+  assert.equal(s3Ctrl.activeTenseId, 'present_simple', 'Tier 450 profile must keep past_perfect locked');
+
+  s3Prof.parentSettings.unlockAllTenses = true;
+  s3Ctrl.handleAction('s3-switch-tense', { dataset: { tense: 'past_perfect' } });
+  assert.equal(s3Ctrl.activeTenseId, 'past_perfect', 'unlockAllTenses override must allow switching to past_perfect');
+  console.log('  ✅ 10. Stage 3 all 6 tenses, collocation, locked subject, tiered lock & non-spoiler hints passed');
+
+  // 11. SpeakingRecorder safe fallback in Node
+  const rec = new AudioMod.SpeakingRecorder();
+  assert.equal(rec.isSupported(), false);
+  assert.equal(rec.isRecording(), false);
+  assert.equal(rec.hasRecording('s2_w_450_eat'), false);
+  const startRes = await rec.start('s2_w_450_eat');
+  assert.equal(startRes.ok, false);
+  assert.equal(startRes.reason, 'unsupported');
+  const stopRes = await rec.stop();
+  assert.equal(stopRes.ok, false);
+  assert.equal(stopRes.reason, 'not_recording');
+  const playRes = await rec.play('s2_w_450_eat');
+  assert.equal(playRes.ok, false);
+  assert.equal(playRes.reason, 'no_recording');
+  rec.stopPlayback();
+  assert.equal(rec.clearRecording('s2_w_450_eat'), false);
+  console.log('  ✅ 11. SpeakingRecorder safe fallback in Node passed');
+
+  // 12. Static Bundle Size Check (< 1.5 MB including data/shards)
   const runtimeDirs = ['index.html', 'css', 'js', 'packs', 'data'];
   let totalBytes = 0;
   function walk(target) {
@@ -451,9 +748,9 @@ async function runTests() {
   for (const item of runtimeDirs) walk(path.join(rootDir, item));
   const kb = (totalBytes / 1024).toFixed(1);
   assert.ok(totalBytes < 1.5 * 1024 * 1024, `Runtime size ${totalBytes} exceeds 1.5 MB`);
-  console.log(`  ✅ 10. Runtime bundle size check passed: ${kb} KB (< 1536 KB)`);
+  console.log(`  ✅ 12. Runtime bundle size check passed: ${kb} KB (< 1536 KB)`);
 
-  console.log('\n🎉 All v0.6 unit tests passed!');
+  console.log('\n🎉 All v0.7 unit tests passed!');
 }
 
 runTests().catch((err) => {

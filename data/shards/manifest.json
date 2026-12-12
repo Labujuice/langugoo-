@@ -12,12 +12,28 @@
       "url": "data/shards/shard_450_daily.json"
     },
     {
+      "packId": "shard_450_function_words_v1",
+      "title": "450 分核心功能詞包 (Starter Function Words Shard)",
+      "tier": 450,
+      "version": "1.0.0",
+      "wordCount": 42,
+      "url": "data/shards/shard_450_function_words.json"
+    },
+    {
       "packId": "shard_600_life_v1",
       "title": "600 分生活探索擴充包 (Explorer Life Shard)",
       "tier": 600,
       "version": "1.0.0",
       "wordCount": 90,
       "url": "data/shards/shard_600_life.json"
+    },
+    {
+      "packId": "shard_600_function_words_v1",
+      "title": "600 分進階功能詞包 (Explorer Function Words Shard)",
+      "tier": 600,
+      "version": "1.0.0",
+      "wordCount": 25,
+      "url": "data/shards/shard_600_function_words.json"
     },
     {
       "packId": "shard_750_world_v1",

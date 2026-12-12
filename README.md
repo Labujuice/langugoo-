@@ -1,47 +1,62 @@
 # Langugoo — Play, Collect, Master English! 🐭🧀
 
-> **版本里程碑**：`v0.3.0-alpha`（Milestone 1 — 30% 首次上線初版）
-> **目標受眾**：6–12 歲國小學童與家長
-> **核心定位**：零後端純前端 SPA、離線優先（Offline-First）、1280×720 無捲軸自適應視窗、永續本地端記憶與 IndexedDB 詞彙資料庫
+> **版本里程碑**：`v0.7.0`（Milestone 2.5 — QA 修復與 30 年英語教育專家評鑑升級版）
+> **目標受眾**：6–12 歲國小學童與家長（支援 `junior` 6–8 歲 ／ `senior` 9–12 歲雙齡層模式）
+> **核心定位**：零後端純前端 SPA、離線優先（Offline-First）、桌機 1280×720 無捲軸自適應舞台 ＋ `<700px` 手機直式排版、永續本地端記憶與 IndexedDB 詞彙資料庫
+
+---
+
+## CEFR / Cambridge YLE / 臺灣課綱分級對照表
+
+| Langugoo 分級 | 稱號 | CEFR 等級 | Cambridge YLE / 檢定對齊 | 臺灣學齡對應 | 詞彙與文法核心重點 |
+| --- | --- | --- | --- | --- | --- |
+| **450** | Starter | `Pre-A1` | Cambridge YLE Starters | 國小 1–3 年級啟蒙 | 高頻具象名詞、基礎動作、顏色數字、現在簡單式與 40 核心功能詞 |
+| **600** | Explorer | `A1` | Cambridge YLE Movers | 國小 3–5 年級應用 | 校園生活、天氣交通、情緒感受、現在進行/過去簡單式與 +25 功能詞 |
+| **750** | Builder | `A1+ ~ A2` | Cambridge YLE Flyers | 國小高年級～國一銜接 | 探索科學、時間行程、複合句連接詞、未來/過去進行式與常見多義詞 |
+| **850** | Champion | `A2+ ~ B1 基礎` | 國中會考 / GEPT 初級 | 國小資優～國中進階 | 因果邏輯、品格抽象詞、科學探索、過去完成式（精熟 80% 授予畢業皇冠） |
+| **900+** | Business | `B2 ~ C1` | 成人商務進階 | 國中以上選修封存庫 | 金融法務與商務字彙（兒童模式預設封存，須經家長安全門解鎖） |
 
 ---
 
 ## 專案亮點架構
 
-1. **零捲軸全螢幕縮放舞台 (`1280×720`)**：透過 `ResizeObserver` 即時計算視窗縮放比例並置中渲染，任何桌機／平板／手機螢幕皆無捲軸。
-2. **永續存檔引擎 (`langugoo_persistent_data`, Schema v5)**：支援 `v1 → v5` 無損遷移管線、Deep-Merge Hydration、最多 4 個獨立兒童檔案、單檔／全站 JSON 匯出與衝突合併匯入。
-3. **7,000 字目標詞彙資料庫 (`VocabDB` / IndexedDB)**：
-   - 嚴格遵守 4 大列管造冊規範（`w_{tier}_{word}`、詞性與動詞四態、字義關聯插畫指令、雙語情境例句）。
-   - 分階光譜：`450`（Starter）➔ `600`（Explorer）➔ `750`（Builder）➔ `850`（Champion 畢業皇冠），預設封存 `900+` 成人商務字庫。
-   - **真隨機出字引擎**：所有抽卡與測驗皆使用 `crypto.getRandomValues` Fisher-Yates 洗牌演算法，絕不照固定順序出題。
-   - 支援熱插拔 JSON 字庫擴充包匯入，向最終 7,000 字資料庫規模邁進。
-4. **雙引擎激勵與三階段學習閉環**：
-   - Pip 10 層 Z-Index 動態 SVG 紙娃娃（7 大特徵首次免費捏臉 + 150 金幣整容券 + 即時服飾穿戴）＋ 4 位動物夥伴（Leo, Ollie, Benny, Bella）。
-   - 每日打卡連勝火焰 ＋ 連勝 8 天凍結護盾 ＋ 斷簽「臉色發青流鼻涕發抖」搞笑解凍動畫。
-   - 雙貨幣：每日星星（0/5 貼紙盲盒與 4 大場景畫布佈置）＋ 起司金幣（商店裝扮）。
-5. **零重型外部資產 & 合成音效**：全站 SVG + Unicode 向量美術 + 原生 `AudioContext` 八音盒 BGM／音效合成 + `ITTSProvider` 可抽換語音介面。
+1. **跨裝置自適應舞台 (`1280×720` + `<700px` 手機直式)**：桌機／平板透過 `ResizeObserver` 維持 `1280×720` 零捲軸等比縮放；手機直式（`<700px`）自動切換單欄可讀排版（字體 `>=15px`、觸控目標 `>=44px`、零水平溢出）。
+2. **永續存檔與學習分析引擎 (`langugoo_persistent_data`, Schema v6 相容擴充)**：
+   - 支援 `v1 → v6` 無損遷移管線、Deep-Merge Hydration、最多 4 個獨立兒童檔案、單檔／全站 JSON 匯出匯入與 `sessionStorage` 學習中途重整續玩恢復。
+   - **防刷經濟與 8 項每日任務**：每項學習活動每日首輪可領取金幣＋星星（之後轉為自由練習不重複發幣），搭配 Combo XP 連擊倍率與家長學習成效週報（7 日學習趨勢、正確率與最弱詞性診斷）。
+3. **7,000 字目標詞彙資料庫 (`VocabDB` / IndexedDB + `data/shards/`)**：
+   - 嚴格遵守 4 大列管造冊規範（`w_{tier}_{word}`、9 大詞性與動詞四態＋自然 `objects` 搭配詞、字義關聯插畫指令、雙語情境例句與多義字 `secondaryMeaningZh`）。
+   - 內建核心種子詞庫 ＋ 6 個模組化 JSON 分片（含 65 個核心功能詞）＋ 擴充包達 **585 字**，總靜態包維持 `< 1.5 MB`。
+   - **真隨機出字引擎**：所有抽卡與測驗皆使用 `crypto.getRandomValues` 無偏差 Fisher-Yates 洗牌演算法。
+4. **適性定級與三階段閉環教學**：
+   - **12 題 POS-Clean 自適應定級測驗**：同詞性誘答選項、無詞性標籤洩漏，精準配對起始級別。
+   - **階段一（六大感官樂園）**：聽音拼字（含干擾字母與 Phonics `0.72x` 慢速）、零劇透記憶翻牌、英文數詞數理邏輯、Canvas 軌跡描寫、1P vs 2P 雙人對戰、句子聽力理解（`🎧 聽句選圖`）。
+   - **階段二（黃金單字卡 × Box 分層提取）**：`box 1` 認義 ➔ `box 2` 盲聽圖選字 ➔ `box 3` 拼寫 ➔ `box 4+` 中翻英產出、真實 Ease 調整 SM-2 間隔、同輪錯題立即回流、主題式新字導入與 850 達人皇冠。
+   - **階段三（六大時態積木工坊）**：依分級漸進解鎖時態（亦支援家長一鍵全開）、鎖定目標主詞、SVO/SVC 受詞補語積木與兩段式不爆雷文法教練。
+5. **零重型外部資產、合成音效與口說跟讀 (`SpeakingRecorder`)**：全站 SVG 向量美術 + 原生 `AudioContext` 八音盒 BGM／音效合成 + `ITTSProvider` 語音介面 + `MediaRecorder` 口說跟讀錄音與即時回放。
 
 ---
 
 ## 目錄結構
 
-- `index.html` — 主應用容器與無捲軸舞台
-- `css/styles.css` — 繪本童趣視覺設計系統與動畫
-- `js/storage.js` — Schema v5、v1–v5 遷移、4 檔案管理、JSON 匯出匯入
-- `js/audio.js` — Web Audio 合成器 + `ITTSProvider` / `WebSpeechProvider`
+- `index.html` — 主應用容器與無捲軸舞台（`?v=0.7.0`）
+- `css/styles.css` — 繪本童趣視覺設計系統、動畫與手機直式響應式樣式
+- `js/storage.js` — Schema v6 相容遷移、8 項每日獎勵、7 日學習週報分析、真實 Ease 調整 SM-2、分階時態鎖與備份轉移
+- `js/audio.js` — Web Audio 合成器、`ITTSProvider` / `WebSpeechProvider` (`0.72x` Phonics) 與 `SpeakingRecorder` 跟讀錄音
 - `js/avatar.js` — Pip 10 層紙娃娃、夥伴軍團、8 天凍結發抖動畫
-- `js/vocab_db.js` — IndexedDB (`langugoo_vocab_db`) 與真隨機抽字引擎
-- `js/vocab_data.js` — 核心種子詞庫資料（含 450/600/750/850 與封存 900+）
+- `js/vocab_db.js` — IndexedDB (`langugoo_vocab_db`)、CEFR 分級標準、9 大詞性驗證、分片載入與真隨機抽字引擎
+- `js/vocab_data.js` — 核心種子詞庫資料（含 450/600/750/850、封存 900+、多義詞與全動詞 `objects`）
+- `data/shards/` — 模組化分片 JSON（`daily`, `life`, `world`, `master`, `450_function_words`, `600_function_words` + `manifest.json`）
 - `js/scene_illustrator.js` — 字義直接關聯動態 SVG 卡通場景繪圖引擎
-- `js/stage1_games.js` — 階段一：拼字挑戰、記憶翻牌、數理邏輯（預留描寫與雙人對戰）
-- `js/stage2_flashcards.js` — 階段二：黃金分階單字卡、SM-2 記憶箱、850 達人皇冠
-- `js/stage3_tenses.js` — 階段三：時態積木拼組工坊與即時文法教練
-- `js/lobby_and_parent.js` — 家族切換、大廳、盲盒場景畫布、起司商店、家長安全門與字庫 DB 控制台
-- `js/app.js` — 舞台縮放引擎、啟動生命週期、螢幕時間計時器
-- `vocabulary_registry.md` — 完整核心列管單字總冊（由資料庫腳本同步驗證）
+- `js/stage1_games.js` — 階段一：拼字、記憶翻牌、英文數理邏輯、軌跡描寫、雙人對戰、句子聽力理解
+- `js/stage2_flashcards.js` — 階段二：黃金分階單字卡、Box 1–4+ 分層回想、SM-2 記憶箱、跟讀錄音、850 達人皇冠
+- `js/stage3_tenses.js` — 階段三：分階六大時態積木拼組工坊、受詞搭配與不爆雷文法教練
+- `js/lobby_and_parent.js` — 家族切換、12 題自適應定級、大廳每日任務、商店盲盒、家長安全門、週報分析與字庫控制台
+- `js/app.js` — 舞台縮放引擎、`sessionStorage` 重整續玩恢復、啟動生命週期與螢幕時間計時器
+- `vocabulary_registry.md` — 完整核心列管單字總冊（含 CEFR 對照表，由資料庫腳本同步驗證）
 - `packs/` — 熱插拔 JSON 字庫擴充包範例
-- `scripts/vocab_db_tool.mjs` — 字庫列管驗證與統計 CLI 工具
-- `tests/` — 單元測試與 Playwright 實機 E2E 驗收測試
+- `scripts/vocab_db_tool.mjs` — 字庫列管驗證、統計與總冊生成 CLI 工具
+- `tests/` — Node 單元測試與 Playwright 實機 E2E 驗收測試
 
 ---
 
