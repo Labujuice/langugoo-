@@ -468,7 +468,7 @@ async function runTests() {
   assert.equal(runPrompt.decoyObjects.length, 3);
 
   const prepRe = /^(in|on|at|to|for|with|under|over|around|across|along|into|from|up|out|onto|through|near|beside|towards?|by|about|against|after|before)\b/i;
-  const advRe = /^(happily|carefully|softly|loudly|quietly|well|fast|hard|slowly|easily|quickly|brightly|warmly|sweetly|early|late|together|alone|home|away|back|here|there|every\s+day|every\s+morning|every\s+night)\b/i;
+  const advRe = /^(happily|carefully|softly|loudly|quietly|well|fast|hard|slowly|easily|quickly|brightly|warmly|sweetly|clearly|patiently|early|late|together|alone|home|away|back|here|there|every\s+day|every\s+morning|every\s+night)\b/i;
   const visibleVerbs = db.queryWords({ pos: 'verb', tier5Unlocked: false });
   for (const v of visibleVerbs) {
     const pd = db.getStage3VerbPromptData(v, { tier5Unlocked: false });
@@ -749,7 +749,6 @@ async function runTests() {
   );
 
   // Verify Stage 3 mistakeIds weighting & recording (>= 2 mistakes)
-  s3Prof.activeTenseId = 'present_simple';
   s3Ctrl.activeTenseId = 'present_simple';
   s3Prof.parentSettings.unlockAllTenses = false;
   s3Prof.flashcardProgress.mistakeIds = ['w_450_eat'];

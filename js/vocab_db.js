@@ -171,7 +171,7 @@
   }
 
   const INTRANSITIVE_PREP_RE = /^(in|on|at|to|for|with|under|over|around|across|along|into|from|up|out|onto|through|near|beside|towards?|by|about|against|after|before)\b/i;
-  const ADVERB_ONLY_RE = /^(happily|carefully|softly|loudly|quietly|well|fast|hard|slowly|easily|quickly|brightly|warmly|sweetly|early|late|together|alone|home|away|back|here|there|every\s+day|every\s+morning|every\s+night)\b/i;
+  const ADVERB_ONLY_RE = /^(happily|carefully|softly|loudly|quietly|well|fast|hard|slowly|easily|quickly|brightly|warmly|sweetly|clearly|patiently|early|late|together|alone|home|away|back|here|there|every\s+day|every\s+morning|every\s+night)\b/i;
   const GENERIC_PHRASE_RE = /^(happily|carefully|softly|loudly|quietly|every day|with happy friends|with best friends|with good friends|at home|in class)$/i;
 
   function inferVerbObjectType(verbRecord) {
