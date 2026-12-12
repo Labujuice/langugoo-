@@ -170,7 +170,8 @@
     return { valid: errors.length === 0, errors };
   }
 
-  const INTRANSITIVE_PREP_RE = /^(in|on|at|to|for|with|under|over|around|across|along|into|from|up|out|onto|through|near|beside|towards?)\b/i;
+  const INTRANSITIVE_PREP_RE = /^(in|on|at|to|for|with|under|over|around|across|along|into|from|up|out|onto|through|near|beside|towards?|by|about|against|after|before)\b/i;
+  const ADVERB_ONLY_RE = /^(happily|carefully|softly|loudly|quietly|well|fast|hard|slowly|easily|quickly|brightly|warmly|sweetly|early|late|together|alone|home|away|back|here|there|every\s+day|every\s+morning|every\s+night)\b/i;
   const GENERIC_PHRASE_RE = /^(happily|carefully|softly|loudly|quietly|every day|with happy friends|with best friends|with good friends|at home|in class)$/i;
 
   function inferVerbObjectType(verbRecord) {
@@ -199,6 +200,12 @@
     animal: ['a picture book', 'the math puzzle', 'on the guitar'],
     general_object: ['a glass of cold milk', 'a picture book', 'across the green park']
   };
+  const FALLBACK_CONCRETE_NP_OBJECTS = [
+    'warm cheese pizza',
+    'a glass of cold milk',
+    'the broken bicycle wheel',
+    'a picture book'
+  ];
 
   function getStage3VerbPromptData(verbRecord, poolOrOpts = null) {
     if (!verbRecord || verbRecord.pos !== 'verb') {
@@ -210,6 +217,11 @@
       : ['to the music', 'in the park', 'every morning'];
     const validObjects = objects.length > 0 ? objects : ['to the music', 'in the park', 'every morning'];
     const objectType = inferVerbObjectType(verbRecord);
+    const hasPrepOrAdverb = validObjects.some((o) => {
+      const trimmed = String(o).trim();
+      return INTRANSITIVE_PREP_RE.test(trimmed) || ADVERB_ONLY_RE.test(trimmed);
+    });
+    const avoidPrepOrAdverb = objectType === 'place_prep' || hasPrepOrAdverb;
     const validSet = new Set(validObjects.map((o) => o.toLowerCase()));
 
     const pool = Array.isArray(poolOrOpts)
@@ -228,8 +240,8 @@
         if (!clean) continue;
         if (validSet.has(clean.toLowerCase())) continue;
         if (GENERIC_PHRASE_RE.test(clean)) continue;
-        // Avoid prepositional overlap for intransitive verbs
-        if (objectType === 'place_prep' && INTRANSITIVE_PREP_RE.test(clean)) continue;
+        // Avoid prepositional/adverbial overlap for intransitive or mixed verbs
+        if (avoidPrepOrAdverb && (INTRANSITIVE_PREP_RE.test(clean) || ADVERB_ONLY_RE.test(clean))) continue;
         if (!decoyObjects.includes(clean)) {
           decoyObjects.push(clean);
           break; // draw from different verbs
@@ -241,8 +253,17 @@
     const fallbackList = FALLBACK_CLASH_OBJECTS[objectType] || FALLBACK_CLASH_OBJECTS.general_object;
     for (const fb of fallbackList) {
       if (decoyObjects.length >= 3) break;
+      if (avoidPrepOrAdverb && (INTRANSITIVE_PREP_RE.test(fb) || ADVERB_ONLY_RE.test(fb))) continue;
       if (!validSet.has(fb.toLowerCase()) && !decoyObjects.includes(fb)) {
         decoyObjects.push(fb);
+      }
+    }
+    if (avoidPrepOrAdverb && decoyObjects.length < 3) {
+      for (const fb of FALLBACK_CONCRETE_NP_OBJECTS) {
+        if (decoyObjects.length >= 3) break;
+        if (!validSet.has(fb.toLowerCase()) && !decoyObjects.includes(fb)) {
+          decoyObjects.push(fb);
+        }
       }
     }
 

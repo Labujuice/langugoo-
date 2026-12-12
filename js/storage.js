@@ -181,6 +181,7 @@
       },
       stage1Progress: {
         spelling: { played: 0, bestScore: 0, stars: 0 },
+        listening: { played: 0, bestScore: 0, stars: 0 },
         memory: { played: 0, bestMoves: null, stars: 0 },
         math: { played: 0, bestScore: 0, stars: 0 },
         tracing: { played: 0, completedLetters: [] },

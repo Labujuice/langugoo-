@@ -467,14 +467,39 @@ async function runTests() {
   assert.equal(runPrompt.objectType, 'place_prep');
   assert.equal(runPrompt.decoyObjects.length, 3);
 
+  const prepRe = /^(in|on|at|to|for|with|under|over|around|across|along|into|from|up|out|onto|through|near|beside|towards?|by|about|against|after|before)\b/i;
+  const advRe = /^(happily|carefully|softly|loudly|quietly|well|fast|hard|slowly|easily|quickly|brightly|warmly|sweetly|early|late|together|alone|home|away|back|here|there|every\s+day|every\s+morning|every\s+night)\b/i;
   const visibleVerbs = db.queryWords({ pos: 'verb', tier5Unlocked: false });
   for (const v of visibleVerbs) {
     const pd = db.getStage3VerbPromptData(v, { tier5Unlocked: false });
     assert.ok(pd && pd.validObjects.length >= 2, `Verb ${v.id} must have >=2 validObjects`);
     assert.equal(pd.decoyObjects.length, 3, `Verb ${v.id} must have 3 decoyObjects`);
     const vSet = new Set(pd.validObjects.map((s) => s.toLowerCase()));
+    const hasPrepOrAdv = pd.validObjects.some((s) => prepRe.test(String(s).trim()) || advRe.test(String(s).trim()));
     for (const d of pd.decoyObjects) {
       assert.ok(!vSet.has(d.toLowerCase()), `Verb ${v.id} decoy "${d}" overlapped validObjects`);
+      if (pd.objectType === 'place_prep' || hasPrepOrAdv) {
+        assert.ok(
+          !prepRe.test(String(d).trim()) && !advRe.test(String(d).trim()),
+          `Mixed/intransitive verb ${v.id} must not get prep/adverb decoy "${d}"`
+        );
+      }
+    }
+  }
+  const checkedMixedIds = [
+    'w_450_smile', 'w_450_talk', 'w_450_speak', 'w_450_listen',
+    'w_750_travel', 'w_450_come', 'w_850_balance', 'w_850_adapt'
+  ];
+  for (const vid of checkedMixedIds) {
+    const v = db.getWordById(vid);
+    assert.ok(v, `Expected verb ${vid} in VocabDB`);
+    const pd = db.getStage3VerbPromptData(v, { tier5Unlocked: false });
+    assert.equal(pd.decoyObjects.length, 3, `Verb ${vid} must have 3 decoyObjects`);
+    for (const d of pd.decoyObjects) {
+      assert.ok(
+        !prepRe.test(String(d).trim()) && !advRe.test(String(d).trim()),
+        `Verb ${vid} must not receive prep/adverb decoy "${d}"`
+      );
     }
   }
 
@@ -714,7 +739,51 @@ async function runTests() {
   s3Prof.parentSettings.unlockAllTenses = true;
   s3Ctrl.handleAction('s3-switch-tense', { dataset: { tense: 'past_perfect' } });
   assert.equal(s3Ctrl.activeTenseId, 'past_perfect', 'unlockAllTenses override must allow switching to past_perfect');
-  console.log('  ✅ 10. Stage 3 all 6 tenses, collocation, locked subject, tiered lock & non-spoiler hints passed');
+
+  // Verify stage1Progress.listening default schema
+  const freshProf = Storage.createDefaultProfile({}, '2026-12-12');
+  assert.deepEqual(
+    freshProf.stage1Progress.listening,
+    { played: 0, bestScore: 0, stars: 0 },
+    'createDefaultProfile().stage1Progress.listening must be initialized'
+  );
+
+  // Verify Stage 3 mistakeIds weighting & recording (>= 2 mistakes)
+  s3Prof.activeTenseId = 'present_simple';
+  s3Ctrl.activeTenseId = 'present_simple';
+  s3Prof.parentSettings.unlockAllTenses = false;
+  s3Prof.flashcardProgress.mistakeIds = ['w_450_eat'];
+  let pickedEat = 0;
+  for (let i = 0; i < 60; i++) {
+    s3Ctrl.currentQuestion = null;
+    s3Ctrl.generateNewQuestion();
+    if (s3Ctrl.currentQuestion && s3Ctrl.currentQuestion.verb && s3Ctrl.currentQuestion.verb.id === 'w_450_eat') {
+      pickedEat++;
+    }
+  }
+  assert.ok(pickedEat > 0, `Expected mistakeIds verb w_450_eat to be prioritized in generateNewQuestion (got ${pickedEat}/60)`);
+
+  // Recording into mistakeIds after 2 wrong s3-check attempts
+  const recProf = Storage.createDefaultProfile({}, '2026-12-12');
+  const recMockApp = {
+    getActiveProfile: () => recProf,
+    storage: { save: () => {} },
+    render: () => {},
+    showToast: () => {}
+  };
+  const recCtrl = new Stage3.Stage3Controller(recMockApp);
+  recCtrl.generateNewQuestion();
+  const targetVerbId = recCtrl.currentQuestion.verb.id;
+  recCtrl.selectedAux = '(無助動詞)';
+  recCtrl.selectedVerbForm = '__wrong__';
+  recCtrl.selectedObject = recCtrl.currentQuestion.validObjects[0];
+  recCtrl.handleAction('s3-check', {});
+  assert.equal(recCtrl.mistakesOnQuestion, 1);
+  assert.ok(!recProf.flashcardProgress.mistakeIds.includes(targetVerbId), 'Should not add to mistakeIds on 1st mistake');
+  recCtrl.handleAction('s3-check', {});
+  assert.equal(recCtrl.mistakesOnQuestion, 2);
+  assert.ok(recProf.flashcardProgress.mistakeIds.includes(targetVerbId), 'Should add verb to mistakeIds when mistakesOnQuestion >= 2');
+  console.log('  ✅ 10. Stage 3 all 6 tenses, collocation, locked subject, tiered lock, mistakeIds & non-spoiler hints passed');
 
   // 11. SpeakingRecorder safe fallback in Node
   const rec = new AudioMod.SpeakingRecorder();

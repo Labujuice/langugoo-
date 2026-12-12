@@ -532,6 +532,9 @@
       ) {
         fp.unlockedTiers.push(nextTier);
         fp.unlockedTiers.sort((a, b) => a - b);
+        if (profile.tenseProgress && global.LangugooStorage && typeof global.LangugooStorage.getUnlockedTensesForProfile === 'function') {
+          profile.tenseProgress.unlockedTenses = global.LangugooStorage.getUnlockedTensesForProfile(profile);
+        }
         global.LangugooAudio.audioSynth.playStarFanfare();
         this.app.showToast(`🎉 太棒了！${activeTier} 分掌握達 60%，已解鎖 ${nextTier} 分字庫！`);
       }
