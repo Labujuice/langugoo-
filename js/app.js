@@ -215,6 +215,11 @@
         this.render();
         return;
       }
+      if (before.remainingSeconds > 120 && after.remainingSeconds <= 120 && this.currentView === 'lobby' && !(this.lobby && this.lobby.activeModal)) {
+        this.storage.save();
+        this.render();
+        return;
+      }
       if (profile.screenTime.usedSecondsToday % 15 === 0) {
         this.storage.save();
       }
@@ -525,16 +530,20 @@
             </div>
           </button>
 
-          <div class="hud-pills">
-            <button type="button" class="hud-pill tier" data-action="go-stage2" aria-label="前往目前詞彙分級單字卡">${profile.flashcardProgress.currentScoreTier} 分級</button>
-            <button type="button" class="hud-pill streak" data-action="open-streak-info" title="連勝與凍結護盾" aria-label="查看連勝紀錄與凍結護盾">
-              <span class="flame-dance">🔥</span> ${profile.streak.count} 天 ｜ 🛡️ ${profile.streak.shields}/2
-            </button>
-            <button type="button" class="hud-pill stars" data-action="open-stickers" aria-label="開啟每日星星貼紙盲盒">⭐ ${profile.economy.dailyStars}/5</button>
-            <button type="button" class="hud-pill coins" data-action="open-shop" aria-label="開啟起司金幣商店">🧀 ${profile.economy.coins}</button>
-            <button type="button" class="btn btn-soft btn-sm" data-action="toggle-bgm" aria-label="開啟或靜音背景音樂">${gs.bgmEnabled ? '🎵' : '🔇'}</button>
-            <button type="button" class="btn btn-soft btn-sm" data-action="switch-bgm-track" title="切換旋律" aria-label="切換背景音樂曲目">🎶</button>
-            <button type="button" class="btn btn-soft btn-sm" data-action="open-parent-gate" aria-label="開啟家長專區">⚙️ 家長</button>
+          <div class="top-bar-right row" style="gap:8px; align-items:center;">
+            <div class="hud-pills">
+              <button type="button" class="hud-pill tier" data-action="go-stage2" aria-label="前往目前詞彙分級單字卡">${profile.flashcardProgress.currentScoreTier} 分級</button>
+              <button type="button" class="hud-pill streak" data-action="open-streak-info" title="連勝與凍結護盾" aria-label="查看連勝紀錄與凍結護盾">
+                <span class="flame-dance">🔥</span>${profile.streak.count}天 ｜ 🛡️${profile.streak.shields}/2
+              </button>
+              <button type="button" class="hud-pill stars" data-action="open-stickers" aria-label="開啟每日星星貼紙盲盒">⭐${profile.economy.dailyStars}/5</button>
+              <button type="button" class="hud-pill coins" data-action="open-shop" aria-label="開啟起司金幣商店">🧀${profile.economy.coins}</button>
+            </div>
+            <div class="top-bar-actions row" style="gap:6px; align-items:center;">
+              <button type="button" class="btn btn-soft btn-sm" data-action="toggle-bgm" aria-label="開啟或靜音背景音樂">${gs.bgmEnabled ? '🎵' : '🔇'}</button>
+              <button type="button" class="btn btn-soft btn-sm" data-action="switch-bgm-track" title="切換旋律" aria-label="切換背景音樂曲目">🎶</button>
+              <button type="button" class="btn btn-soft btn-sm" data-action="open-parent-gate" aria-label="開啟家長專區">⚙️ 家長</button>
+            </div>
           </div>
         </header>`;
     }

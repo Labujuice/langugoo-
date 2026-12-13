@@ -128,11 +128,19 @@
     return 'cozy_home';
   }
 
+  function escapeXml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   function drawThematicTemplate(wordObj) {
     const o = '#3B2818';
     const spec = wordObj.illustrationSpec || {};
-    const emoji = spec.emoji || '🌟';
-    const subEmoji = spec.subEmoji || '';
+    const emoji = escapeXml(spec.emoji || '🌟');
+    const subEmoji = escapeXml(spec.subEmoji || '');
     const tpl = resolveSceneTemplate(wordObj);
 
     switch (tpl) {
@@ -262,12 +270,14 @@
       : '';
 
     const buddyMarkup = buddyId && global.LangugooAvatar
-      ? global.LangugooAvatar.renderBuddySVG(buddyId, 82)
+      ? global.LangugooAvatar.renderBuddySVG(buddyId, 82, {
+          buddyEquipped: pipAppearance && pipAppearance.buddyEquipped
+        })
       : '';
 
     const motifMarkup = drawCustomMotif(spec.motif || 'default', wordObj || {});
     const actionBadge = spec.actionEmoji
-      ? `<g transform="translate(248,14)"><circle cx="18" cy="18" r="16" fill="#FFF" stroke="#F59E0B" stroke-width="2.5"/><text x="18" y="24" text-anchor="middle" font-size="18">${spec.actionEmoji}</text></g>`
+      ? `<g transform="translate(248,14)"><circle cx="18" cy="18" r="16" fill="#FFF" stroke="#F59E0B" stroke-width="2.5"/><text x="18" y="24" text-anchor="middle" font-size="18">${escapeXml(spec.actionEmoji)}</text></g>`
       : '';
 
     const starsMarkup = bg.stars
@@ -282,7 +292,7 @@
       : '';
 
     return `
-      <svg class="scene-svg" width="${width}" height="${height}" viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${spec.sceneDesc || wordObj.word || ''}">
+      <svg class="scene-svg" width="${width}" height="${height}" viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeXml(spec.sceneDesc || (wordObj && wordObj.word) || '')}">
         <defs>
           <linearGradient id="bgGrad_${wordObj.id || 'w'}" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="${bg.sky}"/>

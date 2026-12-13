@@ -978,6 +978,7 @@
       profile.streak.shields -= 1;
       profile.streak.pendingFreezeGag = true;
       profile.streak.lastFreezeDate = todayStr;
+      profile.streak.lastFreezeSource = 'shield';
       // Bridge lastCompletedDate to yesterday so today's play continues the streak
       profile.streak.lastCompletedDate = addDays(todayStr, -1);
       return {
@@ -991,6 +992,7 @@
       useConsumable(profile, 'freeze_ticket');
       profile.streak.pendingFreezeGag = true;
       profile.streak.lastFreezeDate = todayStr;
+      profile.streak.lastFreezeSource = 'freeze_ticket';
       profile.streak.lastCompletedDate = addDays(todayStr, -1);
       return {
         event: 'freeze_ticket_consumed',

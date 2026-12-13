@@ -1014,6 +1014,43 @@ async function runTests() {
     console.log('  ✅ 19. All 52 letters (A-Z, a-z) stroke-order paths verified');
   }
 
+  // 20. PR #5 review fixes (crown850 vs hat_gold_crown, SceneIllustrator buddyEquipped & XML escape, lastFreezeSource)
+  {
+    const bothHatSvg = Avatar.renderPipSVG({ equipped: { crown850: true, hat: 'hat_beret' } }, {});
+    assert.ok(bothHatSvg.includes('#E11D48'), 'Shop hat beret must render even when crown850 is unlocked');
+    assert.ok(bothHatSvg.includes('👑'), 'Unlocked crown850 should still show mini crown crest beside shop hat');
+
+    const goldCrownSvg = Avatar.renderPipSVG({ equipped: { hat: 'hat_gold_crown' } }, {});
+    assert.ok(goldCrownSvg.includes('#FDE047') && goldCrownSvg.includes('#E11D48'), 'hat_gold_crown should have distinct explorer gold crown artwork');
+
+    const sceneWithBuddy = SceneIllustrator.renderWordScene(
+      {
+        id: 'test_esc',
+        word: 'run',
+        pos: 'verb',
+        illustrationSpec: {
+          backdrop: 'meadow',
+          buddy: 'leo',
+          emoji: '<script>x</script>',
+          sceneDesc: '" onmouseover="alert(1)'
+        }
+      },
+      { buddyEquipped: { leo: 'buddy_leo_scarf' } }
+    );
+    assert.ok(!sceneWithBuddy.includes('<script>'), 'Scene SVG must XML-escape emoji content');
+    assert.ok(!sceneWithBuddy.includes('" onmouseover="alert(1)"'), 'Scene SVG must escape aria-label quotes');
+    assert.ok(sceneWithBuddy.includes('#EF4444'), 'Scene buddy should forward buddyEquipped gear');
+
+    const p2 = Storage.createDefaultProfile({ name: 'FreezeSourceKid' });
+    Storage.addConsumable(p2, 'freeze_ticket', 1);
+    p2.streak.count = 3;
+    p2.streak.shields = 0;
+    p2.streak.lastCompletedDate = '2026-12-10';
+    Storage.reconcileStreakOnOpen(p2, '2026-12-13');
+    assert.equal(p2.streak.lastFreezeSource, 'freeze_ticket');
+    console.log('  ✅ 20. PR #5 review fixes (crown850/shop hat, buddyEquipped/XML escape, freeze source) passed');
+  }
+
   console.log('\n🎉 All v0.9 unit tests passed!');
 }
 

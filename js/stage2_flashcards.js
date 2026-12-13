@@ -1076,7 +1076,14 @@
           this.app.showToast('🔄 沒有換題魔術券了，可到起司商店用 20 金幣購買！');
           return true;
         }
-        sess.cardIds[curIdx] = candidates[0].id;
+        const oldId = sess.cardIds[curIdx];
+        const nextId = candidates[0].id;
+        sess.cardIds[curIdx] = nextId;
+        if (!Array.isArray(sess.newWordIds)) sess.newWordIds = [];
+        sess.newWordIds = sess.newWordIds.filter((id) => id !== oldId);
+        if (!fp.cards[nextId] && !sess.newWordIds.includes(nextId)) {
+          sess.newWordIds.push(nextId);
+        }
         this.isFlipped = false;
         this.hasFlipped = false;
         this.recallState = null;

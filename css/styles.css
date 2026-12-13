@@ -28,6 +28,7 @@ html, body {
   padding: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden !important;
   background: radial-gradient(circle at 50% 35%, #2D3A4F 0%, #161F2E 100%);
   font-family: "Nunito", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif;
@@ -39,6 +40,7 @@ html, body {
 #viewport-shell {
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -518,12 +520,27 @@ html, body {
   transform: translate(-50%, -50%);
   cursor: pointer;
   user-select: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  line-height: 1;
   filter: drop-shadow(0 3px 4px rgba(0,0,0,0.22));
   transition: transform 0.12s ease;
 }
 
 .placed-sticker:hover {
   transform: translate(-50%, -50%) scale(1.16);
+}
+
+.pip-pet-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
 }
 
 /* Keyframe Animations */
@@ -670,7 +687,8 @@ html, body {
 .pip-sleepy .pip-zzz-float {
   animation: pipFloatSoft 1.5s ease-in-out infinite;
 }
-.pip-sleepy .pip-layer-body {
+.pip-sleepy .pip-layer-body,
+.pip-sleepy .pip-layer-outfit {
   transform-box: view-box;
   transform-origin: 100px 175px;
   animation: pipSleepyBob 3.2s ease-in-out infinite;
@@ -1093,26 +1111,22 @@ html, body {
 #app-stage.mobile-portrait .top-bar {
   height: auto;
   min-height: 44px;
-  padding: 5px 10px;
-  flex-wrap: nowrap;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-#app-stage.mobile-portrait .top-bar::-webkit-scrollbar {
-  display: none;
+  padding: 4px 8px;
+  flex-wrap: wrap;
+  gap: 4px;
+  overflow-x: visible;
 }
 
 #app-stage.mobile-portrait .brand-chip {
   padding: 2px 8px 2px 4px;
   gap: 5px;
   flex-shrink: 0;
+  order: 1;
 }
 
 #app-stage.mobile-portrait .brand-chip-avatar {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
 }
 
 #app-stage.mobile-portrait .brand-version-sub,
@@ -1120,23 +1134,44 @@ html, body {
   display: none;
 }
 
-#app-stage.mobile-portrait .hud-pills {
-  width: auto;
-  flex-wrap: nowrap;
-  gap: 4px;
+#app-stage.mobile-portrait .top-bar-right {
+  display: contents;
+}
+
+#app-stage.mobile-portrait .top-bar-actions {
+  order: 2;
+  margin-left: auto;
+  gap: 4px !important;
   flex-shrink: 0;
+}
+
+#app-stage.mobile-portrait .top-bar-actions .btn-sm {
+  min-height: 30px !important;
+  padding: 2px 7px !important;
+  font-size: 14px !important;
+}
+
+#app-stage.mobile-portrait .hud-pills {
+  order: 3;
+  flex: 1 0 100%;
+  width: 100%;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
 }
 
 #app-stage.mobile-portrait .hud-pill {
   min-height: 30px !important;
-  padding: 2px 7px !important;
-  font-size: 11.5px !important;
+  padding: 2px 6px !important;
+  font-size: 14px !important;
   white-space: nowrap;
+  flex: 1 1 auto;
+  justify-content: center;
 }
 
 #app-stage.mobile-portrait .top-bar .btn-sm {
   min-height: 30px !important;
-  padding: 3px 8px !important;
+  padding: 2px 7px !important;
   font-size: 14px !important;
 }
 
@@ -1144,7 +1179,7 @@ html, body {
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  padding: 8px 10px 10px;
+  padding: 6px 8px 8px;
 }
 
 #app-stage.mobile-portrait .stage-main > .col {
@@ -1155,12 +1190,12 @@ html, body {
 
 #app-stage.mobile-portrait .stage-footer {
   height: auto;
-  min-height: 24px;
-  padding: 3px 10px;
+  min-height: 22px;
+  padding: 2px 10px;
   flex-wrap: nowrap;
   justify-content: space-between;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 #app-stage.mobile-portrait .footer-db-summary {
@@ -1170,7 +1205,7 @@ html, body {
 #app-stage.mobile-portrait .btn,
 #app-stage.mobile-portrait .placement-option-btn,
 #app-stage.mobile-portrait .trait-opt-btn {
-  min-height: 38px;
+  min-height: 36px;
   font-size: 14px !important;
 }
 
@@ -1190,7 +1225,7 @@ html, body {
 #app-stage.mobile-portrait .s1-spelling-shell,
 #app-stage.mobile-portrait .s1-tracing-shell,
 #app-stage.mobile-portrait .s3-shell {
-  gap: 6px !important;
+  gap: 4px !important;
 }
 
 #app-stage.mobile-portrait .s1-spelling-shell h2,
@@ -1199,54 +1234,96 @@ html, body {
   font-size: 15px !important;
 }
 
+#app-stage.mobile-portrait .s1-spelling-shell .badge-tag,
+#app-stage.mobile-portrait .s1-tracing-shell .badge-tag {
+  font-size: 13px !important;
+  padding: 2px 7px !important;
+}
+
 #app-stage.mobile-portrait .s1-spelling-card,
 #app-stage.mobile-portrait .s1-tracing-card,
 #app-stage.mobile-portrait .s3-board-card {
-  padding: 8px 10px !important;
-  gap: 6px !important;
-  border-radius: 18px;
+  padding: 6px 8px !important;
+  gap: 5px !important;
+  border-radius: 16px;
 }
 
 #app-stage.mobile-portrait .s1-spelling-prompt {
+  width: 100%;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  align-items: center;
   gap: 8px !important;
 }
 
-#app-stage.mobile-portrait .s1-spelling-scene svg {
-  width: 156px !important;
-  height: 98px !important;
+#app-stage.mobile-portrait .s1-spelling-scene {
+  flex-shrink: 0;
+}
+
+#app-stage.mobile-portrait .s1-spelling-scene > svg.scene-svg {
+  width: 112px !important;
+  height: 70px !important;
+}
+
+#app-stage.mobile-portrait .s1-spelling-meta {
+  flex: 1;
+  min-width: 0;
+  gap: 4px !important;
+}
+
+#app-stage.mobile-portrait .s1-spelling-meta .btn-sm {
+  min-height: 30px !important;
+  padding: 2px 8px !important;
+  font-size: 14px !important;
 }
 
 #app-stage.mobile-portrait .s1-spelling-hint-text {
-  font-size: 12px !important;
+  font-size: 14px !important;
+  line-height: 1.25 !important;
+}
+
+#app-stage.mobile-portrait #spelling-slots {
+  gap: 4px !important;
 }
 
 #app-stage.mobile-portrait #spelling-slots .btn {
-  min-width: 34px !important;
-  height: 36px !important;
-  min-height: 36px !important;
-  padding: 0 4px !important;
-  font-size: 18px !important;
+  min-width: 29px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 3px !important;
+  font-size: 17px !important;
+}
+
+#app-stage.mobile-portrait #spelling-tiles {
+  gap: 5px !important;
 }
 
 #app-stage.mobile-portrait #spelling-tiles .btn {
-  min-width: 38px !important;
-  height: 38px !important;
-  min-height: 38px !important;
-  padding: 0 8px !important;
-  font-size: 18px !important;
+  min-width: 34px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 6px !important;
+  font-size: 17px !important;
+}
+
+#app-stage.mobile-portrait #spelling-feedback-wrap .speech-bubble {
+  padding: 4px 10px !important;
+  font-size: 14px !important;
+  line-height: 1.25 !important;
 }
 
 #app-stage.mobile-portrait .s1-tracing-guide-text {
-  font-size: 12px !important;
+  font-size: 14px !important;
+  line-height: 1.25 !important;
 }
 
 #app-stage.mobile-portrait .s1-tracing-canvas-wrap {
-  padding: 4px !important;
+  padding: 3px !important;
   border-radius: 14px !important;
 }
 
 #app-stage.mobile-portrait #tracing-canvas {
-  max-height: 168px !important;
+  max-height: 150px !important;
   width: auto !important;
   max-width: 100% !important;
 }
@@ -1259,29 +1336,37 @@ html, body {
   width: 100%;
   justify-content: center;
   background: rgba(255, 255, 255, 0.94);
-  padding: 4px 2px 2px;
-  gap: 6px !important;
+  padding: 3px 2px 1px;
+  gap: 5px !important;
 }
 
 #app-stage.mobile-portrait .s1-sticky-actions .btn,
 #app-stage.mobile-portrait .s3-sticky-actions .btn {
   min-height: 34px !important;
-  padding: 5px 10px !important;
-  font-size: 12.5px !important;
+  padding: 3px 9px !important;
+  font-size: 14px !important;
 }
 
 #app-stage.mobile-portrait .s3-header-bar {
-  gap: 3px !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  align-items: center;
+}
+
+#app-stage.mobile-portrait .s3-header-bar h2 {
+  display: none;
 }
 
 #app-stage.mobile-portrait .s3-header-bar .btn {
-  min-height: 28px !important;
+  min-height: 30px !important;
   padding: 2px 8px !important;
-  font-size: 12px !important;
+  font-size: 14px !important;
 }
 
 #app-stage.mobile-portrait .s3-tense-tabs {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
+  width: auto;
   flex-wrap: nowrap !important;
   overflow-x: auto;
   scrollbar-width: none;
@@ -1293,37 +1378,46 @@ html, body {
 }
 
 #app-stage.mobile-portrait .s3-tense-tabs .btn {
-  min-height: 26px !important;
-  padding: 2px 7px !important;
-  font-size: 11.5px !important;
+  min-height: 30px !important;
+  padding: 2px 8px !important;
+  font-size: 14px !important;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 #app-stage.mobile-portrait .s3-formula-bar {
-  padding: 4px 8px !important;
-  gap: 3px !important;
+  padding: 3px 8px !important;
+  gap: 2px !important;
 }
 
 #app-stage.mobile-portrait .s3-formula-bar > div:first-child > div:first-child {
-  font-size: 12px !important;
-  line-height: 1.25 !important;
+  font-size: 14px !important;
+  line-height: 1.2 !important;
 }
 
 #app-stage.mobile-portrait .s3-timeline-note,
 #app-stage.mobile-portrait .s3-formula-guide,
 #app-stage.mobile-portrait .s3-goal-note,
-#app-stage.mobile-portrait .s3-scene-wrap,
 #app-stage.mobile-portrait .s3-subj-group,
 #app-stage.mobile-portrait .s3-ollie-avatar {
   display: none !important;
 }
 
-#app-stage.mobile-portrait .s3-shell {
-  gap: 4px !important;
+#app-stage.mobile-portrait .s3-prompt-row {
+  width: 100%;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 6px !important;
 }
 
-#app-stage.mobile-portrait .s3-board-card {
-  padding: 6px 8px !important;
-  gap: 4px !important;
+#app-stage.mobile-portrait .s3-prompt-row > .col {
+  min-width: 0 !important;
+  flex: 1;
+}
+
+#app-stage.mobile-portrait .s3-scene-wrap > svg.scene-svg {
+  width: 72px !important;
+  height: 46px !important;
 }
 
 #app-stage.mobile-portrait .s3-meta-pills {
@@ -1340,51 +1434,66 @@ html, body {
 
 #app-stage.mobile-portrait .s3-meta-pills .badge-tag,
 #app-stage.mobile-portrait .s3-meta-pills .btn {
-  font-size: 10.5px !important;
-  padding: 2px 6px !important;
-  min-height: 22px !important;
+  font-size: 14px !important;
+  padding: 1px 7px !important;
+  min-height: 28px !important;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
-#app-stage.mobile-portrait .s3-prompt-row {
-  gap: 3px !important;
-}
-
-#app-stage.mobile-portrait .s3-goal-note .badge-tag {
-  font-size: 11px !important;
-  padding: 2px 7px !important;
-}
-
 #app-stage.mobile-portrait .tense-slot-row {
-  padding: 4px 6px !important;
+  padding: 3px 5px !important;
   gap: 3px !important;
   min-height: 30px !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+#app-stage.mobile-portrait .tense-slot-row::-webkit-scrollbar {
+  display: none;
 }
 
 #app-stage.mobile-portrait .tense-slot-row .block-chip {
-  min-height: 24px !important;
+  min-height: 26px !important;
   padding: 1px 6px !important;
-  font-size: 11px !important;
+  font-size: 14px !important;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 #app-stage.mobile-portrait .s3-chips-row {
-  gap: 4px !important;
+  width: 100%;
+  min-width: 0;
+  gap: 3px !important;
 }
 
 #app-stage.mobile-portrait .s3-chips-row > .row {
+  width: 100%;
+  min-width: 0;
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  scrollbar-width: none;
   gap: 4px !important;
 }
 
+#app-stage.mobile-portrait .s3-chips-row > .row::-webkit-scrollbar {
+  display: none;
+}
+
 #app-stage.mobile-portrait .s3-chips-row .muted {
-  font-size: 11.5px !important;
+  font-size: 14px !important;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 #app-stage.mobile-portrait .s3-shell .block-chip {
-  min-height: 26px !important;
-  padding: 2px 7px !important;
-  font-size: 11.5px !important;
+  min-height: 28px !important;
+  padding: 1px 8px !important;
+  font-size: 14px !important;
   border-radius: 10px !important;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 #app-stage.mobile-portrait .s3-obj-action-row {
@@ -1399,12 +1508,12 @@ html, body {
 }
 
 #app-stage.mobile-portrait .s3-ollie-bar {
-  padding: 4px 8px !important;
+  padding: 3px 8px !important;
   border-radius: 12px !important;
 }
 
 #app-stage.mobile-portrait .s3-ollie-bar > div {
-  font-size: 11.5px !important;
+  font-size: 14px !important;
   line-height: 1.25 !important;
 }
 

@@ -39,14 +39,14 @@
 
 ## 目錄結構
 
-- `index.html` — 主應用容器與無捲軸舞台（`?v=0.7.0`）
+- `index.html` — 主應用容器與無捲軸舞台（`?v=0.9.0`）
 - `css/styles.css` — 繪本童趣視覺設計系統、動畫與手機直式響應式樣式
 - `js/storage.js` — Schema v6 相容遷移、8 項每日獎勵、7 日學習週報分析、真實 Ease 調整 SM-2、分階時態鎖與備份轉移
 - `js/audio.js` — Web Audio 合成器、`ITTSProvider` / `WebSpeechProvider` (`0.72x` Phonics) 與 `SpeakingRecorder` 跟讀錄音
-- `js/avatar.js` — Pip 10 層紙娃娃、夥伴軍團、8 天凍結發抖動畫
+- `js/avatar.js` — Pip 10 層紙娃娃、夥伴軍團、8 天凍結發抖與分層互動動畫
 - `js/vocab_db.js` — IndexedDB (`langugoo_vocab_db`)、CEFR 分級標準、9 大詞性驗證、分片載入與真隨機抽字引擎
 - `js/vocab_data.js` — 核心種子詞庫資料（含 450/600/750/850、封存 900+、多義詞與全動詞 `objects`）
-- `data/shards/` — 模組化分片 JSON（`daily`, `life`, `world`, `master`, `450_function_words`, `600_function_words` + `manifest.json`）
+- `data/shards/` — 10 個模組化分片 JSON（`daily`, `life`, `world`, `master`, `450_function_words`, `600_function_words`, `daily_home_school`, `life_community`, `world_exploration`, `master_bridge` + `manifest.json`）
 - `js/scene_illustrator.js` — 字義直接關聯動態 SVG 卡通場景繪圖引擎
 - `js/stage1_games.js` — 階段一：拼字、記憶翻牌、英文數理邏輯、軌跡描寫、雙人對戰、句子聽力理解
 - `js/stage2_flashcards.js` — 階段二：黃金分階單字卡、Box 1–4+ 分層回想、SM-2 記憶箱、跟讀錄音、850 達人皇冠

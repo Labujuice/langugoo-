@@ -76,12 +76,13 @@ def assert_zero_scroll_desktop(page, label):
     print(f"  ✅ Zero-scroll [{label}]: {metrics['iw']}x{metrics['ih']} scale={metrics['scale']:.4f}")
 
 
-def assert_mobile_portrait(page, label):
+def assert_mobile_portrait(page, label, zero_scroll_main=False):
     page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
     metrics = page.evaluate("""() => {
         const stage = document.getElementById('app-stage');
         const main = document.querySelector('.stage-main');
-        const nodes = Array.from(document.querySelectorAll('#app-stage button.btn, #app-stage p, #app-stage label, #app-stage input, #app-stage .speech-bubble, #app-stage .muted, #app-stage .quest-chip'));
+        const topBar = document.querySelector('.top-bar');
+        const nodes = Array.from(document.querySelectorAll('#app-stage button.btn, #app-stage .hud-pill, #app-stage .block-chip, #app-stage p, #app-stage label, #app-stage input, #app-stage .speech-bubble, #app-stage .muted, #app-stage .quest-chip'));
         const fontSizes = nodes
             .filter(el => el.offsetParent !== null)
             .map(el => ({ tag: el.tagName, cls: el.className, fs: parseFloat(getComputedStyle(el).fontSize) }));
@@ -94,19 +95,26 @@ def assert_mobile_portrait(page, label):
             bodySw: document.body.scrollWidth,
             mainSw: main ? main.scrollWidth : 0,
             mainCw: main ? main.clientWidth : 0,
+            mainSh: main ? main.scrollHeight : 0,
+            mainCh: main ? main.clientHeight : 0,
+            topBarSw: topBar ? topBar.scrollWidth : 0,
+            topBarCw: topBar ? topBar.clientWidth : 0,
             mobilePortrait: stage ? stage.classList.contains('mobile-portrait') : false,
             scale: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-scale').trim()),
             minFont,
             smallOnes
         };
     }""")
-    assert metrics["mobilePortrait"], f"[{label}] .mobile-portrait class must be active at 390x844"
+    assert metrics["mobilePortrait"], f"[{label}] .mobile-portrait class must be active"
     assert abs(metrics["scale"] - 1.0) < 0.01, f"[{label}] --app-scale must be 1 in mobile portrait, got {metrics['scale']}"
     assert metrics["docSw"] <= metrics["iw"], f"[{label}] Document horizontal overflow: {metrics['docSw']} > {metrics['iw']}"
     assert metrics["bodySw"] <= metrics["iw"], f"[{label}] Body horizontal overflow: {metrics['bodySw']} > {metrics['iw']}"
     assert metrics["mainSw"] <= metrics["mainCw"] + 1, f"[{label}] .stage-main horizontal overflow: {metrics['mainSw']} > {metrics['mainCw']}"
+    assert metrics["topBarSw"] <= metrics["topBarCw"] + 1, f"[{label}] .top-bar horizontal overflow: {metrics['topBarSw']} > {metrics['topBarCw']}"
+    if zero_scroll_main:
+        assert metrics["mainSh"] <= metrics["mainCh"] + 2, f"[{label}] .stage-main vertical overflow: {metrics['mainSh']} > {metrics['mainCh']}"
     assert metrics["minFont"] >= 14.0, f"[{label}] Unreadable font < 14px found: {metrics['smallOnes']}"
-    print(f"  ✅ Mobile Portrait [{label}]: .mobile-portrait=True, scrollWidth={metrics['docSw']}<={metrics['iw']}, minFont={metrics['minFont']}px")
+    print(f"  ✅ Mobile Portrait [{label}]: .mobile-portrait=True, topBar={metrics['topBarSw']}<={metrics['topBarCw']}, mainY={metrics['mainSh']}/{metrics['mainCh']}, minFont={metrics['minFont']}px")
 
 
 def complete_recall_and_assess(page, remembered=True, test_shadowing_toast=False):
@@ -119,7 +127,7 @@ def complete_recall_and_assess(page, remembered=True, test_shadowing_toast=False
     page.wait_for_selector(".flashcard-inner.is-flipped")
     if test_shadowing_toast:
         page.click('[data-action="s2-rec-toggle"]')
-        page.wait_for_selector(".toast-banner")
+        page.wait_for_function("() => /錄音|麥克風|朗讀/.test(document.querySelector('.toast-banner')?.textContent || '')")
         toast_txt = page.locator(".toast-banner").inner_text()
         assert any(k in toast_txt for k in ("錄音", "麥克風", "朗讀")), f"Unexpected speaking fallback toast: {toast_txt}"
     rem_val = "1" if remembered else "0"
@@ -448,6 +456,12 @@ def main():
                 page.click('[data-action="s1-submit-spelling"]')
                 if attempt == 0:
                     assert "第 1 次錯誤" in page.content()
+                    for vw, vh, vlabel in [(390, 844, "s1_spelling_390x844"), (390, 660, "s1_spelling_390x660"), (360, 640, "s1_spelling_360x640")]:
+                        page.set_viewport_size({"width": vw, "height": vh})
+                        page.evaluate("() => window.dispatchEvent(new Event('resize'))")
+                        assert_mobile_portrait(page, vlabel, zero_scroll_main=True)
+                    page.set_viewport_size({"width": 1280, "height": 720})
+                    page.evaluate("() => window.dispatchEvent(new Event('resize'))")
                 elif attempt == 1:
                     assert "第 2 次錯誤" in page.content()
                 else:
@@ -481,11 +495,13 @@ def main():
             for idx in range(4):
                 assert math_btns.nth(idx).is_disabled()
 
-            # 5d. Tracing
+            # 5d. Tracing (incl. P2-2 demo playback, single-tap dot on lowercase 'i', and mobile zero-scroll)
             page.click('[data-action="s1-back-hub"]')
             page.click('[data-action="s1-start-tracing"]')
             page.wait_for_selector("#tracing-canvas")
             assert_all_buttons_accessible(page, "stage1_tracing")
+            page.click('[data-action="s1-tracing-demo"]')
+            assert page.evaluate("() => Boolean(window.LangugooAppInstance.stage1.session.demoState)")
             box = page.locator("#tracing-canvas").bounding_box()
             scale_x = box["width"] / 560.0
             scale_y = box["height"] / 250.0
@@ -501,6 +517,37 @@ def main():
             })""")
             assert tracing_state["strokes"] >= 1 and tracing_state["ink"] > 50
             assert tracing_state["label"] != "描寫進度：0%"
+
+            # Verify P2-2 single-tap dot recognition on lowercase 'i' with real pointer events
+            i_steps = page.evaluate("""() => {
+                const s1 = window.LangugooAppInstance.stage1;
+                s1.session.items[s1.session.index] = { text: 'i', label: '字母 i', speak: 'i' };
+                s1.session.userStrokes = [];
+                s1.session.strokeSteps = null;
+                s1.session.currentStrokeIdx = 0;
+                window.LangugooAppInstance.render();
+                const steps = s1.session.strokeSteps || [];
+                return steps.map(st => ({ start: st.start, end: st.end }));
+            }""")
+            assert len(i_steps) == 2
+            box = page.locator("#tracing-canvas").bounding_box()
+            scale_x = box["width"] / 560.0
+            scale_y = box["height"] / 250.0
+            page.mouse.move(box["x"] + i_steps[0]["start"]["x"] * scale_x, box["y"] + i_steps[0]["start"]["y"] * scale_y)
+            page.mouse.down()
+            page.mouse.move(box["x"] + i_steps[0]["end"]["x"] * scale_x, box["y"] + i_steps[0]["end"]["y"] * scale_y, steps=8)
+            page.mouse.up()
+            # Real single-tap click on dot without dragging
+            page.mouse.click(box["x"] + i_steps[1]["start"]["x"] * scale_x, box["y"] + i_steps[1]["start"]["y"] * scale_y)
+            i_dot_done = page.evaluate("() => window.LangugooAppInstance.stage1.session.currentStrokeIdx")
+            assert i_dot_done == 2, f"Expected lowercase i single-tap dot completion (2), got {i_dot_done}"
+
+            for vw, vh, vlabel in [(390, 844, "s1_tracing_390x844"), (360, 640, "s1_tracing_360x640")]:
+                page.set_viewport_size({"width": vw, "height": vh})
+                page.evaluate("() => window.dispatchEvent(new Event('resize'))")
+                assert_mobile_portrait(page, vlabel, zero_scroll_main=True)
+            page.set_viewport_size({"width": 1280, "height": 720})
+            page.evaluate("() => window.dispatchEvent(new Event('resize'))")
 
             # 5e. 2P Battle
             page.click('[data-action="s1-back-hub"]')
@@ -626,7 +673,54 @@ def main():
             assert "本輪 5 句造句挑戰完成" in page.content()
             coins_after_s3 = page.evaluate("() => window.LangugooAppInstance.getActiveProfile().economy.coins")
             assert coins_after_s3 == coins_before_s3 + 25
-            print("  ✅ Stage 3 tiered lock + Parent unlockAllTenses + scored accuracy + non-spoiler Ollie hint verified")
+
+            # Stage 3 Mobile Portrait zero-scroll + mini scene visible
+            page.click('[data-action="s3-new-round"]')
+            for vw, vh, vlabel in [(390, 844, "s3_390x844"), (390, 660, "s3_390x660"), (360, 640, "s3_360x640")]:
+                page.set_viewport_size({"width": vw, "height": vh})
+                page.evaluate("() => window.dispatchEvent(new Event('resize'))")
+                assert page.locator(".s3-scene-wrap > svg.scene-svg").is_visible(), f"[{vlabel}] .s3-scene-wrap should remain visible as mini thumbnail"
+                assert_mobile_portrait(page, vlabel, zero_scroll_main=True)
+            page.set_viewport_size({"width": 1280, "height": 720})
+            page.evaluate("() => window.dispatchEvent(new Event('resize'))")
+            print("  ✅ Stage 3 tiered lock + Parent unlockAllTenses + scored accuracy + non-spoiler Ollie hint + Mobile zero-scroll verified")
+
+            # 6b. P2-1 pet-pip & sleepy check + P1-3 shop categories, hint_ticket non-waste guard & buddy gear
+            page.click('[data-action="go-lobby"]')
+            page.wait_for_selector('[data-action="pet-pip"]')
+            page.click('[data-action="pet-pip"]')
+            assert page.locator(".pip-wave").is_visible(), "Clicking pet-pip should trigger .pip-wave"
+
+            # Shop: filter tabs + buy ticket_hint (30 coins; profile currently has >= 75 coins)
+            page.click('[data-action="open-shop"]')
+            page.click('[data-action="shop-cat"][data-cat="consumable"]')
+            page.wait_for_selector('[data-action="buy-item"][data-id="ticket_hint"]')
+            page.click('[data-action="buy-item"][data-id="ticket_hint"]')
+            assert page.evaluate("() => window.LangugooStorage.getConsumableCount(window.LangugooAppInstance.getActiveProfile(), 'hint_ticket')") == 1
+            page.click('[data-action="close-modal"]')
+
+            # Verify Stage 1 Spelling Hint fills prefix and does NOT waste ticket when word already filled
+            page.click('[data-action="go-stage1"]')
+            page.click('[data-action="s1-start-spelling"]')
+            page.evaluate("""() => {
+                const s = window.LangugooAppInstance.stage1.session;
+                const target = s.words[s.index].word.toLowerCase();
+                s.input = [];
+                s.tiles.forEach(t => { t.used = false; });
+                for (const ch of target) {
+                    const tile = s.tiles.find(t => t.ch === ch && !t.used);
+                    if (tile) { tile.used = true; s.input.push(tile); }
+                }
+            }""")
+            page.click('[data-action="s1-use-spelling-hint"]')
+            assert page.evaluate("() => window.LangugooStorage.getConsumableCount(window.LangugooAppInstance.getActiveProfile(), 'hint_ticket')") == 1, "hint_ticket must NOT be deducted when word is already filled"
+
+            # Verify Stage 3 Hint consumes 1 ticket to fill aux+verb, and does NOT deduct again if all slots valid
+            page.click('[data-action="go-lobby"]')
+            page.click('[data-action="go-stage3"]')
+            page.click('[data-action="s3-use-hint"]')
+            assert page.evaluate("() => window.LangugooStorage.getConsumableCount(window.LangugooAppInstance.getActiveProfile(), 'hint_ticket')") == 0
+            print("  ✅ P2-1 pet-pip + P1-3 shop categories, ticket purchase & non-waste guards verified")
 
             # 7. Parent Weekly Report (📊 學習成效週報) + CEFR table + Sample Pack import (1000 -> 1025 / 7000)
             page.click('[data-action="go-lobby"]')

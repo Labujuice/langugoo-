@@ -1127,14 +1127,6 @@
 
       if (action === 's3-use-hint' && this.currentQuestion && !this.questionSolved) {
         const Storage = global.LangugooStorage;
-        const used = Storage && Storage.useConsumable ? Storage.useConsumable(profile, 'hint_ticket') : { ok: false };
-        if (!used.ok) {
-          if (audio && audio.audioSynth) audio.audioSynth.playWrong();
-          if (this.app && typeof this.app.showToast === 'function') {
-            this.app.showToast('💡 沒有聰明提示券了，可到起司商店用 30 金幣購買！');
-          }
-          return true;
-        }
         const q = this.currentQuestion;
         const subj = q.targetSubject || q.tense.subjects[q.targetSubjectIdx];
         const f = q.verb.forms;
@@ -1157,12 +1149,46 @@
           expectedAux = 'will';
           expectedVerb = f.base;
         }
-        this.selectedAux = expectedAux;
-        this.selectedVerbForm = expectedVerb;
-        this.coachFeedback = {
-          ok: true,
-          coachMsg: `💡 提示券已啟動（剩 ${used.count} 張）：Ollie 幫你排好助動詞「${expectedAux}」與動詞「${expectedVerb}」，接下來選好受詞按檢查吧！`
-        };
+
+        const validList = Array.isArray(q.validObjects) ? q.validObjects : [];
+        const validSet = new Set(validList.map((v) => String(v).toLowerCase()));
+        const expectedObj = validList[0] || (Array.isArray(q.objectOptions) ? q.objectOptions[0] : '');
+
+        const needAux = this.selectedAux !== expectedAux;
+        const needVerb = this.selectedVerbForm !== expectedVerb;
+        const curObjValid = this.selectedObject && (validSet.size === 0 || validSet.has(String(this.selectedObject).toLowerCase()));
+        const needObj = Boolean(expectedObj && !curObjValid);
+
+        if (!needAux && !needVerb && !needObj) {
+          if (this.app && typeof this.app.showToast === 'function') {
+            this.app.showToast('💡 所有正確積木都已經排好囉，直接按「🔍 讓 Ollie 檢查造句」吧！');
+          }
+          return true;
+        }
+
+        const used = Storage && Storage.useConsumable ? Storage.useConsumable(profile, 'hint_ticket') : { ok: false };
+        if (!used.ok) {
+          if (audio && audio.audioSynth) audio.audioSynth.playWrong();
+          if (this.app && typeof this.app.showToast === 'function') {
+            this.app.showToast('💡 沒有聰明提示券了，可到起司商店用 30 金幣購買！');
+          }
+          return true;
+        }
+
+        if (needAux || needVerb) {
+          this.selectedAux = expectedAux;
+          this.selectedVerbForm = expectedVerb;
+          this.coachFeedback = {
+            ok: true,
+            coachMsg: `💡 提示券已啟動（剩 ${used.count} 張）：Ollie 幫你排好助動詞「${expectedAux}」與動詞「${expectedVerb}」，${needObj ? '接下來選好受詞按檢查吧！' : '受詞也選好囉，快按檢查吧！'}`
+          };
+        } else {
+          this.selectedObject = expectedObj;
+          this.coachFeedback = {
+            ok: true,
+            coachMsg: `💡 提示券已啟動（剩 ${used.count} 張）：助動詞與動詞都對了，Ollie 幫你選好搭配受詞「${expectedObj}」，快按檢查吧！`
+          };
+        }
         if (audio && audio.audioSynth) audio.audioSynth.playClick();
         if (this.app && this.app.storage) this.app.storage.save();
         this.app.render();

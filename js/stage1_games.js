@@ -26,7 +26,7 @@
     F: [[[0.22, 0], [0.22, 1]], [[0.22, 0.02], [0.82, 0.02]], [[0.22, 0.48], [0.72, 0.48]]],
     G: [[[0.82, 0.16], [0.56, 0.02], [0.24, 0.16], [0.16, 0.5], [0.26, 0.86], [0.58, 0.98], [0.82, 0.82], [0.82, 0.54], [0.54, 0.54]]],
     H: [[[0.2, 0], [0.2, 1]], [[0.8, 0], [0.8, 1]], [[0.2, 0.48], [0.8, 0.48]]],
-    I: [[[0.28, 0.02], [0.72, 0.02]], [[0.5, 0.02], [0.5, 0.98]], [[0.28, 0.98], [0.72, 0.98]]],
+    I: [[[0.5, 0.02], [0.5, 0.98]]],
     J: [[[0.68, 0], [0.68, 0.78], [0.54, 0.98], [0.28, 0.96], [0.18, 0.8]]],
     K: [[[0.22, 0], [0.22, 1]], [[0.8, 0], [0.24, 0.52]], [[0.34, 0.44], [0.82, 1]]],
     L: [[[0.24, 0], [0.24, 0.98], [0.8, 0.98]]],
@@ -40,7 +40,7 @@
     T: [[[0.16, 0.02], [0.84, 0.02]], [[0.5, 0.02], [0.5, 1]]],
     U: [[[0.2, 0], [0.2, 0.72], [0.36, 0.96], [0.64, 0.96], [0.8, 0.72], [0.8, 0]]],
     V: [[[0.16, 0], [0.5, 1]], [[0.84, 0], [0.5, 1]]],
-    W: [[[0.12, 0], [0.3, 1]], [[0.5, 0.24], [0.3, 1]], [[0.5, 0.24], [0.7, 1]], [[0.88, 0], [0.7, 1]]],
+    W: [[[0.12, 0], [0.3, 1]], [[0.3, 1], [0.5, 0.24]], [[0.5, 0.24], [0.7, 1]], [[0.7, 1], [0.88, 0]]],
     X: [[[0.18, 0], [0.82, 1]], [[0.82, 0], [0.18, 1]]],
     Y: [[[0.18, 0], [0.5, 0.5]], [[0.82, 0], [0.5, 0.5]], [[0.5, 0.5], [0.5, 1]]],
     Z: [[[0.18, 0.02], [0.82, 0.02], [0.18, 0.98], [0.82, 0.98]]],
@@ -66,7 +66,7 @@
     t: [[[0.48, 0.16], [0.48, 0.92], [0.62, 0.98], [0.76, 0.94]], [[0.24, 0.5], [0.72, 0.5]]],
     u: [[[0.24, 0.5], [0.24, 0.84], [0.48, 0.98], [0.74, 0.84]], [[0.76, 0.5], [0.76, 1]]],
     v: [[[0.2, 0.5], [0.5, 1]], [[0.8, 0.5], [0.5, 1]]],
-    w: [[[0.14, 0.5], [0.32, 1]], [[0.5, 0.58], [0.32, 1]], [[0.5, 0.58], [0.68, 1]], [[0.86, 0.5], [0.68, 1]]],
+    w: [[[0.14, 0.5], [0.32, 1]], [[0.32, 1], [0.5, 0.58]], [[0.5, 0.58], [0.68, 1]], [[0.68, 1], [0.86, 0.5]]],
     x: [[[0.22, 0.5], [0.78, 1]], [[0.78, 0.5], [0.22, 1]]],
     y: [[[0.22, 0.5], [0.5, 0.98]], [[0.78, 0.5], [0.42, 1.34]]],
     z: [[[0.22, 0.52], [0.78, 0.52], [0.22, 0.98], [0.78, 0.98]]]
@@ -525,15 +525,16 @@
           <div class="panel-card s1-spelling-card" style="flex:1; align-items:center; justify-content:space-around; gap:10px;">
             <div class="row s1-spelling-prompt" style="gap:20px; flex-wrap:wrap; justify-content:center;">
               <div class="s1-spelling-scene">${sceneSvg}</div>
-              <div class="col" style="align-items:flex-start; gap:8px;">
+              <div class="col s1-spelling-meta" style="align-items:flex-start; gap:8px;">
                 <div class="row" style="flex-wrap:wrap; gap:8px;">
                   <button type="button" class="btn btn-primary btn-sm" data-action="s1-speak-word" data-word="${escapeHtml(w.word)}" aria-label="標準發音朗讀單字 ${escapeHtml(w.word)}">🔊 標準發音</button>
                   <button type="button" class="btn btn-sky btn-sm" data-action="s1-speak-slow" data-word="${escapeHtml(w.word)}" aria-label="Phonics 慢速拼讀單字 ${escapeHtml(w.word)}">🐢 Phonics 慢速</button>
                 </div>
                 <div class="muted s1-spelling-hint-text" style="font-size:14px;">提示：${escapeHtml(w.meaningZh)}（${escapeHtml(w.pos)}，${w.word.length} 個小寫字母）</div>
-                <div id="spelling-slots" class="row" style="gap:6px; flex-wrap:wrap; margin-top:4px;">${slots}</div>
               </div>
             </div>
+
+            <div id="spelling-slots" class="row" style="gap:6px; flex-wrap:wrap; justify-content:center;">${slots}</div>
 
             <div id="spelling-tiles" class="row s1-spelling-tiles" style="flex-wrap:wrap; justify-content:center; gap:8px;">${tileBtns}</div>
 
@@ -1011,17 +1012,29 @@
       s.strokeSteps.forEach((st) => { st.completed = false; });
       let stepIdx = 0;
       for (const userStroke of s.userStrokes || []) {
-        if (!userStroke || userStroke.length < 2 || stepIdx >= s.strokeSteps.length) continue;
+        if (!userStroke || userStroke.length === 0 || stepIdx >= s.strokeSteps.length) continue;
         const step = s.strokeSteps[stepIdx];
+        const stepSpan = Math.hypot(step.end.x - step.start.x, step.end.y - step.start.y);
+        const isDot = step.points.length <= 2 && stepSpan < 14;
+        const isClosedLoop = step.points.length >= 5 && stepSpan < 14;
+        if (!isDot && userStroke.length < 2) continue;
+
         const uStart = userStroke[0];
         const uEnd = userStroke[userStroke.length - 1];
         const startDist = Math.hypot(uStart.x - step.start.x, uStart.y - step.start.y);
-        const stepSpan = Math.hypot(step.end.x - step.start.x, step.end.y - step.start.y);
-        const isDotOrLoop = stepSpan < 14;
         const endDist = Math.hypot(uEnd.x - step.end.x, uEnd.y - step.end.y);
-        // Check directional alignment when stroke isn't a closed loop or dot
+
         let dirOk = true;
-        if (!isDotOrLoop) {
+        if (isClosedLoop) {
+          let maxSpan = 0;
+          for (const pt of userStroke) {
+            maxSpan = Math.max(maxSpan, Math.hypot(pt.x - uStart.x, pt.y - uStart.y));
+          }
+          const earlyPt = userStroke[Math.min(userStroke.length - 1, Math.max(1, Math.floor(userStroke.length * 0.25)))];
+          const pNext = step.points[1] || step.end;
+          const initDot = (earlyPt.x - uStart.x) * (pNext.x - step.start.x) + (earlyPt.y - uStart.y) * (pNext.y - step.start.y);
+          dirOk = maxSpan >= 34 && initDot > 0;
+        } else if (!isDot) {
           const ux = uEnd.x - uStart.x;
           const uy = uEnd.y - uStart.y;
           const sx = step.end.x - step.start.x;
@@ -1353,17 +1366,25 @@
             for (let p = 1; p < step.points.length; p++) ctx.lineTo(step.points[p].x, step.points[p].y);
             ctx.stroke();
 
-            // Direction arrowhead near end of active stroke
-            const pPrev = step.points[step.points.length - 2];
-            const pEnd = step.points[step.points.length - 1];
-            const ang = Math.atan2(pEnd.y - pPrev.y, pEnd.x - pPrev.x);
-            if (Math.hypot(pEnd.x - pPrev.x, pEnd.y - pPrev.y) > 4) {
+            // Direction arrowhead (for closed loops, place along initial arc so start-circle doesn't cover it)
+            const isClosedLoop = Math.hypot(step.end.x - step.start.x, step.end.y - step.start.y) < 14 && step.points.length >= 3;
+            const arrowTip = isClosedLoop
+              ? {
+                  x: step.points[0].x + (step.points[1].x - step.points[0].x) * 0.72,
+                  y: step.points[0].y + (step.points[1].y - step.points[0].y) * 0.72
+                }
+              : step.points[step.points.length - 1];
+            const arrowFrom = isClosedLoop
+              ? step.points[0]
+              : step.points[step.points.length - 2];
+            const ang = Math.atan2(arrowTip.y - arrowFrom.y, arrowTip.x - arrowFrom.x);
+            if (Math.hypot(arrowTip.x - arrowFrom.x, arrowTip.y - arrowFrom.y) > 4) {
               ctx.setLineDash([]);
               ctx.fillStyle = '#10B981';
               ctx.beginPath();
-              ctx.moveTo(pEnd.x, pEnd.y);
-              ctx.lineTo(pEnd.x - 10 * Math.cos(ang - 0.5), pEnd.y - 10 * Math.sin(ang - 0.5));
-              ctx.lineTo(pEnd.x - 10 * Math.cos(ang + 0.5), pEnd.y - 10 * Math.sin(ang + 0.5));
+              ctx.moveTo(arrowTip.x, arrowTip.y);
+              ctx.lineTo(arrowTip.x - 10 * Math.cos(ang - 0.5), arrowTip.y - 10 * Math.sin(ang - 0.5));
+              ctx.lineTo(arrowTip.x - 10 * Math.cos(ang + 0.5), arrowTip.y - 10 * Math.sin(ang + 0.5));
               ctx.closePath();
               ctx.fill();
             }
@@ -1392,13 +1413,20 @@
       if (s && s.userStrokes) {
         ctx.save();
         ctx.strokeStyle = '#0EA5E9';
+        ctx.fillStyle = '#0EA5E9';
         ctx.lineWidth = 14;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.setLineDash([]);
 
         for (const stroke of s.userStrokes) {
-          if (!stroke || stroke.length < 2) continue;
+          if (!stroke || stroke.length === 0) continue;
+          if (stroke.length === 1) {
+            ctx.beginPath();
+            ctx.arc(stroke[0].x, stroke[0].y, 7, 0, Math.PI * 2);
+            ctx.fill();
+            continue;
+          }
           ctx.beginPath();
           ctx.moveTo(stroke[0].x, stroke[0].y);
           for (let i = 1; i < stroke.length; i++) {
@@ -2164,12 +2192,6 @@
 
       if (action === 's1-use-spelling-hint' && this.session && !this.session.locked) {
         const Storage = global.LangugooStorage;
-        const used = Storage && Storage.useConsumable ? Storage.useConsumable(profile, 'hint_ticket') : { ok: false };
-        if (!used.ok) {
-          global.LangugooAudio.audioSynth.playWrong();
-          this.app.showToast('💡 沒有聰明提示券了，可到起司商店用 30 金幣購買！');
-          return true;
-        }
         const target = this.session.words[this.session.index];
         const wordLower = target.word.toLowerCase();
         // Keep only valid matching prefix, return mismatched tiles
@@ -2177,18 +2199,28 @@
         while (prefixLen < this.session.input.length && this.session.input[prefixLen].ch === wordLower[prefixLen]) {
           prefixLen++;
         }
+        if (prefixLen >= wordLower.length) {
+          this.app.showToast('💡 拼字格已經填入所有正確字母囉，直接按「✅ 送出答案」吧！');
+          return true;
+        }
+        const neededCh = wordLower[prefixLen];
+        const tile = this.session.tiles.find((t) => t.ch === neededCh && (!t.used || this.session.input.slice(prefixLen).includes(t)));
+        if (!tile) {
+          this.app.showToast('💡 目前找不到可用提示字母，試試清除重拼或換題吧！');
+          return true;
+        }
+        const used = Storage && Storage.useConsumable ? Storage.useConsumable(profile, 'hint_ticket') : { ok: false };
+        if (!used.ok) {
+          global.LangugooAudio.audioSynth.playWrong();
+          this.app.showToast('💡 沒有聰明提示券了，可到起司商店用 30 金幣購買！');
+          return true;
+        }
         while (this.session.input.length > prefixLen) {
           const popped = this.session.input.pop();
           if (popped) popped.used = false;
         }
-        if (prefixLen < wordLower.length) {
-          const neededCh = wordLower[prefixLen];
-          const tile = this.session.tiles.find((t) => t.ch === neededCh && !t.used);
-          if (tile) {
-            tile.used = true;
-            this.session.input.push(tile);
-          }
-        }
+        tile.used = true;
+        this.session.input.push(tile);
         this.session.feedback = { ok: true, msg: `💡 提示券已填入正確字母！（剩 ${used.count} 張）` };
         global.LangugooAudio.audioSynth.playClick();
         this.app.storage.save();
@@ -2198,21 +2230,27 @@
 
       if (action === 's1-use-spelling-reroll' && this.session && !this.session.locked) {
         const Storage = global.LangugooStorage;
+        const vocabDB = global.LangugooVocabDB.vocabDB;
+        const maxTier = (profile.flashcardProgress && profile.flashcardProgress.currentScoreTier) || 450;
+        const tier5Unlocked = Boolean(profile.parentSettings && profile.parentSettings.tier5Unlocked);
+        const curIds = this.session.words.map((w) => w.id);
+        let picked = vocabDB.drawRandomWords({ maxTier, count: 15, excludeIds: curIds, tier5Unlocked })
+          .filter((w) => /^[a-zA-Z]{2,10}$/.test(w.word));
+        if (picked.length === 0) {
+          picked = vocabDB.drawRandomWords({ tier: 450, count: 15, excludeIds: curIds, tier5Unlocked })
+            .filter((w) => /^[a-zA-Z]{2,10}$/.test(w.word));
+        }
+        if (!picked[0]) {
+          this.app.showToast('🔄 目前沒有其他可替換的單字囉！');
+          return true;
+        }
         const used = Storage && Storage.useConsumable ? Storage.useConsumable(profile, 'reroll_ticket') : { ok: false };
         if (!used.ok) {
           global.LangugooAudio.audioSynth.playWrong();
           this.app.showToast('🔄 沒有換題魔術券了，可到起司商店用 20 金幣購買！');
           return true;
         }
-        const vocabDB = global.LangugooVocabDB.vocabDB;
-        const maxTier = (profile.flashcardProgress && profile.flashcardProgress.currentScoreTier) || 450;
-        const tier5Unlocked = Boolean(profile.parentSettings && profile.parentSettings.tier5Unlocked);
-        const curIds = this.session.words.map((w) => w.id);
-        const picked = vocabDB.drawRandomWords({ maxTier, count: 10, excludeIds: curIds, tier5Unlocked })
-          .filter((w) => w.word.length >= 3 && w.word.length <= 7);
-        if (picked[0]) {
-          this.session.words[this.session.index] = picked[0];
-        }
+        this.session.words[this.session.index] = picked[0];
         this._prepareSpellingQuestion();
         global.LangugooAudio.audioSynth.playClick();
         this.app.storage.save();

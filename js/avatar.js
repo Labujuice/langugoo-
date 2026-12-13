@@ -367,10 +367,12 @@
 
     // Layer 10: Hat / 850 Graduation Crown + Freeze/Celebrate/Thinking/Sleepy Overlays
     let hatSvg = '';
-    if (eq.crown850 || eq.hat === 'hat_gold_crown') {
+    if (eq.hat === 'hat_gold_crown') {
       hatSvg = `
-        <path d="M74 58 L78 34 L91 46 L100 28 L109 46 L122 34 L126 58 Z" fill="#FBBF24" stroke="#92400E" stroke-width="2.8" stroke-linejoin="round"/>
-        <circle cx="100" cy="48" r="4" fill="#EF4444"/><circle cx="85" cy="50" r="3" fill="#3B82F6"/><circle cx="115" cy="50" r="3" fill="#10B981"/>`;
+        <path d="M72 58 L75 30 L88 45 L100 22 L112 45 L125 30 L128 58 Z" fill="#FDE047" stroke="#92400E" stroke-width="2.8" stroke-linejoin="round"/>
+        <rect x="72" y="52" width="56" height="7" rx="3.5" fill="#F59E0B" stroke="#92400E" stroke-width="2.2"/>
+        <polygon points="100,37 104,44 100,51 96,44" fill="#E11D48"/>
+        <circle cx="83" cy="48" r="2.8" fill="#0284C7"/><circle cx="117" cy="48" r="2.8" fill="#059669"/>`;
     } else if (eq.hat === 'hat_beret') {
       hatSvg = `<ellipse cx="102" cy="52" rx="28" ry="11" transform="rotate(-8 102 52)" fill="#E11D48" stroke="${outline}" stroke-width="2.8"/>
                 <line x1="100" y1="39" x2="103" y2="43" stroke="${outline}" stroke-width="3" stroke-linecap="round"/>`;
@@ -388,6 +390,13 @@
       hatSvg = `<path d="M72 58 Q100 28 128 58 Z" fill="#EF4444" stroke="${outline}" stroke-width="2.5"/>
                 <rect x="70" y="51" width="60" height="9" rx="4.5" fill="#FFFFFF" stroke="${outline}" stroke-width="2.2"/>
                 <circle cx="100" cy="28" r="7" fill="#FFFFFF" stroke="${outline}" stroke-width="2.2"/>`;
+    } else if (eq.crown850) {
+      hatSvg = `
+        <path d="M74 58 L78 34 L91 46 L100 28 L109 46 L122 34 L126 58 Z" fill="#FBBF24" stroke="#92400E" stroke-width="2.8" stroke-linejoin="round"/>
+        <circle cx="100" cy="48" r="4" fill="#EF4444"/><circle cx="85" cy="50" r="3" fill="#3B82F6"/><circle cx="115" cy="50" r="3" fill="#10B981"/>`;
+    }
+    if (eq.crown850 && eq.hat) {
+      hatSvg += `<g transform="translate(22, 54)"><circle cx="0" cy="0" r="12" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/><text x="0" y="4" text-anchor="middle" font-size="12">👑</text></g>`;
     }
 
     const moodOverlay = isFrozenGag
