@@ -421,6 +421,10 @@
     const stats = getStickerAvailability(profile, stickerId);
     if (stats.owned <= 0) return { ok: false, reason: 'not_owned', ...stats };
     if (stats.available <= 0) return { ok: false, reason: 'depleted', ...stats };
+    if (!Number.isFinite(Number(x)) || !Number.isFinite(Number(y))) {
+      return { ok: false, reason: 'invalid_coords', ...stats };
+    }
+    const safeScale = Number.isFinite(Number(scale)) && Number(scale) > 0 ? Number(scale) : 1;
     if (!isPlainObject(profile.inventory.scenes)) {
       profile.inventory.scenes = { kitchen: [], forest: [], classroom: [], rooftop: [] };
     }
@@ -428,9 +432,9 @@
     const entry = {
       uid: `st_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       stickerId,
-      x: Math.round(x),
-      y: Math.round(y),
-      scale
+      x: Math.round(Math.max(8, Math.min(92, Number(x)))),
+      y: Math.round(Math.max(10, Math.min(90, Number(y)))),
+      scale: safeScale
     };
     list.push(entry);
     profile.inventory.scenes[sceneId] = list;

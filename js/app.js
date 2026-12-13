@@ -507,7 +507,7 @@
           <header class="top-bar">
             <div class="row">
               <strong style="font-size:22px;">🐭 Langugoo</strong>
-              <span class="badge-tag blue">v0.8.1</span>
+              <span class="badge-tag blue">v0.8.2</span>
               <span class="badge-tag">Play, Collect, Master English!</span>
             </div>
             <button type="button" class="btn btn-soft btn-sm" data-action="toggle-bgm" aria-label="開啟或靜音背景音樂">${gs.bgmEnabled ? '🎵 BGM 開' : '🔇 BGM 關'}</button>
@@ -521,7 +521,7 @@
             <div class="brand-chip-avatar">${miniPip}</div>
             <div>
               <div style="font-weight:900; font-size:15px;">${this.escapeHtml(profile.name)} ▾</div>
-              <div style="font-size:11px; color:#785D46;">Langugoo v0.8.1</div>
+              <div style="font-size:11px; color:#785D46;">Langugoo v0.8.2</div>
             </div>
           </button>
 
@@ -591,9 +591,14 @@
       this._screenLockShown = screenLocked;
       if (!screenLocked) this.screenLockGate = null;
 
-      const viewKey = this.currentView === 'stage1'
-        ? `stage1:${this.stage1.mode}`
-        : this.currentView;
+      const pid = profile ? profile.id : 'none';
+      let viewKey = `${pid}:${this.currentView}`;
+      if (this.currentView === 'stage1') {
+        const s1s = this.stage1.session;
+        const qIdx = s1s && typeof s1s.index === 'number' ? s1s.index : 'na';
+        const fin = s1s && s1s.finished ? 'fin' : 'play';
+        viewKey += `:${this.stage1.mode}:${this.stage1._sessionToken || 0}:${fin}:${qIdx}`;
+      }
       const prevMain = stage.querySelector('.stage-main');
       const preserveScrollTop = (prevMain && this._lastRenderedViewKey === viewKey) ? prevMain.scrollTop : 0;
       this._lastRenderedViewKey = viewKey;

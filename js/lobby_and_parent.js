@@ -658,15 +658,16 @@
           : `選擇${st.name}貼紙，可用 ${avail} 張，共持有 ${owned} 張`;
         return `
           <button type="button" class="btn btn-sm ${selected ? 'btn-primary' : 'btn-soft'} ${avail <= 0 ? 'btn-insufficient sticker-locked' : ''}"
-            data-action="select-sticker" data-id="${st.id}" aria-label="${ariaText}">
+            data-action="select-sticker" data-id="${st.id}" aria-label="${this.app.escapeHtml(ariaText)}">
             ${st.emoji} ${st.name}（${labelText}）
           </button>`;
       }).join('');
 
       const placedMarkup = placed.map((item) => {
         const st = Avatar.STICKER_CATALOG.find((s) => s.id === item.stickerId);
-        return `<span class="placed-sticker" style="left:${item.x}%; top:${item.y}%; font-size:${Math.round(34 * (item.scale || 1))}px;"
-          title="點擊移除貼紙" data-action="remove-placed-sticker" data-uid="${item.uid}">${st ? st.emoji : '⭐'}</span>`;
+        const stName = st ? st.name : '貼紙';
+        return `<span class="placed-sticker" role="button" tabindex="0" aria-label="移除已放置的${this.app.escapeHtml(stName)}貼紙" style="left:${item.x}%; top:${item.y}%; font-size:${Math.round(34 * (item.scale || 1))}px;"
+          title="點擊移除貼紙" data-action="remove-placed-sticker" data-uid="${this.app.escapeHtml(item.uid)}">${st ? st.emoji : '⭐'}</span>`;
       }).join('');
 
       return `
@@ -688,7 +689,7 @@
               </div>
               <div class="scene-canvas-box" style="background:${scene.bg};" data-action="place-sticker-on-canvas">
                 ${placedMarkup}
-                <div style="position:absolute; bottom:8px; left:12px; background:rgba(255,255,255,0.82); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:800;">
+                <div style="position:absolute; bottom:8px; left:12px; background:rgba(255,255,255,0.82); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:800; pointer-events:none;">
                   👆 選好下方已擁有的貼紙後，點擊畫布即可放置（點擊已放貼紙可移除）
                 </div>
               </div>
@@ -1244,6 +1245,8 @@
 
       if (action === 'select-family-profile') {
         const res = this.app.storage.setActiveProfile(el.dataset.id);
+        this.selectedStickerId = null;
+        this.activeSceneId = 'kitchen';
         this.app.currentView = 'lobby';
         if (res && res.profile && res.profile.streak.pendingFreezeGag) {
           this.activeModal = 'freeze_gag';
@@ -1255,6 +1258,8 @@
 
       if (action === 'switch-profile') {
         const res = this.app.storage.setActiveProfile(el.dataset.id);
+        this.selectedStickerId = null;
+        this.activeSceneId = 'kitchen';
         this.activeModal = (res && res.profile && res.profile.streak.pendingFreezeGag) ? 'freeze_gag' : null;
         if (this.activeModal === 'freeze_gag') Audio.audioSynth.playFreezeShiver();
         this.app.currentView = 'lobby';
@@ -1429,7 +1434,6 @@
         Audio.audioSynth.playVictory();
         this.app.storage.save();
         this.app.showToast(`🎁 貼紙盲盒開出：${picked.emoji} ${picked.name}！`);
-        this.app.render();
         return true;
       }
 
@@ -1446,6 +1450,9 @@
           return true;
         }
         const rect = el.getBoundingClientRect();
+        if (!rect || !(rect.width > 0) || !(rect.height > 0)) {
+          return true;
+        }
         const x = Math.max(8, Math.min(92, ((event.clientX - rect.left) / rect.width) * 100));
         const y = Math.max(10, Math.min(90, ((event.clientY - rect.top) / rect.height) * 100));
         const res = global.LangugooStorage.placeStickerInScene(profile, this.activeSceneId, this.selectedStickerId, x, y, 1);
@@ -1453,6 +1460,9 @@
           Audio.audioSynth.playWrong();
           this.app.showToast('這張貼紙已經用完了，把其他背景的取回來，或開盲盒抽新的！');
           return true;
+        }
+        if (res.available <= 0) {
+          this.selectedStickerId = null;
         }
         Audio.audioSynth.playClick();
         this.app.storage.save();
@@ -1462,9 +1472,11 @@
 
       if (action === 'remove-placed-sticker' && profile) {
         const res = global.LangugooStorage.removeStickerFromScene(profile, this.activeSceneId, el.dataset.uid);
-        if (res.ok && res.removed) {
+        if (!res.ok) return true;
+        if (res.removed) {
           this.selectedStickerId = res.removed.stickerId;
         }
+        Audio.audioSynth.playClick();
         this.app.storage.save();
         this.app.render();
         return true;

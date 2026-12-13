@@ -870,6 +870,21 @@ async function runTests() {
     assert.equal(place3.ok, true);
     assert.equal(place3.available, 0);
 
+    // not_owned and invalid_coords (NaN) guards
+    const notOwned = Storage.placeStickerInScene(p, 'kitchen', 'stk_rocket', 30, 40, 1);
+    assert.equal(notOwned.ok, false);
+    assert.equal(notOwned.reason, 'not_owned');
+    const rem2 = Storage.removeStickerFromScene(p, 'forest', place3.entry.uid);
+    assert.equal(rem2.ok, true);
+    const badCoord = Storage.placeStickerInScene(p, 'kitchen', 'stk_cheese', NaN, 40, 1);
+    assert.equal(badCoord.ok, false);
+    assert.equal(badCoord.reason, 'invalid_coords');
+
+    // Multi-profile isolation
+    const pOther = Storage.createDefaultProfile({ name: 'OtherKid' });
+    assert.equal(Storage.getStickerAvailability(pOther, 'stk_cheese').owned, 0);
+    assert.equal(Storage.getStickerAvailability(p, 'stk_cheese').available, 1);
+
     // Grandfather migration: legacy save with more placed than owned tops up owned
     const legacy = {
       name: 'LegacyStickerKid',
@@ -893,18 +908,36 @@ async function runTests() {
     assert.equal(migAv.owned, 3);
     assert.equal(migAv.placed, 3);
     assert.equal(migAv.available, 0);
-    console.log('  ✅ 14. Sticker shared-pool inventory & grandfather migration passed');
+    console.log('  ✅ 14. Sticker shared-pool inventory, guards, isolation & grandfather migration passed');
   }
 
-  // 15. Pip SVG layered animation hooks (breathing, blink, tail wag)
+  // 15. Pip & Buddy SVG layered animation hooks (idle, celebrate, frozen, happy eyes, buddy-idle)
   {
     const svg = Avatar.renderPipSVG({}, { idle: true });
     assert.ok(svg.includes('class="pip-layer-tail"'), 'Missing pip-layer-tail');
     assert.ok(svg.includes('class="pip-layer-body"'), 'Missing pip-layer-body');
     assert.ok(svg.includes('class="pip-layer-outfit"'), 'Missing pip-layer-outfit');
     assert.ok(svg.includes('class="pip-layer-head"'), 'Missing pip-layer-head');
-    assert.ok(svg.includes('class="pip-layer-eyes"'), 'Missing pip-layer-eyes');
-    console.log('  ✅ 15. Pip SVG layered animation hooks passed');
+    assert.ok(svg.includes('pip-layer-eyes'), 'Missing pip-layer-eyes');
+
+    const happySvg = Avatar.renderPipSVG({ eyeStyle: 'happy' }, { idle: true });
+    assert.ok(happySvg.includes('pip-eyes-happy'), 'Missing pip-eyes-happy class');
+
+    const celSvg = Avatar.renderPipSVG({}, { celebrate: true });
+    assert.ok(celSvg.includes('pip-celebrate'), 'Missing pip-celebrate class');
+
+    const frozenSvg = Avatar.renderPipSVG({}, { isFrozenGag: true, idle: true });
+    assert.ok(frozenSvg.includes('pip-shiver'), 'Frozen should use pip-shiver');
+    assert.ok(frozenSvg.includes('pip-eyes-frozen'), 'Frozen should tag eyes as frozen');
+
+    const staticSvg = Avatar.renderPipSVG({}, { idle: false });
+    assert.ok(!staticSvg.includes('pip-idle'), 'Static Pip should not have pip-idle');
+
+    for (const buddy of ['leo', 'ollie', 'benny', 'bella']) {
+      const bSvg = Avatar.renderBuddySVG(buddy, 90);
+      assert.ok(bSvg.includes('class="buddy-idle"'), `Buddy ${buddy} missing buddy-idle`);
+    }
+    console.log('  ✅ 15. Pip & Buddy SVG layered animation hooks passed');
   }
 
   console.log('\n🎉 All v0.8 unit tests passed!');

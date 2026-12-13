@@ -510,7 +510,7 @@
         : '';
     }
 
-    _updateSpellingBoardDom() {
+    _updateSpellingBoardDom(options = {}) {
       if (typeof document === 'undefined' || !this.session || this.mode !== 'spelling') {
         this.app.render();
         return;
@@ -523,10 +523,33 @@
         this.app.render();
         return;
       }
+
+      const active = document.activeElement;
+      const focusAction = active && active.dataset ? active.dataset.action : null;
+      const focusUid = active && active.dataset ? active.dataset.uid : null;
+      const focusIdx = active && active.dataset ? active.dataset.idx : null;
+
       slotsEl.innerHTML = this._renderSpellingSlotsHtml(s, w);
       tilesEl.innerHTML = this._renderSpellingTilesHtml(s);
       const fbWrap = document.getElementById('spelling-feedback-wrap');
       if (fbWrap) fbWrap.innerHTML = this._renderSpellingFeedbackHtml(s);
+
+      if (this.app && typeof this.app._persistSessionSnapshot === 'function') {
+        this.app._persistSessionSnapshot(this.app.getActiveProfile());
+      }
+
+      if (options.restoreFocus !== false) {
+        if (focusAction === 's1-pick-letter' && focusUid) {
+          const sameTile = tilesEl.querySelector(`button[data-uid="${focusUid}"]:not([disabled])`);
+          const nextTile = sameTile || tilesEl.querySelector('button[data-action="s1-pick-letter"]:not([disabled])');
+          if (nextTile) nextTile.focus({ preventScroll: true });
+        } else if (focusAction === 's1-unpick-slot' && focusIdx !== null) {
+          const nextSlot = slotsEl.querySelector(`button[data-idx="${focusIdx}"]:not([disabled])`) ||
+            slotsEl.querySelector('button[data-action="s1-unpick-slot"]:not([disabled])') ||
+            tilesEl.querySelector('button[data-action="s1-pick-letter"]:not([disabled])');
+          if (nextSlot) nextSlot.focus({ preventScroll: true });
+        }
+      }
     }
 
     _advanceSpellingAfterDelay(delayMs) {
@@ -938,22 +961,46 @@
     }
 
     _computeTracingMetrics(ctx, text, width, height) {
-      const fontFamily = '"Andika", "Century Gothic", "Comic Sans MS", "Quicksand", "Nunito", "PingFang TC", Arial, sans-serif';
+      const fontFamily = '"Andika", "Century Gothic", "Comic Sans MS", "Quicksand", "Nunito", Arial, "PingFang TC", sans-serif';
       const fontWeight = '800';
-      const baselineY = Math.round(height * 0.74); // e.g., 185px on 250px canvas
-      const desiredCapHeight = Math.round(height * 0.56); // e.g., 140px on 250px canvas
+      const topPad = 14;
+      const bottomPad = 12;
       const probeSize = 100;
+      const ascSample = 'HbdflkhiQ';
+      const descSample = 'gjpqy';
+
+      const measureMaxAscent = () => {
+        let maxAsc = 0;
+        for (const ch of ascSample) {
+          const m = ctx.measureText(ch);
+          if (m.actualBoundingBoxAscent && m.actualBoundingBoxAscent > maxAsc) {
+            maxAsc = m.actualBoundingBoxAscent;
+          }
+        }
+        return maxAsc;
+      };
+
+      const measureMaxDescent = () => {
+        let maxDesc = 0;
+        for (const ch of descSample) {
+          const m = ctx.measureText(ch);
+          if (m.actualBoundingBoxDescent && m.actualBoundingBoxDescent > maxDesc) {
+            maxDesc = m.actualBoundingBoxDescent;
+          }
+        }
+        return maxDesc;
+      };
 
       ctx.save();
       ctx.textBaseline = 'alphabetic';
       ctx.font = `${fontWeight} ${probeSize}px ${fontFamily}`;
 
-      const probeCap = ctx.measureText('H');
-      const capAscentRatio = (probeCap.actualBoundingBoxAscent && probeCap.actualBoundingBoxAscent > 0)
-        ? probeCap.actualBoundingBoxAscent / probeSize
-        : 0.72;
+      const probeAsc = measureMaxAscent() || probeSize * 0.76;
+      const probeDesc = measureMaxDescent() || probeSize * 0.22;
+      const probeTotalHeight = probeAsc + probeDesc;
+      const desiredTotalHeight = Math.max(80, height - topPad - bottomPad - 24);
+      let fontSize = (desiredTotalHeight / probeTotalHeight) * probeSize;
 
-      let fontSize = desiredCapHeight / capAscentRatio;
       // Fit long words comfortably within horizontal margins
       const maxTextWidth = Math.max(80, width - 64);
       const probeTextWidth = ctx.measureText(text).width || 1;
@@ -965,17 +1012,18 @@
 
       // Re-measure at final fontSize for pixel-accurate four-line grid anchors
       ctx.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
-      const capMetrics = ctx.measureText('H');
+      const maxAscent = measureMaxAscent() || fontSize * 0.76;
       const xMetrics = ctx.measureText('x');
-      const descMetrics = ctx.measureText('g');
-
-      const capAscent = capMetrics.actualBoundingBoxAscent || fontSize * 0.72;
       const xAscent = xMetrics.actualBoundingBoxAscent || fontSize * 0.52;
-      const descDescent = descMetrics.actualBoundingBoxDescent || fontSize * 0.22;
+      const maxDescent = measureMaxDescent() || fontSize * 0.22;
 
-      const ascenderY = Math.max(12, Math.round(baselineY - capAscent));
+      // Vertically center the ascender..descender box inside the canvas
+      const boxHeight = maxAscent + maxDescent;
+      const topY = Math.max(topPad, Math.round((height - boxHeight) / 2));
+      const ascenderY = topY;
+      const baselineY = Math.round(ascenderY + maxAscent);
       const xHeightY = Math.round(baselineY - xAscent);
-      const descenderY = Math.min(height - 10, Math.round(baselineY + Math.max(descDescent, height * 0.14)));
+      const descenderY = Math.min(height - bottomPad, Math.round(baselineY + maxDescent));
       ctx.restore();
 
       return {
@@ -1701,17 +1749,19 @@
             event.preventDefault();
             tile.used = true;
             this.session.input.push(tile);
+            if (this.session.feedback && !this.session.feedback.ok) this.session.feedback = null;
             if (global.LangugooAudio && global.LangugooAudio.audioSynth) {
               global.LangugooAudio.audioSynth.playClick();
             }
-            this.app.render();
+            this._updateSpellingBoardDom({ restoreFocus: false });
             return true;
           }
         } else if (key === 'backspace' && this.session.input.length > 0) {
           event.preventDefault();
           const last = this.session.input.pop();
           if (last) last.used = false;
-          this.app.render();
+          if (this.session.feedback && !this.session.feedback.ok) this.session.feedback = null;
+          this._updateSpellingBoardDom({ restoreFocus: false });
           return true;
         } else if (key === 'enter') {
           event.preventDefault();
@@ -1758,6 +1808,7 @@
         if (tile && this.session.input.length < target.word.length) {
           tile.used = true;
           this.session.input.push(tile);
+          if (this.session.feedback && !this.session.feedback.ok) this.session.feedback = null;
           global.LangugooAudio.audioSynth.playClick();
           this._updateSpellingBoardDom();
         }
@@ -1769,6 +1820,7 @@
         const removed = this.session.input.splice(idx, 1)[0];
         if (removed) {
           removed.used = false;
+          if (this.session.feedback && !this.session.feedback.ok) this.session.feedback = null;
           global.LangugooAudio.audioSynth.playClick();
           this._updateSpellingBoardDom();
         }
