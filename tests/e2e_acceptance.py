@@ -204,12 +204,12 @@ def main():
 
             page.goto(base_url, wait_until="networkidle")
             page.wait_for_selector("#onboard-name-input")
-            # Wait for 10 shards + 5 builtin packs = 1000 / 7000
-            page.wait_for_function("() => document.querySelector('.stage-footer')?.textContent.includes('1000 / 7000')")
+            # Wait for 11 shards + 5 builtin packs = 1025 / 7000
+            page.wait_for_function("() => document.querySelector('.stage-footer')?.textContent.includes('1025 / 7000')")
 
-            # 1. Onboarding: v0.9.0 badge, age mode toggle (junior/senior), BUG-05, zero-scroll + mobile 390x844
+            # 1. Onboarding: v0.9.1 badge, age mode toggle (junior/senior), BUG-05, zero-scroll + mobile 390x844
             header_text = page.locator(".top-bar").inner_text()
-            assert "v0.9.0" in header_text, f"Expected v0.9.0 badge in Onboarding header, got: {header_text}"
+            assert "v0.9.1" in header_text, f"Expected v0.9.1 badge in Onboarding header, got: {header_text}"
             assert_all_buttons_accessible(page, "onboarding")
 
             for w, h, label in [(1280, 720, "1280x720"), (1920, 1080, "1920x1080"), (1024, 768, "1024x768")]:
@@ -268,12 +268,12 @@ def main():
             page.click('[data-action="placement-finish"]')
             page.wait_for_selector('[data-action="go-stage2"]')
 
-            # Verify Lobby: 8 Daily Quests (0/8), 1000 / 7000 shards, Langugoo v0.9.0, v0.7 localStorage fields
+            # Verify Lobby: 8 Daily Quests (0/8), 1025 / 7000 shards, Langugoo v0.9.1, v0.7 localStorage fields
             assert page.locator(".daily-quests-card").is_visible()
             assert page.locator(".quest-chip").count() == 8, "Lobby Daily Quests must show all 8 activities"
             assert "今日領獎進度 (0/8)" in page.content()
-            assert "Langugoo v0.9.0" in page.locator(".brand-chip").inner_text()
-            assert "1000 / 7000" in page.locator(".stage-footer").inner_text()
+            assert "Langugoo v0.9.1" in page.locator(".brand-chip").inner_text()
+            assert "1025 / 7000" in page.locator(".stage-footer").inner_text()
             assert_all_buttons_accessible(page, "lobby")
 
             raw_ls = json.loads(page.evaluate("() => localStorage.getItem('langugoo_persistent_data')"))
@@ -296,7 +296,7 @@ def main():
             page.set_viewport_size({"width": 1280, "height": 720})
             page.evaluate("() => window.dispatchEvent(new Event('resize'))")
             page.wait_for_timeout(120)
-            print("  ✅ Onboarding (v0.9.0, age mode) -> 12-Q Adaptive Placement -> Lobby (1000/7000, 0/8 quests, Mobile 390) verified")
+            print("  ✅ Onboarding (v0.9.1, age mode) -> 12-Q Adaptive Placement -> Lobby (1025/7000, 0/8 quests, Mobile 390) verified")
 
             # 3. BUG-01, BUG-03, BUG-04, BUG-05 in Lobby & Modals
             # BUG-01: Clicking streak pill on 0-day profile opens Streak Info modal (NOT "斷簽了" gag)
@@ -722,8 +722,35 @@ def main():
             assert page.evaluate("() => window.LangugooStorage.getConsumableCount(window.LangugooAppInstance.getActiveProfile(), 'hint_ticket')") == 0
             print("  ✅ P2-1 pet-pip + P1-3 shop categories, ticket purchase & non-waste guards verified")
 
-            # 7. Parent Weekly Report (📊 學習成效週報) + CEFR table + Sample Pack import (1000 -> 1025 / 7000)
+            # 6c. Hotfix v0.9.1: scene_decor purchase + toggle-scene-decor off/on + Stickers canvas render
             page.click('[data-action="go-lobby"]')
+            page.evaluate("""() => {
+                const p = window.LangugooAppInstance.getActiveProfile();
+                p.economy.coins += 140;
+                window.LangugooAppInstance.storage.save();
+                window.LangugooAppInstance.render();
+            }""")
+            page.click('[data-action="open-shop"]')
+            page.click('[data-action="shop-cat"][data-cat="buddy_scene"]')
+            page.wait_for_selector('[data-action="buy-item"][data-id="decor_kitchen_curtain"]')
+            page.click('[data-action="buy-item"][data-id="decor_kitchen_curtain"]')
+            assert page.evaluate("() => window.LangugooAppInstance.getActiveProfile().inventory.activeSceneDecors.kitchen.includes('decor_kitchen_curtain')") is True
+            decor_btn = page.locator('[data-action="toggle-scene-decor"][data-id="decor_kitchen_curtain"][data-scene="kitchen"]')
+            assert "收起裝飾" in decor_btn.inner_text()
+            decor_btn.click()
+            assert "擺上場景" in decor_btn.inner_text()
+            assert page.evaluate("() => window.LangugooAppInstance.getActiveProfile().inventory.activeSceneDecors.kitchen.includes('decor_kitchen_curtain')") is False
+            decor_btn.click()
+            assert "收起裝飾" in decor_btn.inner_text()
+            assert page.evaluate("() => window.LangugooAppInstance.getActiveProfile().inventory.activeSceneDecors.kitchen.includes('decor_kitchen_curtain')") is True
+            page.click('[data-action="close-modal"]')
+
+            page.click('[data-action="open-stickers"]')
+            assert "repeating-linear-gradient" in page.locator(".scene-canvas-box").inner_html()
+            page.click('[data-action="close-modal"]')
+            print("  ✅ Hotfix v0.9.1: scene_decor buy + toggle-scene-decor + Stickers render verified")
+
+            # 7. Parent Weekly Report (📊 學習成效週報) + CEFR table + VocabDB console + custom JSON import (1025 -> 1026 / 7000)
             solve_parent_gate_in_page(page)
             page.click('[data-action="parent-tab"][data-tab="report"]')
             assert_all_buttons_accessible(page, "parent_dash_report")
@@ -738,13 +765,52 @@ def main():
             assert "Pre-A1" in report_text and "Cambridge YLE Starters" in report_text
             page.screenshot(path=str(SHOT_DIR / "v07_weekly_report.png"))
 
-            # VocabDB tab -> import sample pack (+25 words -> 1025 / 7000)
+            # VocabDB tab -> 1025 / 7000 baseline, row hint, pack/shard status list, sync check & custom JSON import
             page.click('[data-action="parent-tab"][data-tab="vocabdb"]')
             assert_all_buttons_accessible(page, "parent_dash_vocabdb")
-            assert "1000 / 7000" in page.locator(".modal-body").inner_text()
-            page.click('[data-action="load-sample-pack"]')
-            page.wait_for_function("() => document.querySelector('.modal-body')?.innerText.includes('1025 / 7000')")
-            assert "1025 / 7000" in page.locator(".modal-body").inner_text()
+            vocab_body_text = page.locator(".modal-body").inner_text()
+            assert "1025 / 7000" in vocab_body_text
+            assert "顯示前 40 筆（共 1009 筆符合）" in vocab_body_text
+            page.locator(".modal-body details summary", has_text="已載入字庫包").click()
+            assert "shard_450_animals_nature_v1" in page.locator(".modal-body").inner_text()
+            assert "共 16 包" in page.locator(".modal-body").inner_text()
+
+            page.click('[data-action="sync-vocab-shards"]')
+            page.wait_for_function("() => window.LangugooVocabDB?.vocabDB?.lastInitSummary?.skippedShards === 11")
+            assert page.evaluate("() => window.LangugooVocabDB.vocabDB.lastInitSummary.fetchedShards") == 0
+
+            custom_pack_payload = json.dumps({
+                "packId": "custom_test_pack_v1",
+                "title": "自訂測試字庫包",
+                "tier": 450,
+                "version": "1.0.0",
+                "words": [
+                    {
+                        "id": "w_450_testowl",
+                        "word": "testowl",
+                        "phonetic": "/ˈtɛstˌaʊl/",
+                        "pos": "noun",
+                        "scoreTier": 450,
+                        "meaningZh": "測試貓頭鷹",
+                        "exampleEn": "A cute testowl sits on a tree.",
+                        "exampleZh": "一隻可愛的測試貓頭鷹坐在樹上。",
+                        "illustrationSpec": {
+                            "backdrop": "forest",
+                            "emoji": "🦉",
+                            "sceneDesc": "A test owl perched in a forest"
+                        },
+                        "tags": ["custom_test"]
+                    }
+                ]
+            }).encode("utf-8")
+            page.set_input_files("#import-pack-file", files=[{
+                "name": "custom_test_pack.json",
+                "mimeType": "application/json",
+                "buffer": custom_pack_payload
+            }])
+            page.wait_for_function("() => document.querySelector('.modal-body')?.innerText.includes('1026 / 7000')")
+            assert "1026 / 7000" in page.locator(".modal-body").inner_text()
+            assert "共 17 包" in page.locator(".modal-body").inner_text()
 
             # Settings tab -> preview freeze gag animation
             page.click('[data-action="parent-tab"][data-tab="settings"]')
@@ -752,14 +818,26 @@ def main():
             page.click('[data-action="preview-freeze-gag"]')
             assert page.locator(".pip-shiver").is_visible()
             page.click('[data-action="close-freeze-gag"]')
-            print("  ✅ Parent Weekly Report + CEFR table + Sample pack import (1000 -> 1025 / 7000) + Freeze Gag verified")
+            print("  ✅ Parent Weekly Report + CEFR + VocabDB (1025->1026 custom import + status list + row hint) + Freeze Gag verified")
+
+            # 8. Reload IDB version-cache check: must skip all 11 shard JSON fetches
+            shard_requests = []
+            page.on("request", lambda req: shard_requests.append(req.url) if "/data/shards/shard_" in req.url else None)
+            page.reload(wait_until="networkidle")
+            page.wait_for_function("() => document.querySelector('.stage-footer')?.textContent.includes('1026 / 7000')")
+            init_summary = page.evaluate("() => window.LangugooVocabDB.vocabDB.lastInitSummary")
+            assert init_summary["mode"] == "indexeddb", f"Expected indexeddb mode on reload, got: {init_summary}"
+            assert init_summary["fetchedShards"] == 0, f"Expected 0 fetchedShards on reload, got: {init_summary}"
+            assert init_summary["skippedShards"] == 11, f"Expected 11 skippedShards on reload, got: {init_summary}"
+            assert len(shard_requests) == 0, f"Expected 0 shard HTTP requests on reload, saw: {shard_requests}"
+            print("  ✅ IndexedDB version-cache reload verified: 0 shard downloads, 11 shards skipped from cache")
 
             assert len(errors) == 0, f"Unexpected browser console/page errors: {errors}"
             browser.close()
     finally:
         server.shutdown()
 
-    print("\n🎉 All Playwright v0.9.0 E2E acceptance checks passed with 0 errors!")
+    print("\n🎉 All Playwright v0.9.1 E2E acceptance checks passed with 0 errors!")
 
 
 if __name__ == "__main__":

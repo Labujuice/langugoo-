@@ -1025,11 +1025,30 @@
         const VocabDB = global.LangugooVocabDB.vocabDB;
         const stats = VocabDB.getDatabaseStats({ tier5Unlocked: profile ? profile.parentSettings.tier5Unlocked : false });
         const tierFilter = this.vocabTierFilter === 'all' ? null : Number(this.vocabTierFilter);
-        const list = VocabDB.queryWords({
+        const allMatches = VocabDB.queryWords({
           tier: tierFilter,
           search: this.vocabSearch,
           tier5Unlocked: profile ? profile.parentSettings.tier5Unlocked : false
-        }).slice(0, 40);
+        });
+        const list = allMatches.slice(0, 40);
+        const packStatuses = Array.isArray(stats.packStatuses) ? stats.packStatuses : VocabDB.getPackStatusList();
+        const syncInfo = stats.lastInitSummary;
+        const syncSummaryHtml = syncInfo
+          ? (syncInfo.mode === 'indexeddb'
+            ? `<div class="muted" style="font-size:12px;">💾 IndexedDB 依版本快取：本次跳過下載 <b>${syncInfo.skippedShards}</b> 個已離線快取分片、新下載 <b>${syncInfo.fetchedShards}</b> 個分片${syncInfo.failedShards ? `（${syncInfo.failedShards} 個失敗）` : ''}</div>`
+            : `<div class="muted" style="font-size:12px;">🌐 記憶體模式：已載入 <b>${syncInfo.shardsLoaded}</b> 個預設分片</div>`)
+          : '';
+        const statusBadgeMap = {
+          builtin: '<span class="badge-tag blue">📌 內建核心</span>',
+          cached: '<span class="badge-tag green">✅ 已離線儲存（版本快取跳過下載）</span>',
+          downloaded: '<span class="badge-tag green">⬇️ 已下載並離線儲存</span>',
+          imported: '<span class="badge-tag blue">📥 自訂匯入（已離線儲存）</span>',
+          not_downloaded: '<span class="badge-tag" style="background:#FEE2E2; color:#991B1B;">☁️ 未下載</span>',
+          memory: '<span class="badge-tag">🌐 記憶體暫存</span>'
+        };
+        const rowHint = allMatches.length > 40
+          ? `顯示前 40 筆（共 ${allMatches.length} 筆符合）`
+          : `顯示全部 ${allMatches.length} 筆符合`;
 
         bodyHtml = `
           <div class="col">
@@ -1037,18 +1056,19 @@
               <div>
                 <strong>可查詢字庫：${stats.visibleCount} 字（總收錄 ${stats.totalWords} / ${stats.targetTotalWords} 字，${stats.goalPercent}%）</strong>
                 <div class="muted" style="font-size:12px;">450分:${stats.byTier[450]} ｜ 600分:${stats.byTier[600]} ｜ 750分:${stats.byTier[750]} ｜ 850分:${stats.byTier[850]} ｜ 900+封存:${stats.byTier[900]}</div>
+                ${syncSummaryHtml}
               </div>
               <div class="row" style="flex-wrap:wrap;">
                 <button type="button" class="btn btn-sky btn-sm" data-action="test-random-draw" aria-label="測試詞彙資料庫隨機抽字">🎲 隨機抽字測試</button>
-                <button type="button" class="btn btn-leaf btn-sm" data-action="load-sample-pack" aria-label="載入 450 自然擴充包">➕ 一鍵載入 450 自然擴充包 (+25字)</button>
-                <label class="btn btn-primary btn-sm" style="cursor:pointer;">
-                  📦 匯入 JSON 擴充包
-                  <input id="import-pack-file" type="file" accept=".json" style="display:none;" aria-label="選擇 JSON 詞彙擴充包檔案" />
+                <button type="button" class="btn btn-leaf btn-sm" data-action="sync-vocab-shards" aria-label="檢查分片更新與快取狀態">🔄 檢查分片更新</button>
+                <label class="btn btn-primary btn-sm" style="cursor:pointer;" title="僅供自訂詞庫匯入或開發測試使用">
+                  📦 匯入自訂 JSON 擴充包（測試用）
+                  <input id="import-pack-file" type="file" accept=".json" style="display:none;" aria-label="選擇自訂 JSON 詞彙擴充包檔案" />
                 </label>
               </div>
             </div>
             <div class="progress-track"><div class="progress-fill" style="width:${Math.max(2, stats.goalPercent)}%;"></div></div>
-            ${this.randomSampleResult.length ? `<div class="badge-tag blue">本次隨機抽出：${this.randomSampleResult.map((w) => `${w.word}(${w.scoreTier})`).join(' · ')}</div>` : ''}
+            ${this.randomSampleResult.length ? `<div class="badge-tag blue">本次隨機抽出：${this.randomSampleResult.map((w) => `${this.app.escapeHtml(w.word)}(${Number(w.scoreTier) || 0})`).join(' · ')}</div>` : ''}
             <div class="row" style="flex-wrap:wrap;">
               <input id="vocab-search-input" type="text" placeholder="搜尋單字或中文釋義..." value="${this.app.escapeHtml(this.vocabSearch)}"
                 aria-label="搜尋詞彙資料庫單字或中文釋義"
@@ -1062,14 +1082,26 @@
                 ${profile && profile.parentSettings.tier5Unlocked ? `<option value="900" ${this.vocabTierFilter === '900' ? 'selected' : ''}>900+ 成人商務 (B2~C1)</option>` : ''}
               </select>
             </div>
-            <div style="max-height:200px; overflow-y:auto; border:2px solid #E2E8F0; border-radius:14px;">
+            <div class="muted" style="font-size:12px;">📋 ${rowHint}</div>
+            <div style="max-height:190px; overflow-y:auto; border:2px solid #E2E8F0; border-radius:14px;">
               <table class="db-table">
                 <thead><tr><th>編號</th><th>單字</th><th>分級</th><th>詞性</th><th>釋義</th><th>例句</th></tr></thead>
                 <tbody>
-                  ${list.map((w) => `<tr><td><code>${w.id}</code></td><td><b>${w.word}</b></td><td>${w.scoreTier}</td><td>${w.pos}</td><td>${w.meaningZh}</td><td>${w.exampleEn}</td></tr>`).join('')}
+                  ${list.map((w) => `<tr><td><code>${this.app.escapeHtml(w.id)}</code></td><td><b>${this.app.escapeHtml(w.word)}</b></td><td>${Number(w.scoreTier) || 0}</td><td>${this.app.escapeHtml(w.pos)}</td><td>${this.app.escapeHtml(w.meaningZh)}</td><td>${this.app.escapeHtml(w.exampleEn)}</td></tr>`).join('')}
                 </tbody>
               </table>
             </div>
+            <details>
+              <summary style="cursor:pointer; font-weight:800; font-size:13px; color:#0F766E;">📦 已載入字庫包 / 分片狀態清單（共 ${packStatuses.length} 包）</summary>
+              <div style="margin-top:8px; max-height:170px; overflow-y:auto; border:1px solid #CBD5E1; border-radius:10px;">
+                <table class="db-table">
+                  <thead><tr><th>識別碼 / 名稱</th><th>版本</th><th>字數</th><th>同步與快取狀態</th></tr></thead>
+                  <tbody>
+                    ${packStatuses.map((p) => `<tr><td><code>${this.app.escapeHtml(p.packId)}</code><div class="muted" style="font-size:11px;">${this.app.escapeHtml(p.title)}</div></td><td><code>v${this.app.escapeHtml(p.version)}</code></td><td>${p.wordCount}${p.expectedWordCount && p.expectedWordCount !== p.wordCount ? ` / ${p.expectedWordCount}` : ''}</td><td>${statusBadgeMap[p.status] || this.app.escapeHtml(p.status)}</td></tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </details>
             <details>
               <summary style="cursor:pointer; font-weight:800; font-size:13px; color:#1D4ED8;">🎓 查看 CEFR / Cambridge YLE / 台灣課綱分級對照表</summary>
               <div style="margin-top:8px;">${this._renderCefrTableHtml(profile ? profile.flashcardProgress.currentScoreTier : 450)}</div>
@@ -1551,6 +1583,7 @@
 
       if (action === 'unequip-slot' && profile) {
         profile.appearance.equipped[el.dataset.slot] = null;
+        Audio.audioSynth.playClick();
         this.app.storage.save();
         this.app.render();
         return true;
@@ -1567,10 +1600,11 @@
       }
 
       if (action === 'toggle-scene-decor' && profile) {
+        const Avatar = global.LangugooAvatar;
         const scId = el.dataset.scene;
         const itemId = el.dataset.id;
         const catalogItem = Avatar.SHOP_CATALOG.find((it) => it.id === itemId && it.slot === 'scene_decor');
-        const validScene = Avatar.STICKER_SCENES.some((sc) => sc.id === scId);
+        const validScene = Avatar.SCENE_CANVASES.some((sc) => sc.id === scId);
         const owned = Array.isArray(profile.inventory.ownedItems) && profile.inventory.ownedItems.includes(itemId);
         if (!catalogItem || !validScene || catalogItem.sceneId !== scId || !owned) {
           this.app.showToast('請先在起司商店購買這個場景裝飾再裝備喔！');
@@ -1753,16 +1787,22 @@
         return true;
       }
 
-      if (action === 'load-sample-pack') {
-        fetch('packs/pack_450_animals_nature.json')
-          .then((r) => r.json())
-          .then((json) => global.LangugooVocabDB.vocabDB.importWordPack(json))
+      if (action === 'sync-vocab-shards') {
+        global.LangugooVocabDB.vocabDB.syncShards()
           .then((res) => {
-            Audio.audioSynth.playVictory();
-            this.app.showToast(`📦 已匯入擴充包！新增 ${res.added} 字、更新 ${res.updated} 字。`);
-            this.app.render();
+            Audio.audioSynth.playClick();
+            const failedText = res.failedShards > 0 ? `、${res.failedShards} 個失敗` : '';
+            if (res.fetchedShards > 0) {
+              this.app.showToast(`🔄 已更新 ${res.fetchedShards} 個字庫分片、跳過 ${res.skippedShards} 個已快取分片${failedText}（共 ${res.totalWords} 字）。`);
+            } else if (res.failedShards > 0) {
+              this.app.showToast(`⚠️ 分片檢查失敗：${res.failedShards} 個分片無法下載（已快取跳過 ${res.skippedShards} 個，共 ${res.totalWords} 字）。`);
+            } else if (res.mode === 'indexeddb') {
+              this.app.showToast(`✅ 全部 ${res.skippedShards} 個離線分片皆為最新版本，已跳過重複下載！`);
+            } else {
+              this.app.showToast(`🌐 記憶體模式已同步 ${res.shardsLoaded} 個預設分片（共 ${res.totalWords} 字）。`);
+            }
           })
-          .catch((err) => this.app.showToast(`❌ 匯入失敗：${err.message}`));
+          .catch((err) => this.app.showToast(`❌ 檢查分片更新失敗：${err.message}`));
         return true;
       }
 
@@ -1905,4 +1945,7 @@
   }
 
   global.LangugooLobby = { LobbyAndModalsController };
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { LobbyAndModalsController };
+  }
 })(typeof window !== 'undefined' ? window : globalThis);

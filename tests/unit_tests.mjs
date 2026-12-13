@@ -15,6 +15,7 @@ const SceneIllustrator = require('../js/scene_illustrator.js');
 const Stage1 = require('../js/stage1_games.js');
 const Stage2 = require('../js/stage2_flashcards.js');
 const Stage3 = require('../js/stage3_tenses.js');
+const LobbyMod = require('../js/lobby_and_parent.js');
 
 // Make globals available for cross-module calls during Node testing
 globalThis.LangugooStorage = Storage;
@@ -26,9 +27,10 @@ globalThis.LangugooSceneIllustrator = SceneIllustrator;
 globalThis.LangugooStage1 = Stage1;
 globalThis.LangugooStage2 = Stage2;
 globalThis.LangugooStage3 = Stage3;
+globalThis.LangugooLobby = LobbyMod;
 
 async function runTests() {
-  console.log('🧪 Running Langugoo v0.8 Unit Tests...');
+  console.log('🧪 Running Langugoo v0.9.1 Unit Tests...');
 
   // 1. Schema v1 / v5 / v6 -> v0.7 Fields Migration (Zero-Data-Loss)
   const todayStr = Storage.getTodayDateStr();
@@ -360,7 +362,7 @@ async function runTests() {
   assert.equal(mgr1.getProfiles().length, 3);
   console.log('  ✅ 5. Multi-profile export/import & conflict handling passed');
 
-  // 6. VocabDB: 1025 total words across 16 packs, 10 shards, 9 VALID_POS, CEFR_TIER_STANDARDS,
+  // 6. VocabDB: 1025 default words across 16 packs (5 builtin + 11 shards), 9 VALID_POS, CEFR_TIER_STANDARDS,
   //    secondaryMeaningZh, getThematicNewWords, getStage3VerbPromptData, Tier 5 sealed, 10/10 distinct draws
   const expectedPos = ['noun', 'verb', 'adj', 'adv', 'pron', 'prep', 'modal', 'det', 'conj'];
   assert.deepEqual(VocabDBMod.VALID_POS, expectedPos);
@@ -375,7 +377,7 @@ async function runTests() {
   await db.init(VocabData.BUILTIN_PACKS);
 
   const shardFiles = VocabDBMod.SHARD_URLS;
-  assert.equal(shardFiles.length, 10);
+  assert.equal(shardFiles.length, 11);
   let shardWordCount = 0;
   const validationErrors = [];
 
@@ -393,27 +395,19 @@ async function runTests() {
       const check = VocabDBMod.validateWordRecord(w);
       if (!check.valid) validationErrors.push({ source: relPath, id: w.id, errors: check.errors });
     }
-    await db.importWordPack(shardJson);
+    await db.importWordPack(shardJson, { source: 'shard', url: relPath });
   }
-  assert.equal(shardWordCount, 864);
+  assert.equal(shardWordCount, 889);
+  assert.equal(validationErrors.length, 0, `Validation errors found: ${JSON.stringify(validationErrors)}`);
 
   const baseStats = db.getDatabaseStats({ tier5Unlocked: false });
   assert.equal(baseStats.targetTotalWords, 7000);
-  assert.equal(baseStats.totalWords, 1000); // 136 builtin + 864 shards
-  assert.equal(baseStats.visibleCount, 984); // 16 Tier 5 words sealed!
+  assert.equal(baseStats.totalWords, 1025); // 136 builtin + 889 across 11 shards
+  assert.equal(baseStats.visibleCount, 1009); // 16 Tier 5 words sealed!
+  assert.equal(baseStats.packs.length, 16);
 
   assert.equal(db.queryWords({ tier: 900, tier5Unlocked: false }).length, 0);
   assert.equal(db.queryWords({ tier: 900, tier5Unlocked: true }).length, 16);
-
-  const samplePack = JSON.parse(fs.readFileSync(path.join(rootDir, 'packs/pack_450_animals_nature.json'), 'utf8'));
-  for (const w of samplePack.words) {
-    const check = VocabDBMod.validateWordRecord(w);
-    if (!check.valid) validationErrors.push({ source: 'sample_pack', id: w.id, errors: check.errors });
-  }
-  assert.equal(validationErrors.length, 0, `Validation errors found: ${JSON.stringify(validationErrors)}`);
-
-  const impRes = await db.importWordPack(samplePack);
-  assert.equal(impRes.added, 25);
 
   const fullStats = db.getDatabaseStats({ tier5Unlocked: false });
   assert.equal(fullStats.totalWords, 1025);
@@ -511,7 +505,7 @@ async function runTests() {
     sequences.add(drawn.map((w) => w.id).join(','));
   }
   assert.equal(sequences.size, 10, `Expected 10/10 distinct random draws, got ${sequences.size}/10`);
-  console.log(`  ✅ 6. VocabDB (1025 words, 16 packs, 10 shards, 9 POS, CEFR, polysemy, thematic, Stage3 decoys, Tier 5 sealed, ${sequences.size}/10 distinct draws) passed`);
+  console.log(`  ✅ 6. VocabDB (1025 words, 16 packs, 11 shards, 9 POS, CEFR, polysemy, thematic, Stage3 decoys, Tier 5 sealed, ${sequences.size}/10 distinct draws) passed`);
 
   // 7. Stage 1 Math English Number Words toEnglishNumber(0..20)
   const expectedNumbers = [
@@ -1051,7 +1045,432 @@ async function runTests() {
     console.log('  ✅ 20. PR #5 review fixes (crown850/shop hat, buddyEquipped/XML escape, freeze source) passed');
   }
 
-  console.log('\n🎉 All v0.9 unit tests passed!');
+  // 21. VocabDatabase IDB version-based cache skipping, getPackStatusList() states & shard update sync
+  {
+    const createMockIndexedDB = () => {
+      const stores = { words: new Map(), packs: new Map(), meta: new Map() };
+      const dbObj = {
+        objectStoreNames: { contains: (name) => Object.prototype.hasOwnProperty.call(stores, name) },
+        createObjectStore: (name) => {
+          if (!stores[name]) stores[name] = new Map();
+          return { createIndex() {} };
+        },
+        transaction() {
+          const tx = { oncomplete: null, onerror: null, error: null };
+          let pending = 0;
+          const done = () => {
+            queueMicrotask(() => {
+              if (pending === 0 && typeof tx.oncomplete === 'function') tx.oncomplete();
+            });
+          };
+          return {
+            set oncomplete(fn) { tx.oncomplete = fn; done(); },
+            get oncomplete() { return tx.oncomplete; },
+            set onerror(fn) { tx.onerror = fn; },
+            get onerror() { return tx.onerror; },
+            objectStore(name) {
+              const map = stores[name];
+              const keyField = name === 'words' ? 'id' : (name === 'packs' ? 'packId' : 'key');
+              return {
+                getAll() {
+                  const req = { result: Array.from(map.values()).map((v) => ({ ...v })), onsuccess: null, onerror: null };
+                  pending++;
+                  queueMicrotask(() => {
+                    pending--;
+                    if (typeof req.onsuccess === 'function') req.onsuccess();
+                    done();
+                  });
+                  return req;
+                },
+                put(val) { map.set(val[keyField], { ...val }); },
+                delete(key) { map.delete(key); }
+              };
+            }
+          };
+        }
+      };
+      return {
+        stores,
+        open() {
+          const req = { result: dbObj, onupgradeneeded: null, onsuccess: null, onerror: null, onblocked: null };
+          queueMicrotask(() => {
+            if (typeof req.onupgradeneeded === 'function') req.onupgradeneeded({ target: { result: dbObj } });
+            if (typeof req.onsuccess === 'function') req.onsuccess();
+          });
+          return req;
+        }
+      };
+    };
+
+    const s1Path = 'data/shards/shard_450_animals_nature.json';
+    const s2Path = 'data/shards/shard_450_function_words.json';
+    const shard1Json = JSON.parse(fs.readFileSync(path.join(rootDir, s1Path), 'utf8'));
+    const shard2Json = JSON.parse(fs.readFileSync(path.join(rootDir, s2Path), 'utf8'));
+    let shard1Version = '1.0.0';
+    let failShard2 = false;
+    const fetchLog = [];
+
+    const mockFetch = async (url) => {
+      const base = String(url).split('?')[0];
+      fetchLog.push(url);
+      if (base === 'data/shards/manifest.json') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            manifestVersion: '1.0',
+            shards: [
+              { packId: shard1Json.packId, title: shard1Json.title, tier: shard1Json.tier, version: shard1Version, wordCount: shard1Json.words.length, url: s1Path },
+              { packId: shard2Json.packId, title: shard2Json.title, tier: shard2Json.tier, version: shard2Json.version, wordCount: shard2Json.words.length, url: s2Path }
+            ]
+          })
+        };
+      }
+      if (base === s1Path) {
+        return { ok: true, status: 200, json: async () => ({ ...shard1Json, version: shard1Version }) };
+      }
+      if (base === s2Path) {
+        if (failShard2) return { ok: false, status: 500, json: async () => ({}) };
+        return { ok: true, status: 200, json: async () => shard2Json };
+      }
+      return { ok: false, status: 404, json: async () => ({}) };
+    };
+
+    const mockIDB = createMockIndexedDB();
+    // Seed legacy pack_450_animals_nature_v1 to verify cleanup once shard_450_animals_nature_v1 exists
+    mockIDB.stores.packs.set('pack_450_animals_nature_v1', { packId: 'pack_450_animals_nature_v1', version: '1.0.0', source: 'imported', wordCount: 25 });
+
+    const db1 = new VocabDBMod.VocabDatabase();
+    const res1 = await db1.init(VocabData.BUILTIN_PACKS, [s1Path, s2Path], {
+      indexedDB: mockIDB,
+      fetchImpl: mockFetch,
+      manifestUrl: 'data/shards/manifest.json'
+    });
+    assert.equal(res1.mode, 'indexeddb');
+    assert.equal(res1.fetchedShards, 2);
+    assert.equal(res1.skippedShards, 0);
+    assert.equal(res1.totalWords, 136 + shard1Json.words.length + shard2Json.words.length);
+    assert.ok(!mockIDB.stores.packs.has('pack_450_animals_nature_v1'), 'Legacy sample pack metadata should be cleaned once migrated');
+
+    const statuses1 = db1.getPackStatusList();
+    assert.equal(statuses1.find((p) => p.packId === shard1Json.packId).status, 'downloaded');
+    assert.equal(statuses1.find((p) => p.source === 'builtin').status, 'builtin');
+
+    // Second boot with unchanged manifest versions must skip all shard fetches
+    fetchLog.length = 0;
+    const db2 = new VocabDBMod.VocabDatabase();
+    const res2 = await db2.init(VocabData.BUILTIN_PACKS, [s1Path, s2Path], {
+      indexedDB: mockIDB,
+      fetchImpl: mockFetch,
+      manifestUrl: 'data/shards/manifest.json'
+    });
+    assert.equal(res2.fetchedShards, 0);
+    assert.equal(res2.skippedShards, 2);
+    assert.deepEqual(fetchLog, ['data/shards/manifest.json'], 'Reload with matching IDB version must only fetch manifest.json');
+    const statuses2 = db2.getPackStatusList();
+    assert.equal(statuses2.find((p) => p.packId === shard1Json.packId).status, 'cached');
+    assert.equal(statuses2.find((p) => p.packId === shard2Json.packId).status, 'cached');
+
+    // Manual sync with bumped version on shard 1 only re-fetches shard 1
+    fetchLog.length = 0;
+    shard1Version = '1.0.1';
+    const resSync = await db2.syncShards();
+    assert.equal(resSync.fetchedShards, 1);
+    assert.equal(resSync.skippedShards, 1);
+    assert.equal(fetchLog.filter((u) => !u.startsWith('data/shards/manifest.json')).length, 1);
+    const statusesAfterBump = db2.getPackStatusList();
+    assert.equal(statusesAfterBump.find((p) => p.packId === shard1Json.packId).status, 'downloaded');
+    assert.equal(statusesAfterBump.find((p) => p.packId === shard2Json.packId).status, 'cached');
+
+    // Fresh DB with failing shard 2 download must mark shard 2 as not_downloaded
+    shard1Version = '1.0.0';
+    failShard2 = true;
+    const freshIDB = createMockIndexedDB();
+    const db3 = new VocabDBMod.VocabDatabase();
+    const res3 = await db3.init(VocabData.BUILTIN_PACKS, [s1Path, s2Path], {
+      indexedDB: freshIDB,
+      fetchImpl: mockFetch,
+      manifestUrl: 'data/shards/manifest.json'
+    });
+    assert.equal(res3.fetchedShards, 1);
+    assert.equal(res3.failedShards, 1);
+    assert.equal(db3.getPackStatusList().find((p) => p.packId === shard2Json.packId).status, 'not_downloaded');
+    console.log('  ✅ 21. VocabDB IndexedDB version-cache skip, incremental update & not_downloaded status passed');
+  }
+
+  // 22. LobbyAndModalsController toggle-scene-decor hotfix regression
+  {
+    const decorProfile = Storage.createDefaultProfile({ name: 'DecorKid' });
+    const toasts = [];
+    let renderCount = 0;
+    let saveCount = 0;
+    const fakeApp = {
+      getActiveProfile: () => decorProfile,
+      storage: { save: () => { saveCount++; } },
+      render: () => { renderCount++; },
+      showToast: (msg) => { toasts.push(msg); },
+      escapeHtml: (s) => String(s || '')
+    };
+    const lobby = new LobbyMod.LobbyAndModalsController(fakeApp);
+
+    // Unowned item guard should toast cleanly without ReferenceError
+    const handledUnowned = lobby.handleAction('toggle-scene-decor', {
+      dataset: { id: 'decor_kitchen_curtain', scene: 'kitchen' }
+    });
+    assert.equal(handledUnowned, true);
+    assert.equal(toasts.length, 1);
+    assert.equal(decorProfile.inventory.activeSceneDecors.kitchen.length, 0);
+
+    // Owned item toggles on then off cleanly using SCENE_CANVASES lookup
+    decorProfile.inventory.ownedItems.push('decor_kitchen_curtain');
+    lobby.handleAction('toggle-scene-decor', {
+      dataset: { id: 'decor_kitchen_curtain', scene: 'kitchen' }
+    });
+    assert.deepEqual(decorProfile.inventory.activeSceneDecors.kitchen, ['decor_kitchen_curtain']);
+    lobby.handleAction('toggle-scene-decor', {
+      dataset: { id: 'decor_kitchen_curtain', scene: 'kitchen' }
+    });
+    assert.deepEqual(decorProfile.inventory.activeSceneDecors.kitchen, []);
+    assert.equal(saveCount, 2);
+    assert.equal(renderCount, 2);
+
+    // Scene mismatch guard
+    lobby.handleAction('toggle-scene-decor', {
+      dataset: { id: 'decor_kitchen_curtain', scene: 'forest' }
+    });
+    assert.equal(toasts.length, 2);
+    console.log('  ✅ 22. Lobby toggle-scene-decor hotfix (owned toggle on/off & guards) passed');
+  }
+
+  // 23. PR #6 review fixes: VocabDatabase offline->online sync cleanup, v0.9.0 IDB url backfill, subset urls & memory pruning
+  {
+    const createSimpleIDB = () => {
+      const stores = { words: new Map(), packs: new Map(), meta: new Map() };
+      const dbObj = {
+        objectStoreNames: { contains: (name) => Object.prototype.hasOwnProperty.call(stores, name) },
+        createObjectStore: (name) => { if (!stores[name]) stores[name] = new Map(); return { createIndex() {} }; },
+        transaction() {
+          const tx = { oncomplete: null, onerror: null, error: null };
+          let pending = 0;
+          const done = () => queueMicrotask(() => { if (pending === 0 && typeof tx.oncomplete === 'function') tx.oncomplete(); });
+          return {
+            set oncomplete(fn) { tx.oncomplete = fn; done(); },
+            get oncomplete() { return tx.oncomplete; },
+            set onerror(fn) { tx.onerror = fn; },
+            get onerror() { return tx.onerror; },
+            objectStore(name) {
+              const map = stores[name];
+              const keyField = name === 'words' ? 'id' : (name === 'packs' ? 'packId' : 'key');
+              return {
+                getAll() {
+                  const req = { result: Array.from(map.values()).map((v) => ({ ...v })), onsuccess: null, onerror: null };
+                  pending++;
+                  queueMicrotask(() => { pending--; if (typeof req.onsuccess === 'function') req.onsuccess(); done(); });
+                  return req;
+                },
+                put(val) { map.set(val[keyField], { ...val }); },
+                delete(key) { map.delete(key); }
+              };
+            }
+          };
+        }
+      };
+      return {
+        stores,
+        open() {
+          const req = { result: dbObj, onupgradeneeded: null, onsuccess: null, onerror: null, onblocked: null };
+          queueMicrotask(() => {
+            if (typeof req.onupgradeneeded === 'function') req.onupgradeneeded({ target: { result: dbObj } });
+            if (typeof req.onsuccess === 'function') req.onsuccess();
+          });
+          return req;
+        }
+      };
+    };
+
+    const s1Path = 'data/shards/shard_450_animals_nature.json';
+    const s2Path = 'data/shards/shard_450_function_words.json';
+    const shard1Json = JSON.parse(fs.readFileSync(path.join(rootDir, s1Path), 'utf8'));
+    const shard2Json = JSON.parse(fs.readFileSync(path.join(rootDir, s2Path), 'utf8'));
+    let offline = true;
+    let shard1Version = '1.0.0';
+    let dropLastWordFromShard1 = false;
+    const subsetFetchLog = [];
+
+    const mockFetch = async (url) => {
+      const base = String(url).split('?')[0];
+      subsetFetchLog.push(base);
+      if (offline) return { ok: false, status: 503, json: async () => ({}) };
+      if (base === 'data/shards/manifest.json') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            manifestVersion: '1.0',
+            shards: [
+              { packId: shard1Json.packId, title: shard1Json.title, tier: shard1Json.tier, version: shard1Version, wordCount: dropLastWordFromShard1 ? shard1Json.words.length - 1 : shard1Json.words.length, url: s1Path },
+              { packId: shard2Json.packId, title: shard2Json.title, tier: shard2Json.tier, version: shard2Json.version, wordCount: shard2Json.words.length, url: s2Path }
+            ]
+          })
+        };
+      }
+      if (base === s1Path) {
+        const words = dropLastWordFromShard1 ? shard1Json.words.slice(0, -1) : shard1Json.words;
+        return { ok: true, status: 200, json: async () => ({ ...shard1Json, version: shard1Version, words }) };
+      }
+      if (base === s2Path) {
+        return { ok: true, status: 200, json: async () => shard2Json };
+      }
+      return { ok: false, status: 404, json: async () => ({}) };
+    };
+
+    // 23a. Offline boot followed by online syncShards must clean stale URL-keyed not_downloaded entries
+    const idbOff = createSimpleIDB();
+    const dbOff = new VocabDBMod.VocabDatabase();
+    const resOff = await dbOff.init(VocabData.BUILTIN_PACKS, [s1Path, s2Path], {
+      indexedDB: idbOff,
+      fetchImpl: mockFetch,
+      manifestUrl: 'data/shards/manifest.json'
+    });
+    assert.equal(resOff.failedShards, 2);
+    offline = false;
+    const resRecovered = await dbOff.syncShards();
+    assert.equal(resRecovered.fetchedShards, 2);
+    assert.equal(resRecovered.failedShards, 0);
+    const listRecovered = dbOff.getPackStatusList();
+    assert.equal(listRecovered.length, 5 + 2, 'Stale URL-keyed entries must be cleared after online sync');
+    assert.ok(!listRecovered.some((p) => p.packId.endsWith('.json') || p.status === 'not_downloaded'));
+
+    // 23b. v0.9.0 legacy IDB (without url) must backfill url online and remain cache-hit offline
+    const legacyIDB = createSimpleIDB();
+    for (const j of [shard1Json, shard2Json]) {
+      legacyIDB.stores.packs.set(j.packId, {
+        packId: j.packId,
+        title: j.title,
+        tier: j.tier,
+        version: j.version || '1.0.0',
+        source: 'shard',
+        wordCount: j.words.length,
+        installedAt: '2026-12-12T00:00:00Z'
+      });
+      for (const w of j.words) legacyIDB.stores.words.set(w.id, { ...w, packId: j.packId });
+    }
+    const dbUpgrade = new VocabDBMod.VocabDatabase();
+    const resUpg = await dbUpgrade.init(VocabData.BUILTIN_PACKS, [s1Path, s2Path], {
+      indexedDB: legacyIDB,
+      fetchImpl: mockFetch,
+      manifestUrl: 'data/shards/manifest.json'
+    });
+    assert.equal(resUpg.skippedShards, 2);
+    assert.equal(legacyIDB.stores.packs.get(shard1Json.packId).url, s1Path, 'url must be backfilled in IDB');
+    offline = true;
+    const dbOfflineReload = new VocabDBMod.VocabDatabase();
+    const resOfflineReload = await dbOfflineReload.init(VocabData.BUILTIN_PACKS, [s1Path, s2Path], {
+      indexedDB: legacyIDB,
+      fetchImpl: mockFetch,
+      manifestUrl: 'data/shards/manifest.json'
+    });
+    assert.equal(resOfflineReload.skippedShards, 2);
+    assert.equal(resOfflineReload.failedShards, 0);
+    assert.equal(dbOfflineReload.getPackStatusList().length, 7);
+
+    // 23c. Passing custom subset shardUrls without manifestUrl must not fetch manifest.json
+    offline = false;
+    subsetFetchLog.length = 0;
+    const dbSubset = new VocabDBMod.VocabDatabase();
+    await dbSubset.init(VocabData.BUILTIN_PACKS, [s1Path], { fetchImpl: mockFetch });
+    assert.deepEqual(subsetFetchLog, [s1Path]);
+
+    // 23d. Memory-mode syncShards must prune deleted words when shard version bumps
+    const dbMem = new VocabDBMod.VocabDatabase();
+    const resMem1 = await dbMem.init(VocabData.BUILTIN_PACKS, [s1Path, s2Path], {
+      fetchImpl: mockFetch,
+      manifestUrl: 'data/shards/manifest.json'
+    });
+    const removedWordId = shard1Json.words[shard1Json.words.length - 1].id;
+    assert.ok(dbMem.getWordById(removedWordId));
+    shard1Version = '1.0.1';
+    dropLastWordFromShard1 = true;
+    const resMem2 = await dbMem.syncShards();
+    assert.equal(resMem2.totalWords, resMem1.totalWords - 1);
+    assert.equal(dbMem.getWordById(removedWordId), null);
+    console.log('  ✅ 23. PR #6 review fixes (syncShards cleanup, v0.9.0 url backfill, subset urls & memory pruning) passed');
+  }
+
+  // 24. PR #6 review fixes: sync-vocab-shards failure toast & vocabdb HTML escaping
+  {
+    const prevVocabDB = globalThis.LangugooVocabDB.vocabDB;
+    try {
+      const toasts = [];
+      const escapeHtml = (s) => String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+      const fakeProfile = Storage.createDefaultProfile({ name: 'EscapeKid' });
+      const fakeApp = {
+        getActiveProfile: () => fakeProfile,
+        storage: { save() {} },
+        render() {},
+        showToast: (msg) => { toasts.push(msg); },
+        escapeHtml
+      };
+      const lobby = new LobbyMod.LobbyAndModalsController(fakeApp);
+
+      // Failed sync in IDB mode must not show green "all up to date" toast
+      globalThis.LangugooVocabDB.vocabDB = {
+        syncShards: async () => ({ mode: 'indexeddb', totalWords: 136, shardsLoaded: 0, fetchedShards: 0, skippedShards: 0, failedShards: 11 })
+      };
+      lobby.handleAction('sync-vocab-shards', { dataset: {} });
+      await new Promise((r) => setTimeout(r, 15));
+      assert.equal(toasts.length, 1);
+      assert.ok(toasts[0].includes('11 個分片無法下載') && !toasts[0].includes('皆為最新版本'), `Unexpected toast: ${toasts[0]}`);
+
+      // Partial success + failure toast must surface failed count
+      globalThis.LangugooVocabDB.vocabDB = {
+        syncShards: async () => ({ mode: 'indexeddb', totalWords: 900, shardsLoaded: 10, fetchedShards: 2, skippedShards: 8, failedShards: 1 })
+      };
+      lobby.handleAction('sync-vocab-shards', { dataset: {} });
+      await new Promise((r) => setTimeout(r, 15));
+      assert.ok(toasts[1].includes('1 個失敗'), `Unexpected partial-failure toast: ${toasts[1]}`);
+
+      // Custom imported word HTML payload must be escaped in vocabdb table & randomSampleResult
+      const xssDb = new VocabDBMod.VocabDatabase();
+      await xssDb.init(VocabData.BUILTIN_PACKS);
+      await xssDb.importWordPack({
+        packId: 'xss_test_pack',
+        title: '<script>bad</script>',
+        tier: 450,
+        version: '1.0.0',
+        words: [{
+          id: 'w_450_<img src=x>',
+          word: '<b>owl</b>',
+          phonetic: '/aʊl/',
+          pos: 'noun',
+          scoreTier: 450,
+          meaningZh: '<svg onload=alert(1)>',
+          exampleEn: 'An <script>owl</script> flies.',
+          exampleZh: '貓頭鷹飛翔。',
+          illustrationSpec: { backdrop: 'forest', emoji: '🦉', sceneDesc: 'owl' }
+        }]
+      });
+      globalThis.LangugooVocabDB.vocabDB = xssDb;
+      lobby.activeModal = 'parent_dash';
+      lobby.parentTab = 'vocabdb';
+      lobby.vocabSearch = 'owl';
+      lobby.randomSampleResult = [xssDb.getWordById('w_450_<img src=x>')];
+      const modalHtml = lobby.renderActiveModal(fakeProfile);
+      assert.ok(!modalHtml.includes('<svg onload=alert(1)>'), 'Unescaped meaningZh XSS detected');
+      assert.ok(!modalHtml.includes('<script>owl</script>'), 'Unescaped exampleEn XSS detected');
+      assert.ok(!modalHtml.includes('<b>owl</b>'), 'Unescaped word HTML detected');
+      assert.ok(modalHtml.includes('&lt;svg onload=alert(1)&gt;'));
+      console.log('  ✅ 24. PR #6 review fixes (sync-vocab-shards failure toast & vocabdb HTML escaping) passed');
+    } finally {
+      globalThis.LangugooVocabDB.vocabDB = prevVocabDB;
+    }
+  }
+
+  console.log('\n🎉 All v0.9.1 unit tests passed!');
 }
 
 runTests().catch((err) => {
