@@ -294,6 +294,7 @@
       this._seedPacks = [];
       this._shardUrls = [];
       this._initOpts = {};
+      this._lastMode = 'memory-only';
     }
 
     async init(seedPacks = [], shardUrls = [], opts = {}) {
@@ -457,7 +458,7 @@
         opts
       );
 
-      // 4. Persist only new/changed builtin & newly fetched shard packs to IndexedDB
+      // 4. Persist only new/changed builtin, newly fetched shards & backfilled metadata to IndexedDB
       if (this.db) {
         try {
           await this._persistChangesToIDB(
@@ -465,7 +466,8 @@
             syncResult.fetchedPacks,
             existingPacksMap,
             existingWords,
-            cachedWordCountByPack
+            cachedWordCountByPack,
+            syncResult.metaUpdates
           );
         } catch (err) {
           console.warn('[VocabDB] IndexedDB persist error, continuing in memory:', err);
@@ -473,6 +475,7 @@
       }
 
       const mode = this.db ? 'indexeddb' : (idbFailed ? 'memory-fallback' : 'memory-only');
+      this._lastMode = mode;
       this.lastInitSummary = {
         mode,
         totalWords: this.wordsMap.size,
@@ -485,22 +488,39 @@
       return { ...this.lastInitSummary };
     }
 
+    _deriveShardPackIdMatches(url, existingPacksMap) {
+      if (!url || !existingPacksMap || existingPacksMap.size === 0) return null;
+      const baseName = String(url).split('?')[0].split('/').pop().replace(/\.json$/i, '');
+      if (!baseName) return null;
+      const directV1 = existingPacksMap.get(`${baseName}_v1`);
+      if (directV1 && directV1.source === 'shard') return directV1;
+      const directExact = existingPacksMap.get(baseName);
+      if (directExact && directExact.source === 'shard') return directExact;
+      for (const p of existingPacksMap.values()) {
+        if (p && p.source === 'shard' && typeof p.packId === 'string' && p.packId.startsWith(`${baseName}_`)) {
+          return p;
+        }
+      }
+      return null;
+    }
+
     async _syncShardsWithManifestAndIDB(shardUrls, existingPacksMap, cachedWordCountByPack, opts = {}) {
       const urls = Array.isArray(shardUrls) ? shardUrls.slice() : (shardUrls ? [shardUrls] : []);
       const explicitManifest = opts && opts.manifestUrl !== undefined ? opts.manifestUrl : undefined;
       const singleManifest = urls.length === 1 && typeof urls[0] === 'string' && urls[0].endsWith('manifest.json')
         ? urls[0]
         : null;
+      const usesDefaultShards = urls.length === SHARD_URLS.length && urls.every((u, idx) => u === SHARD_URLS[idx]);
       const manifestUrl = explicitManifest !== undefined
         ? explicitManifest
-        : (singleManifest || (urls.length > 0 ? MANIFEST_URL : null));
+        : (singleManifest || (usesDefaultShards ? MANIFEST_URL : null));
 
       if (!this._canFetchRelativeUrl(opts) || (!manifestUrl && urls.length === 0)) {
-        return { fetchedPacks: [], fetchedShards: 0, skippedShards: 0, failedShards: 0 };
+        return { fetchedPacks: [], metaUpdates: [], fetchedShards: 0, skippedShards: 0, failedShards: 0 };
       }
       const fetchFn = this._resolveFetch(opts);
       if (!fetchFn) {
-        return { fetchedPacks: [], fetchedShards: 0, skippedShards: 0, failedShards: 0 };
+        return { fetchedPacks: [], metaUpdates: [], fetchedShards: 0, skippedShards: 0, failedShards: 0 };
       }
 
       const manifest = manifestUrl ? await this._fetchManifest(manifestUrl, fetchFn) : null;
@@ -536,11 +556,14 @@
       }
 
       const toFetch = [];
+      const metaUpdates = [];
       let skippedShards = 0;
       const forceRefresh = Boolean(opts && opts.forceRefresh);
 
       for (const entry of entries) {
-        const idbPack = (entry.packId && existingPacksMap.get(entry.packId)) || byUrlExisting.get(entry.url) || null;
+        const idbPack = entry.packId
+          ? (existingPacksMap.get(entry.packId) || null)
+          : (byUrlExisting.get(entry.url) || this._deriveShardPackIdMatches(entry.url, existingPacksMap) || null);
         const resolvedPackId = entry.packId || (idbPack && idbPack.packId) || null;
         const idbWordCount = resolvedPackId ? (cachedWordCountByPack.get(resolvedPackId) || 0) : 0;
         const expectedVersion = entry.version || (idbPack && idbPack.version) || null;
@@ -562,6 +585,9 @@
 
         if (cacheHit) {
           skippedShards++;
+          if (entry.url && entry.url !== resolvedPackId) {
+            this.packSyncStates.delete(entry.url);
+          }
           const mergedMeta = {
             ...idbPack,
             title: entry.title || idbPack.title || resolvedPackId,
@@ -569,6 +595,14 @@
             source: 'shard',
             url: entry.url
           };
+          if (
+            idbPack.url !== mergedMeta.url ||
+            idbPack.title !== mergedMeta.title ||
+            idbPack.tier !== mergedMeta.tier ||
+            idbPack.source !== mergedMeta.source
+          ) {
+            metaUpdates.push(mergedMeta);
+          }
           this.packsMap.set(resolvedPackId, mergedMeta);
           this.packSyncStates.set(resolvedPackId, {
             packId: resolvedPackId,
@@ -606,7 +640,10 @@
         const outcome = settled[i];
         if (outcome.status === 'fulfilled' && outcome.value && Array.isArray(outcome.value.words)) {
           const pack = outcome.value;
-          const res = this._ingestPackInMemory(pack, { source: 'shard', url: entry.url });
+          const res = this._ingestPackInMemory(pack, { source: 'shard', url: entry.url, replacePackWords: true });
+          if (entry.url && entry.url !== res.packId) {
+            this.packSyncStates.delete(entry.url);
+          }
           fetchedPacks.push({ pack, url: entry.url });
           fetchedShards++;
           this.packSyncStates.set(res.packId, {
@@ -625,6 +662,9 @@
           console.warn(`[VocabDB] Shard load failed (${entry.url}):`, outcome.reason || 'invalid shard payload');
           const keyId = resolvedPackId || entry.url;
           if (this.db && resolvedPackId && idbWordCount > 0 && idbPack) {
+            if (entry.url && entry.url !== resolvedPackId) {
+              this.packSyncStates.delete(entry.url);
+            }
             this.packSyncStates.set(resolvedPackId, {
               packId: resolvedPackId,
               title: entry.title || idbPack.title || resolvedPackId,
@@ -652,10 +692,10 @@
         }
       }
 
-      return { fetchedPacks, fetchedShards, skippedShards, failedShards };
+      return { fetchedPacks, metaUpdates, fetchedShards, skippedShards, failedShards };
     }
 
-    async _persistChangesToIDB(seedPacks, fetchedShardEntries = [], existingPacksMap = new Map(), existingWords = [], cachedWordCountByPack = new Map()) {
+    async _persistChangesToIDB(seedPacks, fetchedShardEntries = [], existingPacksMap = new Map(), existingWords = [], cachedWordCountByPack = new Map(), metaUpdates = []) {
       if (!this.db) return;
 
       const dirtyList = [];
@@ -663,7 +703,10 @@
         const idbPack = existingPacksMap.get(pack.packId);
         const idbCount = cachedWordCountByPack.get(pack.packId) || 0;
         const ver = pack.version || '1.0.0';
-        if (!idbPack || idbPack.version !== ver || idbCount !== pack.words.length) {
+        const validCount = Array.isArray(pack.words)
+          ? pack.words.filter((w) => validateWordRecord(w).valid).length
+          : 0;
+        if (!idbPack || idbPack.version !== ver || idbCount !== validCount) {
           dirtyList.push({ pack, source: 'builtin', url: null });
         }
       }
@@ -678,7 +721,7 @@
         this.packsMap.has('shard_450_animals_nature_v1')
       );
 
-      if (dirtyList.length === 0 && !removeLegacySamplePack) {
+      if (dirtyList.length === 0 && metaUpdates.length === 0 && !removeLegacySamplePack) {
         return; // Pure cache hit: skip opening readwrite transaction
       }
 
@@ -700,7 +743,13 @@
         this.packSyncStates.delete('pack_450_animals_nature_v1');
       }
 
+      for (const meta of metaUpdates) {
+        packStore.put(meta);
+        this.packsMap.set(meta.packId, meta);
+      }
+
       for (const { pack, source, url } of dirtyList) {
+        const validWords = pack.words.filter((w) => validateWordRecord(w).valid);
         const validIds = new Set();
         const meta = {
           packId: pack.packId,
@@ -708,19 +757,17 @@
           tier: pack.tier,
           version: pack.version || '1.0.0',
           source,
-          wordCount: pack.words.length,
+          wordCount: validWords.length,
           url: url || null,
           installedAt: new Date().toISOString()
         };
         packStore.put(meta);
         this.packsMap.set(meta.packId, meta);
-        for (const w of pack.words) {
-          if (validateWordRecord(w).valid) {
-            const rec = { ...w, packId: pack.packId };
-            validIds.add(rec.id);
-            wordStore.put(rec);
-            this.wordsMap.set(rec.id, rec);
-          }
+        for (const w of validWords) {
+          const rec = { ...w, packId: pack.packId };
+          validIds.add(rec.id);
+          wordStore.put(rec);
+          this.wordsMap.set(rec.id, rec);
         }
         // Prune words that belonged to an older version of this packId
         for (const oldW of existingWords) {
@@ -756,6 +803,13 @@
         }
       }
 
+      // Clear prior uncached URL-keyed placeholders before re-evaluating sync state
+      for (const [key, st] of Array.from(this.packSyncStates.entries())) {
+        if (st && st.source === 'shard' && !existingPacksMap.has(key) && !this.packsMap.has(key)) {
+          this.packSyncStates.delete(key);
+        }
+      }
+
       const syncOpts = {
         ...this._initOpts,
         ...opts
@@ -766,18 +820,20 @@
         cachedWordCountByPack,
         syncOpts
       );
-      if (this.db && syncResult.fetchedPacks.length > 0) {
+      if (this.db && (syncResult.fetchedPacks.length > 0 || (syncResult.metaUpdates && syncResult.metaUpdates.length > 0))) {
         await this._persistChangesToIDB(
           [],
           syncResult.fetchedPacks,
           existingPacksMap,
           existingWords,
-          cachedWordCountByPack
+          cachedWordCountByPack,
+          syncResult.metaUpdates
         );
       }
 
+      const mode = this.db ? 'indexeddb' : (this._lastMode === 'memory-fallback' ? 'memory-fallback' : 'memory-only');
       this.lastInitSummary = {
-        mode: this.db ? 'indexeddb' : 'memory-only',
+        mode,
         totalWords: this.wordsMap.size,
         shardsLoaded: syncResult.fetchedShards + syncResult.skippedShards,
         fetchedShards: syncResult.fetchedShards,
@@ -975,6 +1031,7 @@
       let added = 0;
       let updated = 0;
       const invalid = [];
+      const validIds = new Set();
 
       for (const rawWord of pack.words) {
         const check = validateWordRecord(rawWord);
@@ -983,9 +1040,18 @@
           continue;
         }
         const rec = { ...rawWord, packId };
+        validIds.add(rec.id);
         if (this.wordsMap.has(rec.id)) updated++;
         else added++;
         this.wordsMap.set(rec.id, rec);
+      }
+
+      if (opts.replacePackWords) {
+        for (const [wid, oldW] of Array.from(this.wordsMap.entries())) {
+          if (oldW && oldW.packId === packId && !validIds.has(wid)) {
+            this.wordsMap.delete(wid);
+          }
+        }
       }
 
       const meta = {

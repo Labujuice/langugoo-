@@ -1068,7 +1068,7 @@
               </div>
             </div>
             <div class="progress-track"><div class="progress-fill" style="width:${Math.max(2, stats.goalPercent)}%;"></div></div>
-            ${this.randomSampleResult.length ? `<div class="badge-tag blue">本次隨機抽出：${this.randomSampleResult.map((w) => `${w.word}(${w.scoreTier})`).join(' · ')}</div>` : ''}
+            ${this.randomSampleResult.length ? `<div class="badge-tag blue">本次隨機抽出：${this.randomSampleResult.map((w) => `${this.app.escapeHtml(w.word)}(${Number(w.scoreTier) || 0})`).join(' · ')}</div>` : ''}
             <div class="row" style="flex-wrap:wrap;">
               <input id="vocab-search-input" type="text" placeholder="搜尋單字或中文釋義..." value="${this.app.escapeHtml(this.vocabSearch)}"
                 aria-label="搜尋詞彙資料庫單字或中文釋義"
@@ -1087,7 +1087,7 @@
               <table class="db-table">
                 <thead><tr><th>編號</th><th>單字</th><th>分級</th><th>詞性</th><th>釋義</th><th>例句</th></tr></thead>
                 <tbody>
-                  ${list.map((w) => `<tr><td><code>${w.id}</code></td><td><b>${w.word}</b></td><td>${w.scoreTier}</td><td>${w.pos}</td><td>${w.meaningZh}</td><td>${w.exampleEn}</td></tr>`).join('')}
+                  ${list.map((w) => `<tr><td><code>${this.app.escapeHtml(w.id)}</code></td><td><b>${this.app.escapeHtml(w.word)}</b></td><td>${Number(w.scoreTier) || 0}</td><td>${this.app.escapeHtml(w.pos)}</td><td>${this.app.escapeHtml(w.meaningZh)}</td><td>${this.app.escapeHtml(w.exampleEn)}</td></tr>`).join('')}
                 </tbody>
               </table>
             </div>
@@ -1791,14 +1791,16 @@
         global.LangugooVocabDB.vocabDB.syncShards()
           .then((res) => {
             Audio.audioSynth.playClick();
+            const failedText = res.failedShards > 0 ? `、${res.failedShards} 個失敗` : '';
             if (res.fetchedShards > 0) {
-              this.app.showToast(`🔄 已更新 ${res.fetchedShards} 個字庫分片、跳過 ${res.skippedShards} 個已快取分片（共 ${res.totalWords} 字）。`);
+              this.app.showToast(`🔄 已更新 ${res.fetchedShards} 個字庫分片、跳過 ${res.skippedShards} 個已快取分片${failedText}（共 ${res.totalWords} 字）。`);
+            } else if (res.failedShards > 0) {
+              this.app.showToast(`⚠️ 分片檢查失敗：${res.failedShards} 個分片無法下載（已快取跳過 ${res.skippedShards} 個，共 ${res.totalWords} 字）。`);
             } else if (res.mode === 'indexeddb') {
               this.app.showToast(`✅ 全部 ${res.skippedShards} 個離線分片皆為最新版本，已跳過重複下載！`);
             } else {
               this.app.showToast(`🌐 記憶體模式已同步 ${res.shardsLoaded} 個預設分片（共 ${res.totalWords} 字）。`);
             }
-            this.app.render();
           })
           .catch((err) => this.app.showToast(`❌ 檢查分片更新失敗：${err.message}`));
         return true;
