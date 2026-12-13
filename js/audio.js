@@ -84,7 +84,11 @@
       return 'CachedCloudTTSProvider';
     }
     isSupported() {
-      return Boolean(this.endpoint) && typeof indexedDB !== 'undefined';
+      try {
+        return Boolean(this.endpoint) && typeof indexedDB !== 'undefined';
+      } catch (_err) {
+        return false;
+      }
     }
   }
 

@@ -357,7 +357,13 @@
         this._ingestPackInMemory(pack, { source: 'shard' });
       }
 
-      if (typeof indexedDB === 'undefined') {
+      let hasIDB = false;
+      try {
+        hasIDB = typeof indexedDB !== 'undefined' && Boolean(indexedDB);
+      } catch (_err) {
+        hasIDB = false;
+      }
+      if (!hasIDB) {
         return { mode: 'memory-only', totalWords: this.wordsMap.size, shardsLoaded: shardPacks.length };
       }
 
@@ -374,25 +380,56 @@
 
     _openIndexedDB() {
       return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (ev) => {
-          const db = ev.target.result;
-          if (!db.objectStoreNames.contains('words')) {
-            const ws = db.createObjectStore('words', { keyPath: 'id' });
-            ws.createIndex('by_tier', 'scoreTier', { unique: false });
-            ws.createIndex('by_pos', 'pos', { unique: false });
-            ws.createIndex('by_pack', 'packId', { unique: false });
-            ws.createIndex('by_word', 'word', { unique: false });
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            reject(new Error('IndexedDB open timeout'));
           }
-          if (!db.objectStoreNames.contains('packs')) {
-            db.createObjectStore('packs', { keyPath: 'packId' });
+        }, 1500);
+        try {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (ev) => {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains('words')) {
+              const ws = db.createObjectStore('words', { keyPath: 'id' });
+              ws.createIndex('by_tier', 'scoreTier', { unique: false });
+              ws.createIndex('by_pos', 'pos', { unique: false });
+              ws.createIndex('by_pack', 'packId', { unique: false });
+              ws.createIndex('by_word', 'word', { unique: false });
+            }
+            if (!db.objectStoreNames.contains('packs')) {
+              db.createObjectStore('packs', { keyPath: 'packId' });
+            }
+            if (!db.objectStoreNames.contains('meta')) {
+              db.createObjectStore('meta', { keyPath: 'key' });
+            }
+          };
+          req.onsuccess = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(req.result);
+          };
+          req.onerror = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            reject(req.error || new Error('IndexedDB open error'));
+          };
+          req.onblocked = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            reject(new Error('IndexedDB open blocked'));
+          };
+        } catch (err) {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            reject(err);
           }
-          if (!db.objectStoreNames.contains('meta')) {
-            db.createObjectStore('meta', { keyPath: 'key' });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        }
       });
     }
 

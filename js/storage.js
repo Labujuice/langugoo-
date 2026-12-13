@@ -1071,9 +1071,22 @@
     return next;
   }
 
+  function resolveSafeLocalStorage() {
+    try {
+      const ls = global.localStorage;
+      if (!ls) return createMemoryStorage();
+      const probeKey = '__langugoo_ls_probe__';
+      ls.setItem(probeKey, '1');
+      ls.removeItem(probeKey);
+      return ls;
+    } catch (_err) {
+      return createMemoryStorage();
+    }
+  }
+
   class StorageManager {
     constructor(backend = null) {
-      this.backend = backend || (typeof global.localStorage !== 'undefined' ? global.localStorage : createMemoryStorage());
+      this.backend = backend || resolveSafeLocalStorage();
       this.state = this.load();
     }
 
@@ -1101,7 +1114,13 @@
     save() {
       this.state.schemaVersion = CURRENT_SCHEMA_VERSION;
       this.state.updatedAt = new Date().toISOString();
-      this.backend.setItem(STORAGE_KEY, JSON.stringify(this.state));
+      try {
+        this.backend.setItem(STORAGE_KEY, JSON.stringify(this.state));
+      } catch (err) {
+        console.warn('[StorageManager] Persist failed, falling back to memory storage:', err);
+        this.backend = createMemoryStorage();
+        this.backend.setItem(STORAGE_KEY, JSON.stringify(this.state));
+      }
       return this.state;
     }
 

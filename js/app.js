@@ -18,43 +18,55 @@
     }
 
     async boot() {
-      this.setupViewportScaler();
-      this.bindGlobalEvents();
+      try {
+        this.setupViewportScaler();
+        this.bindGlobalEvents();
 
-      const settings = this.storage.getState().globalSettings;
-      global.LangugooAudio.audioSynth.setBgmEnabled(settings.bgmEnabled);
-      global.LangugooAudio.audioSynth.setSfxEnabled(settings.sfxEnabled);
-      global.LangugooAudio.ttsManager.setRate(settings.ttsRate);
+        const settings = this.storage.getState().globalSettings;
+        global.LangugooAudio.audioSynth.setBgmEnabled(settings.bgmEnabled);
+        global.LangugooAudio.audioSynth.setSfxEnabled(settings.sfxEnabled);
+        global.LangugooAudio.ttsManager.setRate(settings.ttsRate);
 
-      const shardUrls = (global.LangugooVocabDB && global.LangugooVocabDB.SHARD_URLS) || [];
-      await global.LangugooVocabDB.vocabDB.init(global.LangugooVocabData.BUILTIN_PACKS, shardUrls);
+        const shardUrls = (global.LangugooVocabDB && global.LangugooVocabDB.SHARD_URLS) || [];
+        await global.LangugooVocabDB.vocabDB.init(global.LangugooVocabData.BUILTIN_PACKS, shardUrls);
 
-      const profiles = this.storage.getProfiles();
-      if (profiles.length === 0) {
-        this.currentView = 'onboarding';
-      } else if (profiles.length >= 2) {
-        const activeProf = this.storage.getActiveProfile();
-        if (activeProf && this._hasSessionSnapshot(activeProf.id)) {
-          const res = this.storage.setActiveProfile(activeProf.id);
+        const profiles = this.storage.getProfiles();
+        if (profiles.length === 0) {
+          this.currentView = 'onboarding';
+        } else if (profiles.length >= 2) {
+          const activeProf = this.storage.getActiveProfile();
+          if (activeProf && this._hasSessionSnapshot(activeProf.id)) {
+            const res = this.storage.setActiveProfile(activeProf.id);
+            this.currentView = 'lobby';
+            this._restoreSessionSnapshot(activeProf.id);
+            if (res && res.profile && res.profile.streak.pendingFreezeGag) {
+              this.lobby.activeModal = 'freeze_gag';
+            }
+          } else {
+            this.currentView = 'family';
+          }
+        } else {
+          const res = this.storage.setActiveProfile(profiles[0].id);
           this.currentView = 'lobby';
-          this._restoreSessionSnapshot(activeProf.id);
+          this._restoreSessionSnapshot(profiles[0].id);
           if (res && res.profile && res.profile.streak.pendingFreezeGag) {
             this.lobby.activeModal = 'freeze_gag';
           }
-        } else {
-          this.currentView = 'family';
         }
-      } else {
-        const res = this.storage.setActiveProfile(profiles[0].id);
-        this.currentView = 'lobby';
-        this._restoreSessionSnapshot(profiles[0].id);
-        if (res && res.profile && res.profile.streak.pendingFreezeGag) {
-          this.lobby.activeModal = 'freeze_gag';
+
+        this.startScreenTimeTicker();
+        this.render();
+      } catch (err) {
+        console.error('[LangugooApp] Boot error:', err);
+        const stage = typeof document !== 'undefined' ? document.getElementById('app-stage') : null;
+        if (stage) {
+          stage.innerHTML = `<div style="margin:auto; padding:24px; text-align:center; max-width:480px;">
+            <div style="font-size:48px;">🐭⚠️</div>
+            <h2 style="margin:8px 0;">喚醒 Pip 時發生問題</h2>
+            <p class="muted" style="word-break:break-word;">${this.escapeHtml(err && err.message ? err.message : String(err))}</p>
+          </div>`;
         }
       }
-
-      this.startScreenTimeTicker();
-      this.render();
     }
 
     _getSessionKey(profileId) {
@@ -62,8 +74,9 @@
     }
 
     _hasSessionSnapshot(profileId) {
-      if (!profileId || typeof sessionStorage === 'undefined') return false;
+      if (!profileId) return false;
       try {
+        if (typeof sessionStorage === 'undefined' || !sessionStorage) return false;
         const raw = sessionStorage.getItem(this._getSessionKey(profileId));
         if (!raw) return false;
         const snap = JSON.parse(raw);
@@ -74,8 +87,9 @@
     }
 
     _persistSessionSnapshot(profile) {
-      if (!profile || typeof sessionStorage === 'undefined') return;
+      if (!profile) return;
       try {
+        if (typeof sessionStorage === 'undefined' || !sessionStorage) return;
         if (['stage1', 'stage2', 'stage3', 'lobby'].includes(this.currentView)) {
           const payload = {
             view: this.currentView,
@@ -95,8 +109,9 @@
     }
 
     _restoreSessionSnapshot(profileId) {
-      if (!profileId || typeof sessionStorage === 'undefined') return false;
+      if (!profileId) return false;
       try {
+        if (typeof sessionStorage === 'undefined' || !sessionStorage) return false;
         const raw = sessionStorage.getItem(this._getSessionKey(profileId));
         if (!raw) return false;
         const snap = JSON.parse(raw);
@@ -641,8 +656,16 @@
 
   global.LangugooAppInstance = new LangugooApp();
   if (typeof document !== 'undefined') {
-    document.addEventListener('DOMContentLoaded', () => {
-      global.LangugooAppInstance.boot();
-    });
+    const startApp = () => {
+      if (global.LangugooAppInstance && !global.LangugooAppInstance._bootStarted) {
+        global.LangugooAppInstance._bootStarted = true;
+        global.LangugooAppInstance.boot();
+      }
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', startApp);
+    } else {
+      startApp();
+    }
   }
 })(typeof window !== 'undefined' ? window : globalThis);
