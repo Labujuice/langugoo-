@@ -12,6 +12,66 @@
   const ALPHABET_UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
   const VALID_MODES = ['hub', 'spelling', 'memory', 'math', 'tracing', 'battle2p', 'listening'];
 
+  /**
+   * Standard English print stroke-order centerline paths (1-4 strokes per letter).
+   * Coordinates [u, v]: u in [0..1] across character box;
+   * v on four-line grid: 0.0=ascender, 0.5=x-height, 1.0=baseline, 1.35=descender.
+   */
+  const LETTER_STROKE_DEFS = {
+    A: [[[0.5, 0], [0.15, 1]], [[0.5, 0], [0.85, 1]], [[0.28, 0.62], [0.72, 0.62]]],
+    B: [[[0.2, 0], [0.2, 1]], [[0.2, 0], [0.72, 0.05], [0.78, 0.25], [0.68, 0.48], [0.2, 0.48]], [[0.2, 0.48], [0.75, 0.54], [0.82, 0.78], [0.72, 0.98], [0.2, 1]]],
+    C: [[[0.82, 0.16], [0.58, 0.02], [0.26, 0.16], [0.16, 0.5], [0.26, 0.84], [0.58, 0.98], [0.82, 0.84]]],
+    D: [[[0.2, 0], [0.2, 1]], [[0.2, 0], [0.68, 0.08], [0.84, 0.5], [0.68, 0.92], [0.2, 1]]],
+    E: [[[0.22, 0], [0.22, 1]], [[0.22, 0.02], [0.8, 0.02]], [[0.22, 0.48], [0.72, 0.48]], [[0.22, 0.98], [0.82, 0.98]]],
+    F: [[[0.22, 0], [0.22, 1]], [[0.22, 0.02], [0.82, 0.02]], [[0.22, 0.48], [0.72, 0.48]]],
+    G: [[[0.82, 0.16], [0.56, 0.02], [0.24, 0.16], [0.16, 0.5], [0.26, 0.86], [0.58, 0.98], [0.82, 0.82], [0.82, 0.54], [0.54, 0.54]]],
+    H: [[[0.2, 0], [0.2, 1]], [[0.8, 0], [0.8, 1]], [[0.2, 0.48], [0.8, 0.48]]],
+    I: [[[0.5, 0.02], [0.5, 0.98]]],
+    J: [[[0.68, 0], [0.68, 0.78], [0.54, 0.98], [0.28, 0.96], [0.18, 0.8]]],
+    K: [[[0.22, 0], [0.22, 1]], [[0.8, 0], [0.24, 0.52]], [[0.34, 0.44], [0.82, 1]]],
+    L: [[[0.24, 0], [0.24, 0.98], [0.8, 0.98]]],
+    M: [[[0.16, 0], [0.16, 1]], [[0.16, 0], [0.5, 0.72]], [[0.84, 0], [0.5, 0.72]], [[0.84, 0], [0.84, 1]]],
+    N: [[[0.2, 0], [0.2, 1]], [[0.2, 0], [0.8, 1]], [[0.8, 0], [0.8, 1]]],
+    O: [[[0.5, 0.02], [0.2, 0.2], [0.16, 0.5], [0.2, 0.8], [0.5, 0.98], [0.8, 0.8], [0.84, 0.5], [0.8, 0.2], [0.5, 0.02]]],
+    P: [[[0.22, 0], [0.22, 1]], [[0.22, 0.02], [0.72, 0.06], [0.8, 0.28], [0.7, 0.5], [0.22, 0.5]]],
+    Q: [[[0.5, 0.02], [0.2, 0.2], [0.16, 0.5], [0.2, 0.8], [0.5, 0.98], [0.8, 0.8], [0.84, 0.5], [0.8, 0.2], [0.5, 0.02]], [[0.56, 0.72], [0.86, 1.06]]],
+    R: [[[0.22, 0], [0.22, 1]], [[0.22, 0.02], [0.72, 0.06], [0.8, 0.28], [0.7, 0.5], [0.22, 0.5]], [[0.46, 0.5], [0.82, 1]]],
+    S: [[[0.78, 0.14], [0.52, 0.02], [0.24, 0.16], [0.28, 0.42], [0.74, 0.58], [0.8, 0.84], [0.5, 0.98], [0.2, 0.86]]],
+    T: [[[0.16, 0.02], [0.84, 0.02]], [[0.5, 0.02], [0.5, 1]]],
+    U: [[[0.2, 0], [0.2, 0.72], [0.36, 0.96], [0.64, 0.96], [0.8, 0.72], [0.8, 0]]],
+    V: [[[0.16, 0], [0.5, 1]], [[0.84, 0], [0.5, 1]]],
+    W: [[[0.12, 0], [0.3, 1]], [[0.3, 1], [0.5, 0.24]], [[0.5, 0.24], [0.7, 1]], [[0.7, 1], [0.88, 0]]],
+    X: [[[0.18, 0], [0.82, 1]], [[0.82, 0], [0.18, 1]]],
+    Y: [[[0.18, 0], [0.5, 0.5]], [[0.82, 0], [0.5, 0.5]], [[0.5, 0.5], [0.5, 1]]],
+    Z: [[[0.18, 0.02], [0.82, 0.02], [0.18, 0.98], [0.82, 0.98]]],
+    a: [[[0.74, 0.6], [0.5, 0.5], [0.22, 0.62], [0.2, 0.86], [0.46, 0.98], [0.74, 0.86]], [[0.76, 0.5], [0.76, 1]]],
+    b: [[[0.24, 0], [0.24, 1]], [[0.24, 0.64], [0.52, 0.5], [0.78, 0.62], [0.8, 0.86], [0.54, 0.98], [0.24, 0.86]]],
+    c: [[[0.78, 0.58], [0.52, 0.5], [0.24, 0.62], [0.22, 0.88], [0.52, 0.98], [0.78, 0.9]]],
+    d: [[[0.76, 0.62], [0.5, 0.5], [0.22, 0.62], [0.2, 0.86], [0.48, 0.98], [0.76, 0.86]], [[0.76, 0], [0.76, 1]]],
+    e: [[[0.22, 0.74], [0.8, 0.74], [0.76, 0.56], [0.5, 0.5], [0.24, 0.62], [0.24, 0.88], [0.52, 0.98], [0.78, 0.9]]],
+    f: [[[0.72, 0.08], [0.54, 0.0], [0.42, 0.14], [0.42, 1]], [[0.22, 0.5], [0.68, 0.5]]],
+    g: [[[0.74, 0.6], [0.48, 0.5], [0.22, 0.62], [0.22, 0.86], [0.48, 0.98], [0.74, 0.86]], [[0.76, 0.5], [0.76, 1.18], [0.6, 1.34], [0.3, 1.3]]],
+    h: [[[0.24, 0], [0.24, 1]], [[0.24, 0.64], [0.52, 0.5], [0.76, 0.64], [0.76, 1]]],
+    i: [[[0.5, 0.5], [0.5, 1]], [[0.5, 0.24], [0.5, 0.28]]],
+    j: [[[0.56, 0.5], [0.56, 1.18], [0.44, 1.34], [0.24, 1.3]], [[0.56, 0.24], [0.56, 0.28]]],
+    k: [[[0.24, 0], [0.24, 1]], [[0.76, 0.5], [0.26, 0.76]], [[0.38, 0.7], [0.78, 1]]],
+    l: [[[0.5, 0], [0.5, 1]]],
+    m: [[[0.14, 0.5], [0.14, 1]], [[0.14, 0.64], [0.34, 0.5], [0.5, 0.64], [0.5, 1]], [[0.5, 0.64], [0.7, 0.5], [0.86, 0.64], [0.86, 1]]],
+    n: [[[0.24, 0.5], [0.24, 1]], [[0.24, 0.64], [0.52, 0.5], [0.76, 0.64], [0.76, 1]]],
+    o: [[[0.5, 0.5], [0.22, 0.62], [0.22, 0.88], [0.5, 0.98], [0.78, 0.88], [0.78, 0.62], [0.5, 0.5]]],
+    p: [[[0.24, 0.5], [0.24, 1.34]], [[0.24, 0.62], [0.52, 0.5], [0.78, 0.62], [0.78, 0.88], [0.52, 0.98], [0.24, 0.88]]],
+    q: [[[0.76, 0.62], [0.48, 0.5], [0.22, 0.62], [0.22, 0.88], [0.48, 0.98], [0.76, 0.88]], [[0.76, 0.5], [0.76, 1.34]]],
+    r: [[[0.28, 0.5], [0.28, 1]], [[0.28, 0.64], [0.54, 0.5], [0.78, 0.56]]],
+    s: [[[0.74, 0.58], [0.48, 0.5], [0.24, 0.6], [0.32, 0.74], [0.72, 0.82], [0.74, 0.94], [0.46, 0.98], [0.22, 0.92]]],
+    t: [[[0.48, 0.16], [0.48, 0.92], [0.62, 0.98], [0.76, 0.94]], [[0.24, 0.5], [0.72, 0.5]]],
+    u: [[[0.24, 0.5], [0.24, 0.84], [0.48, 0.98], [0.74, 0.84]], [[0.76, 0.5], [0.76, 1]]],
+    v: [[[0.2, 0.5], [0.5, 1]], [[0.8, 0.5], [0.5, 1]]],
+    w: [[[0.14, 0.5], [0.32, 1]], [[0.32, 1], [0.5, 0.58]], [[0.5, 0.58], [0.68, 1]], [[0.68, 1], [0.86, 0.5]]],
+    x: [[[0.22, 0.5], [0.78, 1]], [[0.78, 0.5], [0.22, 1]]],
+    y: [[[0.22, 0.5], [0.5, 0.98]], [[0.78, 0.5], [0.42, 1.34]]],
+    z: [[[0.22, 0.52], [0.78, 0.52], [0.22, 0.98], [0.78, 0.98]]]
+  };
+
   function toEnglishNumber(n) {
     const idx = Number(n);
     return Number.isInteger(idx) && NUMBER_WORDS[idx] !== undefined ? NUMBER_WORDS[idx] : String(n);
@@ -448,32 +508,41 @@
       const tileBtns = this._renderSpellingTilesHtml(s);
       const feedbackHtml = this._renderSpellingFeedbackHtml(s);
       const remainTries = Math.max(0, 3 - s.mistakes);
+      const hintCount = global.LangugooStorage && global.LangugooStorage.getConsumableCount
+        ? global.LangugooStorage.getConsumableCount(profile, 'hint_ticket')
+        : 0;
+      const rerollCount = global.LangugooStorage && global.LangugooStorage.getConsumableCount
+        ? global.LangugooStorage.getConsumableCount(profile, 'reroll_ticket')
+        : 0;
 
       return `
-        <div class="col" style="height:100%; justify-content:space-between; gap:10px;">
+        <div class="col s1-spelling-shell" style="height:100%; justify-content:space-between; gap:10px;">
           ${this._renderNavHeader(
             `<h2 style="margin:0;">🔤 聽音拼字（第 ${s.index + 1} / ${s.words.length} 題）</h2>`,
             `<div class="row" style="gap:6px;"><span class="badge-tag blue">得分 ${s.score}</span><span class="badge-tag">剩餘機會 ${remainTries}/3</span></div>`
           )}
 
-          <div class="panel-card" style="flex:1; align-items:center; justify-content:space-around; gap:10px;">
-            <div class="row" style="gap:20px; flex-wrap:wrap; justify-content:center;">
-              <div>${sceneSvg}</div>
-              <div class="col" style="align-items:flex-start; gap:8px;">
+          <div class="panel-card s1-spelling-card" style="flex:1; align-items:center; justify-content:space-around; gap:10px;">
+            <div class="row s1-spelling-prompt" style="gap:20px; flex-wrap:wrap; justify-content:center;">
+              <div class="s1-spelling-scene">${sceneSvg}</div>
+              <div class="col s1-spelling-meta" style="align-items:flex-start; gap:8px;">
                 <div class="row" style="flex-wrap:wrap; gap:8px;">
                   <button type="button" class="btn btn-primary btn-sm" data-action="s1-speak-word" data-word="${escapeHtml(w.word)}" aria-label="標準發音朗讀單字 ${escapeHtml(w.word)}">🔊 標準發音</button>
                   <button type="button" class="btn btn-sky btn-sm" data-action="s1-speak-slow" data-word="${escapeHtml(w.word)}" aria-label="Phonics 慢速拼讀單字 ${escapeHtml(w.word)}">🐢 Phonics 慢速</button>
                 </div>
-                <div class="muted" style="font-size:14px;">提示：${escapeHtml(w.meaningZh)}（${escapeHtml(w.pos)}，${w.word.length} 個小寫字母）</div>
-                <div id="spelling-slots" class="row" style="gap:6px; flex-wrap:wrap; margin-top:4px;">${slots}</div>
+                <div class="muted s1-spelling-hint-text" style="font-size:14px;">提示：${escapeHtml(w.meaningZh)}（${escapeHtml(w.pos)}，${w.word.length} 個小寫字母）</div>
               </div>
             </div>
 
-            <div id="spelling-tiles" class="row" style="flex-wrap:wrap; justify-content:center; gap:8px;">${tileBtns}</div>
+            <div id="spelling-slots" class="row" style="gap:6px; flex-wrap:wrap; justify-content:center;">${slots}</div>
+
+            <div id="spelling-tiles" class="row s1-spelling-tiles" style="flex-wrap:wrap; justify-content:center; gap:8px;">${tileBtns}</div>
 
             <div id="spelling-feedback-wrap">${feedbackHtml}</div>
 
-            <div class="row" style="flex-wrap:wrap; justify-content:center;">
+            <div class="row s1-sticky-actions" style="flex-wrap:wrap; justify-content:center;">
+              <button type="button" class="btn btn-soft btn-sm ${hintCount > 0 ? '' : 'btn-insufficient'}" data-action="s1-use-spelling-hint" ${s.locked ? 'disabled' : ''} aria-label="消耗 1 張聰明提示券填入下一個正確字母">💡 提示 (${hintCount})</button>
+              <button type="button" class="btn btn-soft btn-sm ${rerollCount > 0 ? '' : 'btn-insufficient'}" data-action="s1-use-spelling-reroll" ${s.locked ? 'disabled' : ''} aria-label="消耗 1 張換題魔術券換題">🔄 換題 (${rerollCount})</button>
               <button type="button" class="btn btn-soft" data-action="s1-clear-letters" ${s.locked ? 'disabled' : ''} aria-label="清除已選字母重拼">🧹 清除重拼</button>
               <button type="button" class="btn btn-leaf" data-action="s1-submit-spelling" ${s.locked ? 'disabled' : ''} aria-label="送出拼字答案">✅ 送出答案</button>
             </div>
@@ -855,11 +924,14 @@
         index: 0,
         userStrokes: [],
         guidePoints: [],
+        strokeSteps: [],
+        currentStrokeIdx: 0,
         guideBuiltFor: null,
         totalInkLength: 0,
         totalInkSamples: 0,
         onPathInkSamples: 0,
         isDrawing: false,
+        demoState: null,
         feedback: null,
         finished: false,
         rewardResult: null
@@ -880,6 +952,143 @@
       const pct = Math.round((hitCount / s.guidePoints.length) * 100);
       const onPathRatio = s.totalInkSamples > 0 ? s.onPathInkSamples / s.totalInkSamples : 0;
       return { pct, onPathRatio, totalInkLength: s.totalInkLength };
+    }
+
+    _mapStrokeGridY(v, m) {
+      if (v <= 0.5) {
+        return m.ascenderY + (v / 0.5) * (m.xHeightY - m.ascenderY);
+      }
+      if (v <= 1.0) {
+        return m.xHeightY + ((v - 0.5) / 0.5) * (m.baselineY - m.xHeightY);
+      }
+      return m.baselineY + ((v - 1.0) / 0.35) * (m.descenderY - m.baselineY);
+    }
+
+    _buildTracingStrokeSteps(ctx, text, width, height) {
+      if (!ctx || !text) return [];
+      const m = this._computeTracingMetrics(ctx, text, width, height);
+      ctx.save();
+      ctx.font = m.font;
+      const totalW = ctx.measureText(text).width || m.fontSize * 0.7;
+      let cursorX = (width - totalW) / 2;
+      const steps = [];
+      let strokeNum = 1;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const charW = ctx.measureText(ch).width || m.fontSize * 0.6;
+        const padX = Math.max(4, charW * 0.08);
+        const boxLeft = cursorX + padX;
+        const boxW = Math.max(12, charW - padX * 2);
+        cursorX += charW;
+
+        const defs = LETTER_STROKE_DEFS[ch] || LETTER_STROKE_DEFS[ch.toUpperCase()];
+        if (!defs) continue;
+
+        for (const poly of defs) {
+          const points = poly.map(([u, v]) => ({
+            x: Math.round(boxLeft + u * boxW),
+            y: Math.round(this._mapStrokeGridY(v, m))
+          }));
+          const svgPathD = points.map((pt, idx) => `${idx === 0 ? 'M' : 'L'}${pt.x} ${pt.y}`).join(' ');
+          steps.push({
+            strokeNum: strokeNum++,
+            char: ch,
+            points,
+            start: points[0],
+            end: points[points.length - 1],
+            svgPathD,
+            completed: false
+          });
+        }
+      }
+      ctx.restore();
+      return steps;
+    }
+
+    _evaluateTracingStrokesOrder() {
+      const s = this.session;
+      if (!s || !Array.isArray(s.strokeSteps) || s.strokeSteps.length === 0) return;
+      s.strokeSteps.forEach((st) => { st.completed = false; });
+      let stepIdx = 0;
+      for (const userStroke of s.userStrokes || []) {
+        if (!userStroke || userStroke.length === 0 || stepIdx >= s.strokeSteps.length) continue;
+        const step = s.strokeSteps[stepIdx];
+        const stepSpan = Math.hypot(step.end.x - step.start.x, step.end.y - step.start.y);
+        const isDot = step.points.length <= 2 && stepSpan < 14;
+        const isClosedLoop = step.points.length >= 5 && stepSpan < 14;
+        if (!isDot && userStroke.length < 2) continue;
+
+        const uStart = userStroke[0];
+        const uEnd = userStroke[userStroke.length - 1];
+        const startDist = Math.hypot(uStart.x - step.start.x, uStart.y - step.start.y);
+        const endDist = Math.hypot(uEnd.x - step.end.x, uEnd.y - step.end.y);
+
+        let dirOk = true;
+        if (isClosedLoop) {
+          let maxSpan = 0;
+          for (const pt of userStroke) {
+            maxSpan = Math.max(maxSpan, Math.hypot(pt.x - uStart.x, pt.y - uStart.y));
+          }
+          const earlyPt = userStroke[Math.min(userStroke.length - 1, Math.max(1, Math.floor(userStroke.length * 0.25)))];
+          const pNext = step.points[1] || step.end;
+          const initDot = (earlyPt.x - uStart.x) * (pNext.x - step.start.x) + (earlyPt.y - uStart.y) * (pNext.y - step.start.y);
+          dirOk = maxSpan >= 34 && initDot > 0;
+        } else if (!isDot) {
+          const ux = uEnd.x - uStart.x;
+          const uy = uEnd.y - uStart.y;
+          const sx = step.end.x - step.start.x;
+          const sy = step.end.y - step.start.y;
+          const dot = ux * sx + uy * sy;
+          dirOk = dot > 0 || endDist < 38;
+        }
+        const nearMidOrAll = userStroke.some((pt) =>
+          step.points.some((sp) => Math.hypot(pt.x - sp.x, pt.y - sp.y) <= 34)
+        );
+        if (startDist <= 46 && dirOk && nearMidOrAll) {
+          step.completed = true;
+          stepIdx++;
+        }
+      }
+      s.currentStrokeIdx = stepIdx;
+    }
+
+    _startTracingDemo() {
+      if (typeof window === 'undefined' || !this.session || this.mode !== 'tracing') return;
+      const s = this.session;
+      if (!s.strokeSteps || s.strokeSteps.length === 0) return;
+      const token = this._sessionToken;
+      if (s.demoTimer) {
+        clearInterval(s.demoTimer);
+        s.demoTimer = null;
+      }
+      s.demoState = { stepIdx: 0, progress: 0 };
+      const tickMs = 35;
+      s.demoTimer = setInterval(() => {
+        if (this._sessionToken !== token || !this.session || this.mode !== 'tracing' || !this.session.demoState) {
+          if (s.demoTimer) clearInterval(s.demoTimer);
+          return;
+        }
+        const canvas = document.getElementById('tracing-canvas');
+        const item = this.session.items[this.session.index];
+        if (!canvas || !item) {
+          clearInterval(s.demoTimer);
+          s.demoTimer = null;
+          this.session.demoState = null;
+          return;
+        }
+        this.session.demoState.progress += 0.085;
+        if (this.session.demoState.progress >= 1.0) {
+          this.session.demoState.stepIdx += 1;
+          this.session.demoState.progress = 0;
+          if (this.session.demoState.stepIdx >= this.session.strokeSteps.length) {
+            clearInterval(s.demoTimer);
+            s.demoTimer = null;
+            this.session.demoState = null;
+          }
+        }
+        this._drawTracingCanvas(canvas, item.text);
+      }, tickMs);
     }
 
     renderTracing(profile) {
@@ -907,32 +1116,39 @@
 
       const item = s.items[s.index];
       const metrics = this._getTracingMetrics();
+      const totalStrokes = (s.strokeSteps && s.strokeSteps.length) || 0;
+      const doneStrokes = Math.min(totalStrokes, s.currentStrokeIdx || 0);
+      const strokeTagText = totalStrokes > 0 ? `筆順 ${doneStrokes}/${totalStrokes} 筆` : '筆順導引';
 
       return `
-        <div class="col" style="height:100%; justify-content:space-between; gap:10px;">
+        <div class="col s1-tracing-shell" style="height:100%; justify-content:space-between; gap:10px;">
           ${this._renderNavHeader(
-            `<h2 style="margin:0; font-size:20px;">✍️ 英文字母與單字描紅練習（手眼協調與筆形認識）· 第 ${s.index + 1}/${s.items.length} 字</h2>`,
-            `<div class="row" style="gap:8px;"><span class="badge-tag purple">${escapeHtml(item.label)}</span><button type="button" class="btn btn-primary btn-sm" data-action="s1-speak-word" data-word="${escapeHtml(item.speech)}" aria-label="朗讀目前描紅字 ${escapeHtml(item.speech)}">🔊 發音</button></div>`
+            `<h2 style="margin:0; font-size:20px;">✍️ 筆順描紅練習 · 第 ${s.index + 1}/${s.items.length} 字</h2>`,
+            `<div class="row" style="gap:6px; flex-wrap:wrap;"><span class="badge-tag purple">${escapeHtml(item.label)}</span><button type="button" class="btn btn-primary btn-sm" data-action="s1-speak-word" data-word="${escapeHtml(item.speech)}" aria-label="朗讀目前描紅字 ${escapeHtml(item.speech)}">🔊 發音</button></div>`
           )}
 
-          <div class="panel-card tracing-layout" style="flex:1; align-items:center; justify-content:space-around; gap:10px;">
+          <div class="panel-card tracing-layout s1-tracing-card" style="flex:1; align-items:center; justify-content:space-around; gap:10px;">
             <div class="col" style="align-items:center; width:100%; gap:6px;">
-              <div class="row-between" style="width:100%; max-width:560px;">
-                <span style="font-weight:800; font-size:14px;">請沿虛線描紅「${escapeHtml(item.text)}」（手眼協調與筆形認識，非筆順批改）</span>
-                <span id="tracing-coverage-label" class="badge-tag blue">描寫進度：${metrics.pct}%</span>
+              <div class="row-between" style="width:100%; max-width:560px; flex-wrap:wrap; gap:6px;">
+                <span class="s1-tracing-guide-text" style="font-weight:800; font-size:14px;">從綠色數字起筆點依序沿虛線描畫「${escapeHtml(item.text)}」</span>
+                <div class="row" style="gap:6px;">
+                  <span id="tracing-stroke-label" class="badge-tag green">${strokeTagText}</span>
+                  <span id="tracing-coverage-label" class="badge-tag blue">描寫進度：${metrics.pct}%</span>
+                </div>
               </div>
               <div class="progress-track" style="max-width:560px;">
                 <div id="tracing-coverage-fill" class="progress-fill" style="width:${metrics.pct}%;"></div>
               </div>
             </div>
 
-            <div style="background:#FFFDF7; border:3px solid #CBD5E1; border-radius:20px; padding:8px; max-width:100%; box-shadow:inset 0 2px 8px rgba(0,0,0,0.04);">
+            <div class="s1-tracing-canvas-wrap" style="background:#FFFDF7; border:3px solid #CBD5E1; border-radius:20px; padding:8px; max-width:100%; box-shadow:inset 0 2px 8px rgba(0,0,0,0.04);">
               <canvas id="tracing-canvas" width="560" height="250" aria-label="英文字母與單字描紅畫布：${escapeHtml(item.text)}" style="display:block; max-width:100%; height:auto; touch-action:none; cursor:crosshair; border-radius:14px;"></canvas>
             </div>
 
-            ${s.feedback ? `<div class="speech-bubble" style="border-color:${s.feedback.ok ? '#22C55E' : '#F43F5E'};">${escapeHtml(s.feedback.msg)}</div>` : ''}
+            <div id="tracing-feedback-wrap">${s.feedback ? `<div class="speech-bubble" style="border-color:${s.feedback.ok ? '#22C55E' : '#F43F5E'};">${escapeHtml(s.feedback.msg)}</div>` : ''}</div>
 
-            <div class="row" style="flex-wrap:wrap; justify-content:center;">
+            <div class="row s1-sticky-actions" style="flex-wrap:wrap; justify-content:center;">
+              <button type="button" class="btn btn-sky btn-sm" data-action="s1-tracing-demo" aria-label="播放標準筆順動畫示範">▶️ 筆順示範</button>
               <button type="button" class="btn btn-soft" data-action="s1-tracing-clear" aria-label="清除畫布重新描紅">🧹 清除重寫</button>
               <button type="button" id="tracing-complete-btn" class="btn btn-leaf" data-action="s1-tracing-submit" aria-label="完成目前字母或單字描紅">✅ 完成描紅</button>
             </div>
@@ -953,7 +1169,12 @@
       if (s.guideBuiltFor !== `${s.index}_${item.text}`) {
         s.guideBuiltFor = `${s.index}_${item.text}`;
         s.guidePoints = this._buildTracingGuidePoints(item.text, canvas.width, canvas.height);
+        const ctx = canvas.getContext('2d');
+        s.strokeSteps = this._buildTracingStrokeSteps(ctx, item.text, canvas.width, canvas.height);
+        s.currentStrokeIdx = 0;
         this._recomputeTracingCoverage();
+        this._evaluateTracingStrokesOrder();
+        this._updateTracingDomProgress();
       }
 
       this._drawTracingCanvas(canvas, item.text);
@@ -1080,7 +1301,6 @@
       // Four-line three-space English handwriting guide grid (四線三格)
       ctx.save();
       const padX = 20;
-      // Top ascender line & bottom descender line (solid subtle)
       ctx.strokeStyle = '#CBD5E1';
       ctx.lineWidth = 1.5;
       ctx.setLineDash([]);
@@ -1091,7 +1311,6 @@
         ctx.stroke();
       });
 
-      // Mid x-height line (dashed)
       ctx.strokeStyle = '#94A3B8';
       ctx.lineWidth = 1.5;
       ctx.setLineDash([8, 6]);
@@ -1100,7 +1319,6 @@
       ctx.lineTo(w - padX, m.xHeightY + 0.5);
       ctx.stroke();
 
-      // Baseline (solid bold anchor)
       ctx.strokeStyle = '#64748B';
       ctx.lineWidth = 2.5;
       ctx.setLineDash([]);
@@ -1123,26 +1341,130 @@
       ctx.strokeText(text, w / 2, m.baselineY);
       ctx.restore();
 
-      // Ink layer from userStrokes
       const s = this.session;
-      if (!s || !s.userStrokes) return;
-      ctx.save();
-      ctx.strokeStyle = '#0EA5E9';
-      ctx.lineWidth = 14;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.setLineDash([]);
+      // Stroke-order centerline overlay (completed + active stroke start dot & direction arrow)
+      if (s && Array.isArray(s.strokeSteps) && s.strokeSteps.length > 0) {
+        const curIdx = s.currentStrokeIdx || 0;
+        ctx.save();
+        for (let idx = 0; idx < s.strokeSteps.length; idx++) {
+          const step = s.strokeSteps[idx];
+          if (!step.points || step.points.length < 2) continue;
+          if (step.completed) {
+            ctx.strokeStyle = 'rgba(34, 197, 94, 0.35)';
+            ctx.lineWidth = 6;
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(step.points[0].x, step.points[0].y);
+            for (let p = 1; p < step.points.length; p++) ctx.lineTo(step.points[p].x, step.points[p].y);
+            ctx.stroke();
+          } else if (idx === curIdx) {
+            ctx.strokeStyle = 'rgba(16, 185, 129, 0.72)';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.moveTo(step.points[0].x, step.points[0].y);
+            for (let p = 1; p < step.points.length; p++) ctx.lineTo(step.points[p].x, step.points[p].y);
+            ctx.stroke();
 
-      for (const stroke of s.userStrokes) {
-        if (!stroke || stroke.length < 2) continue;
-        ctx.beginPath();
-        ctx.moveTo(stroke[0].x, stroke[0].y);
-        for (let i = 1; i < stroke.length; i++) {
-          ctx.lineTo(stroke[i].x, stroke[i].y);
+            // Direction arrowhead (for closed loops, place along initial arc so start-circle doesn't cover it)
+            const isClosedLoop = Math.hypot(step.end.x - step.start.x, step.end.y - step.start.y) < 14 && step.points.length >= 3;
+            const arrowTip = isClosedLoop
+              ? {
+                  x: step.points[0].x + (step.points[1].x - step.points[0].x) * 0.72,
+                  y: step.points[0].y + (step.points[1].y - step.points[0].y) * 0.72
+                }
+              : step.points[step.points.length - 1];
+            const arrowFrom = isClosedLoop
+              ? step.points[0]
+              : step.points[step.points.length - 2];
+            const ang = Math.atan2(arrowTip.y - arrowFrom.y, arrowTip.x - arrowFrom.x);
+            if (Math.hypot(arrowTip.x - arrowFrom.x, arrowTip.y - arrowFrom.y) > 4) {
+              ctx.setLineDash([]);
+              ctx.fillStyle = '#10B981';
+              ctx.beginPath();
+              ctx.moveTo(arrowTip.x, arrowTip.y);
+              ctx.lineTo(arrowTip.x - 10 * Math.cos(ang - 0.5), arrowTip.y - 10 * Math.sin(ang - 0.5));
+              ctx.lineTo(arrowTip.x - 10 * Math.cos(ang + 0.5), arrowTip.y - 10 * Math.sin(ang + 0.5));
+              ctx.closePath();
+              ctx.fill();
+            }
+
+            // Start-point glowing halo & stroke number
+            ctx.setLineDash([]);
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+            ctx.beginPath();
+            ctx.arc(step.start.x, step.start.y, 16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#10B981';
+            ctx.beginPath();
+            ctx.arc(step.start.x, step.start.y, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 11px Nunito, Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(step.strokeNum), step.start.x, step.start.y + 0.5);
+          }
         }
-        ctx.stroke();
+        ctx.restore();
       }
-      ctx.restore();
+
+      // User ink layer
+      if (s && s.userStrokes) {
+        ctx.save();
+        ctx.strokeStyle = '#0EA5E9';
+        ctx.fillStyle = '#0EA5E9';
+        ctx.lineWidth = 14;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.setLineDash([]);
+
+        for (const stroke of s.userStrokes) {
+          if (!stroke || stroke.length === 0) continue;
+          if (stroke.length === 1) {
+            ctx.beginPath();
+            ctx.arc(stroke[0].x, stroke[0].y, 7, 0, Math.PI * 2);
+            ctx.fill();
+            continue;
+          }
+          ctx.beginPath();
+          ctx.moveTo(stroke[0].x, stroke[0].y);
+          for (let i = 1; i < stroke.length; i++) {
+            ctx.lineTo(stroke[i].x, stroke[i].y);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Animated stroke demo layer (if running)
+      if (s && s.demoState && s.strokeSteps && s.strokeSteps[s.demoState.stepIdx]) {
+        const dStep = s.strokeSteps[s.demoState.stepIdx];
+        const pts = dStep.points;
+        if (pts && pts.length >= 2) {
+          const segCount = pts.length - 1;
+          const totalProg = s.demoState.progress * segCount;
+          const segIdx = Math.min(segCount - 1, Math.floor(totalProg));
+          const segT = totalProg - segIdx;
+          const cx = pts[segIdx].x + (pts[segIdx + 1].x - pts[segIdx].x) * segT;
+          const cy = pts[segIdx].y + (pts[segIdx + 1].y - pts[segIdx].y) * segT;
+          ctx.save();
+          ctx.strokeStyle = '#F59E0B';
+          ctx.lineWidth = 8;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let k = 1; k <= segIdx; k++) ctx.lineTo(pts[k].x, pts[k].y);
+          ctx.lineTo(cx, cy);
+          ctx.stroke();
+          ctx.fillStyle = '#EF4444';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
     }
 
     _recordInkSegment(p0, p1) {
@@ -1191,8 +1513,14 @@
       const metrics = this._getTracingMetrics();
       const label = document.getElementById('tracing-coverage-label');
       const fill = document.getElementById('tracing-coverage-fill');
+      const strokeLbl = document.getElementById('tracing-stroke-label');
       if (label) label.textContent = `描寫進度：${metrics.pct}%`;
       if (fill) fill.style.width = `${metrics.pct}%`;
+      if (strokeLbl && this.session && Array.isArray(this.session.strokeSteps)) {
+        const total = this.session.strokeSteps.length;
+        const done = Math.min(total, this.session.currentStrokeIdx || 0);
+        strokeLbl.textContent = `筆順 ${done}/${total} 筆`;
+      }
     }
 
     _bindTracingPointerEvents(canvas, text) {
@@ -1209,12 +1537,31 @@
       canvas.onpointerdown = (e) => {
         if (!this.session || this.mode !== 'tracing') return;
         e.preventDefault();
+        if (this.session.demoTimer) {
+          clearInterval(this.session.demoTimer);
+          this.session.demoTimer = null;
+          this.session.demoState = null;
+        }
         if (canvas.setPointerCapture) {
           try { canvas.setPointerCapture(e.pointerId); } catch (_err) {}
         }
         const pos = getPos(e);
         this.session.isDrawing = true;
         this.session.userStrokes.push([pos]);
+
+        const steps = this.session.strokeSteps || [];
+        const curStep = steps[this.session.currentStrokeIdx || 0];
+        const fbWrap = document.getElementById('tracing-feedback-wrap');
+        if (curStep && Math.hypot(pos.x - curStep.start.x, pos.y - curStep.start.y) > 48) {
+          this.session.feedback = {
+            ok: false,
+            msg: `💡 小提示：第 ${curStep.strokeNum} 筆建議從綠色圓點 ${curStep.strokeNum} 起筆喔！`
+          };
+          if (fbWrap) fbWrap.innerHTML = `<div class="speech-bubble" style="border-color:#F59E0B;">${escapeHtml(this.session.feedback.msg)}</div>`;
+        } else {
+          this.session.feedback = null;
+          if (fbWrap) fbWrap.innerHTML = '';
+        }
       };
 
       canvas.onpointermove = (e) => {
@@ -1232,7 +1579,15 @@
       };
 
       const stopDraw = () => {
-        if (this.session) this.session.isDrawing = false;
+        if (!this.session) return;
+        this.session.isDrawing = false;
+        const prevDone = this.session.currentStrokeIdx || 0;
+        this._evaluateTracingStrokesOrder();
+        if ((this.session.currentStrokeIdx || 0) > prevDone && global.LangugooAudio && global.LangugooAudio.audioSynth) {
+          global.LangugooAudio.audioSynth.playClick();
+        }
+        this._drawTracingCanvas(canvas, text);
+        this._updateTracingDomProgress();
       };
       canvas.onpointerup = stopDraw;
       canvas.onpointercancel = stopDraw;
@@ -1835,6 +2190,75 @@
         return true;
       }
 
+      if (action === 's1-use-spelling-hint' && this.session && !this.session.locked) {
+        const Storage = global.LangugooStorage;
+        const target = this.session.words[this.session.index];
+        const wordLower = target.word.toLowerCase();
+        // Keep only valid matching prefix, return mismatched tiles
+        let prefixLen = 0;
+        while (prefixLen < this.session.input.length && this.session.input[prefixLen].ch === wordLower[prefixLen]) {
+          prefixLen++;
+        }
+        if (prefixLen >= wordLower.length) {
+          this.app.showToast('💡 拼字格已經填入所有正確字母囉，直接按「✅ 送出答案」吧！');
+          return true;
+        }
+        const neededCh = wordLower[prefixLen];
+        const tile = this.session.tiles.find((t) => t.ch === neededCh && (!t.used || this.session.input.slice(prefixLen).includes(t)));
+        if (!tile) {
+          this.app.showToast('💡 目前找不到可用提示字母，試試清除重拼或換題吧！');
+          return true;
+        }
+        const used = Storage && Storage.useConsumable ? Storage.useConsumable(profile, 'hint_ticket') : { ok: false };
+        if (!used.ok) {
+          global.LangugooAudio.audioSynth.playWrong();
+          this.app.showToast('💡 沒有聰明提示券了，可到起司商店用 30 金幣購買！');
+          return true;
+        }
+        while (this.session.input.length > prefixLen) {
+          const popped = this.session.input.pop();
+          if (popped) popped.used = false;
+        }
+        tile.used = true;
+        this.session.input.push(tile);
+        this.session.feedback = { ok: true, msg: `💡 提示券已填入正確字母！（剩 ${used.count} 張）` };
+        global.LangugooAudio.audioSynth.playClick();
+        this.app.storage.save();
+        this.app.render();
+        return true;
+      }
+
+      if (action === 's1-use-spelling-reroll' && this.session && !this.session.locked) {
+        const Storage = global.LangugooStorage;
+        const vocabDB = global.LangugooVocabDB.vocabDB;
+        const maxTier = (profile.flashcardProgress && profile.flashcardProgress.currentScoreTier) || 450;
+        const tier5Unlocked = Boolean(profile.parentSettings && profile.parentSettings.tier5Unlocked);
+        const curIds = this.session.words.map((w) => w.id);
+        let picked = vocabDB.drawRandomWords({ maxTier, count: 15, excludeIds: curIds, tier5Unlocked })
+          .filter((w) => /^[a-zA-Z]{2,10}$/.test(w.word));
+        if (picked.length === 0) {
+          picked = vocabDB.drawRandomWords({ tier: 450, count: 15, excludeIds: curIds, tier5Unlocked })
+            .filter((w) => /^[a-zA-Z]{2,10}$/.test(w.word));
+        }
+        if (!picked[0]) {
+          this.app.showToast('🔄 目前沒有其他可替換的單字囉！');
+          return true;
+        }
+        const used = Storage && Storage.useConsumable ? Storage.useConsumable(profile, 'reroll_ticket') : { ok: false };
+        if (!used.ok) {
+          global.LangugooAudio.audioSynth.playWrong();
+          this.app.showToast('🔄 沒有換題魔術券了，可到起司商店用 20 金幣購買！');
+          return true;
+        }
+        this.session.words[this.session.index] = picked[0];
+        this._prepareSpellingQuestion();
+        global.LangugooAudio.audioSynth.playClick();
+        this.app.storage.save();
+        this.app.showToast(`🔄 已用換題券換一個新單字！（剩 ${used.count} 張）`);
+        this.app.render();
+        return true;
+      }
+
       if (action === 's1-submit-spelling' && this.session && !this.session.locked) {
         const target = this.session.words[this.session.index];
         if (this.session.input.length < target.word.length) {
@@ -2039,15 +2463,32 @@
       }
 
       // Tracing actions
+      if (action === 's1-tracing-demo' && this.session && this.mode === 'tracing') {
+        this._startTracingDemo();
+        return true;
+      }
+
       if (action === 's1-tracing-clear' && this.session && this.mode === 'tracing') {
+        if (this.session.demoTimer) {
+          clearInterval(this.session.demoTimer);
+          this.session.demoTimer = null;
+          this.session.demoState = null;
+        }
         this.session.userStrokes = [];
+        this.session.currentStrokeIdx = 0;
         this.session.feedback = null;
         this._recomputeTracingCoverage();
+        this._evaluateTracingStrokesOrder();
         this.app.render();
         return true;
       }
 
       if (action === 's1-tracing-submit' && this.session && this.mode === 'tracing') {
+        if (this.session.demoTimer) {
+          clearInterval(this.session.demoTimer);
+          this.session.demoTimer = null;
+          this.session.demoState = null;
+        }
         const item = this.session.items[this.session.index];
         const metrics = this._getTracingMetrics();
 
@@ -2079,6 +2520,8 @@
         } else {
           this.session.userStrokes = [];
           this.session.guidePoints = [];
+          this.session.strokeSteps = [];
+          this.session.currentStrokeIdx = 0;
           this.session.guideBuiltFor = null;
           this.session.totalInkLength = 0;
           this.session.totalInkSamples = 0;
@@ -2127,8 +2570,8 @@
     }
   }
 
-  global.LangugooStage1 = { Stage1Controller, toEnglishNumber, NUMBER_WORDS };
+  global.LangugooStage1 = { Stage1Controller, toEnglishNumber, NUMBER_WORDS, LETTER_STROKE_DEFS };
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { Stage1Controller, toEnglishNumber, NUMBER_WORDS };
+    module.exports = { Stage1Controller, toEnglishNumber, NUMBER_WORDS, LETTER_STROKE_DEFS };
   }
 })(typeof window !== 'undefined' ? window : globalThis);

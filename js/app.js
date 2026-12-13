@@ -18,43 +18,55 @@
     }
 
     async boot() {
-      this.setupViewportScaler();
-      this.bindGlobalEvents();
+      try {
+        this.setupViewportScaler();
+        this.bindGlobalEvents();
 
-      const settings = this.storage.getState().globalSettings;
-      global.LangugooAudio.audioSynth.setBgmEnabled(settings.bgmEnabled);
-      global.LangugooAudio.audioSynth.setSfxEnabled(settings.sfxEnabled);
-      global.LangugooAudio.ttsManager.setRate(settings.ttsRate);
+        const settings = this.storage.getState().globalSettings;
+        global.LangugooAudio.audioSynth.setBgmEnabled(settings.bgmEnabled);
+        global.LangugooAudio.audioSynth.setSfxEnabled(settings.sfxEnabled);
+        global.LangugooAudio.ttsManager.setRate(settings.ttsRate);
 
-      const shardUrls = (global.LangugooVocabDB && global.LangugooVocabDB.SHARD_URLS) || [];
-      await global.LangugooVocabDB.vocabDB.init(global.LangugooVocabData.BUILTIN_PACKS, shardUrls);
+        const shardUrls = (global.LangugooVocabDB && global.LangugooVocabDB.SHARD_URLS) || [];
+        await global.LangugooVocabDB.vocabDB.init(global.LangugooVocabData.BUILTIN_PACKS, shardUrls);
 
-      const profiles = this.storage.getProfiles();
-      if (profiles.length === 0) {
-        this.currentView = 'onboarding';
-      } else if (profiles.length >= 2) {
-        const activeProf = this.storage.getActiveProfile();
-        if (activeProf && this._hasSessionSnapshot(activeProf.id)) {
-          const res = this.storage.setActiveProfile(activeProf.id);
+        const profiles = this.storage.getProfiles();
+        if (profiles.length === 0) {
+          this.currentView = 'onboarding';
+        } else if (profiles.length >= 2) {
+          const activeProf = this.storage.getActiveProfile();
+          if (activeProf && this._hasSessionSnapshot(activeProf.id)) {
+            const res = this.storage.setActiveProfile(activeProf.id);
+            this.currentView = 'lobby';
+            this._restoreSessionSnapshot(activeProf.id);
+            if (res && res.profile && res.profile.streak.pendingFreezeGag) {
+              this.lobby.activeModal = 'freeze_gag';
+            }
+          } else {
+            this.currentView = 'family';
+          }
+        } else {
+          const res = this.storage.setActiveProfile(profiles[0].id);
           this.currentView = 'lobby';
-          this._restoreSessionSnapshot(activeProf.id);
+          this._restoreSessionSnapshot(profiles[0].id);
           if (res && res.profile && res.profile.streak.pendingFreezeGag) {
             this.lobby.activeModal = 'freeze_gag';
           }
-        } else {
-          this.currentView = 'family';
         }
-      } else {
-        const res = this.storage.setActiveProfile(profiles[0].id);
-        this.currentView = 'lobby';
-        this._restoreSessionSnapshot(profiles[0].id);
-        if (res && res.profile && res.profile.streak.pendingFreezeGag) {
-          this.lobby.activeModal = 'freeze_gag';
+
+        this.startScreenTimeTicker();
+        this.render();
+      } catch (err) {
+        console.error('[LangugooApp] Boot error:', err);
+        const stage = typeof document !== 'undefined' ? document.getElementById('app-stage') : null;
+        if (stage) {
+          stage.innerHTML = `<div style="margin:auto; padding:24px; text-align:center; max-width:480px;">
+            <div style="font-size:48px;">🐭⚠️</div>
+            <h2 style="margin:8px 0;">喚醒 Pip 時發生問題</h2>
+            <p class="muted" style="word-break:break-word;">${this.escapeHtml(err && err.message ? err.message : String(err))}</p>
+          </div>`;
         }
       }
-
-      this.startScreenTimeTicker();
-      this.render();
     }
 
     _getSessionKey(profileId) {
@@ -62,8 +74,9 @@
     }
 
     _hasSessionSnapshot(profileId) {
-      if (!profileId || typeof sessionStorage === 'undefined') return false;
+      if (!profileId) return false;
       try {
+        if (typeof sessionStorage === 'undefined' || !sessionStorage) return false;
         const raw = sessionStorage.getItem(this._getSessionKey(profileId));
         if (!raw) return false;
         const snap = JSON.parse(raw);
@@ -74,8 +87,9 @@
     }
 
     _persistSessionSnapshot(profile) {
-      if (!profile || typeof sessionStorage === 'undefined') return;
+      if (!profile) return;
       try {
+        if (typeof sessionStorage === 'undefined' || !sessionStorage) return;
         if (['stage1', 'stage2', 'stage3', 'lobby'].includes(this.currentView)) {
           const payload = {
             view: this.currentView,
@@ -95,8 +109,9 @@
     }
 
     _restoreSessionSnapshot(profileId) {
-      if (!profileId || typeof sessionStorage === 'undefined') return false;
+      if (!profileId) return false;
       try {
+        if (typeof sessionStorage === 'undefined' || !sessionStorage) return false;
         const raw = sessionStorage.getItem(this._getSessionKey(profileId));
         if (!raw) return false;
         const snap = JSON.parse(raw);
@@ -211,6 +226,11 @@
 
       const after = Storage.getScreenTimeStatus(profile);
       if (after.locked) {
+        this.storage.save();
+        this.render();
+        return;
+      }
+      if (before.remainingSeconds > 120 && after.remainingSeconds <= 120 && this.currentView === 'lobby' && !(this.lobby && this.lobby.activeModal)) {
         this.storage.save();
         this.render();
         return;
@@ -507,8 +527,8 @@
           <header class="top-bar">
             <div class="row">
               <strong style="font-size:22px;">🐭 Langugoo</strong>
-              <span class="badge-tag blue">v0.8.2</span>
-              <span class="badge-tag">Play, Collect, Master English!</span>
+              <span class="badge-tag blue">v0.9.0</span>
+              <span class="badge-tag brand-tagline">Play, Collect, Master English!</span>
             </div>
             <button type="button" class="btn btn-soft btn-sm" data-action="toggle-bgm" aria-label="開啟或靜音背景音樂">${gs.bgmEnabled ? '🎵 BGM 開' : '🔇 BGM 關'}</button>
           </header>`;
@@ -521,20 +541,24 @@
             <div class="brand-chip-avatar">${miniPip}</div>
             <div>
               <div style="font-weight:900; font-size:15px;">${this.escapeHtml(profile.name)} ▾</div>
-              <div style="font-size:11px; color:#785D46;">Langugoo v0.8.2</div>
+              <div class="brand-version-sub" style="font-size:11px; color:#785D46;">Langugoo v0.9.0</div>
             </div>
           </button>
 
-          <div class="hud-pills">
-            <button type="button" class="hud-pill tier" data-action="go-stage2" aria-label="前往目前詞彙分級單字卡">${profile.flashcardProgress.currentScoreTier} 分級</button>
-            <button type="button" class="hud-pill streak" data-action="open-streak-info" title="連勝與凍結護盾" aria-label="查看連勝紀錄與凍結護盾">
-              <span class="flame-dance">🔥</span> ${profile.streak.count} 天 ｜ 🛡️ ${profile.streak.shields}/2
-            </button>
-            <button type="button" class="hud-pill stars" data-action="open-stickers" aria-label="開啟每日星星貼紙盲盒">⭐ ${profile.economy.dailyStars}/5</button>
-            <button type="button" class="hud-pill coins" data-action="open-shop" aria-label="開啟起司金幣商店">🧀 ${profile.economy.coins}</button>
-            <button type="button" class="btn btn-soft btn-sm" data-action="toggle-bgm" aria-label="開啟或靜音背景音樂">${gs.bgmEnabled ? '🎵' : '🔇'}</button>
-            <button type="button" class="btn btn-soft btn-sm" data-action="switch-bgm-track" title="切換旋律" aria-label="切換背景音樂曲目">🎶</button>
-            <button type="button" class="btn btn-soft btn-sm" data-action="open-parent-gate" aria-label="開啟家長專區">⚙️ 家長</button>
+          <div class="top-bar-right row" style="gap:8px; align-items:center;">
+            <div class="hud-pills">
+              <button type="button" class="hud-pill tier" data-action="go-stage2" aria-label="前往目前詞彙分級單字卡">${profile.flashcardProgress.currentScoreTier} 分級</button>
+              <button type="button" class="hud-pill streak" data-action="open-streak-info" title="連勝與凍結護盾" aria-label="查看連勝紀錄與凍結護盾">
+                <span class="flame-dance">🔥</span>${profile.streak.count}天 ｜ 🛡️${profile.streak.shields}/2
+              </button>
+              <button type="button" class="hud-pill stars" data-action="open-stickers" aria-label="開啟每日星星貼紙盲盒">⭐${profile.economy.dailyStars}/5</button>
+              <button type="button" class="hud-pill coins" data-action="open-shop" aria-label="開啟起司金幣商店">🧀${profile.economy.coins}</button>
+            </div>
+            <div class="top-bar-actions row" style="gap:6px; align-items:center;">
+              <button type="button" class="btn btn-soft btn-sm" data-action="toggle-bgm" aria-label="開啟或靜音背景音樂">${gs.bgmEnabled ? '🎵' : '🔇'}</button>
+              <button type="button" class="btn btn-soft btn-sm" data-action="switch-bgm-track" title="切換旋律" aria-label="切換背景音樂曲目">🎶</button>
+              <button type="button" class="btn btn-soft btn-sm" data-action="open-parent-gate" aria-label="開啟家長專區">⚙️ 家長</button>
+            </div>
           </div>
         </header>`;
     }
@@ -603,12 +627,16 @@
       const preserveScrollTop = (prevMain && this._lastRenderedViewKey === viewKey) ? prevMain.scrollTop : 0;
       this._lastRenderedViewKey = viewKey;
 
+      const footerVocabText = dbStats.visibleCount === dbStats.totalWords
+        ? `📚 詞彙資料庫：${dbStats.visibleCount} / ${dbStats.targetTotalWords} 字（真隨機出字引擎 · Schema v6）`
+        : `📚 詞彙資料庫：${dbStats.visibleCount} 字可查詢（含封存共 ${dbStats.totalWords} / ${dbStats.targetTotalWords} 字 · Schema v6）`;
+
       stage.innerHTML = `
         ${this.renderHeader(profile)}
         <main class="stage-main">${mainHtml}</main>
         <footer class="stage-footer">
           <span id="footer-screen-timer">${screenText}</span>
-          <span>📚 詞彙資料庫：${dbStats.totalWords} / ${dbStats.targetTotalWords} 字（真隨機出字引擎 · Schema v6）</span>
+          <span class="footer-db-summary">${footerVocabText}</span>
         </footer>
         ${this.lobby.renderActiveModal(profile)}
         ${screenLocked ? this._renderScreenLockOverlay() : ''}
@@ -628,8 +656,16 @@
 
   global.LangugooAppInstance = new LangugooApp();
   if (typeof document !== 'undefined') {
-    document.addEventListener('DOMContentLoaded', () => {
-      global.LangugooAppInstance.boot();
-    });
+    const startApp = () => {
+      if (global.LangugooAppInstance && !global.LangugooAppInstance._bootStarted) {
+        global.LangugooAppInstance._bootStarted = true;
+        global.LangugooAppInstance.boot();
+      }
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', startApp);
+    } else {
+      startApp();
+    }
   }
 })(typeof window !== 'undefined' ? window : globalThis);

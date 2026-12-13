@@ -1,6 +1,6 @@
 # Langugoo — Play, Collect, Master English! 🐭🧀
 
-> **版本里程碑**：`v0.8.2`（修正 v0.7 QA P0 缺陷：貼紙共用池、手機拼字捲動重置、描字四線三格度量對齊，並加入 Pip/夥伴分層動畫；承 `v0.8.1` 螢幕時間上限鎖定修正）
+> **版本里程碑**：`v0.9.0`（手機 `390×660`／`360×640` 一屏零捲動重構、消滅佔位符主題場景模板、商店消耗品與長期金幣水槽、Pip/夥伴全套分層動畫、52 字母筆順路徑系統；承 `v0.8.2` QA P0 修復）
 > **目標受眾**：6–12 歲國小學童與家長（支援 `junior` 6–8 歲 ／ `senior` 9–12 歲雙齡層模式）
 > **核心定位**：零後端純前端 SPA、離線優先（Offline-First）、桌機 1280×720 無捲軸自適應舞台 ＋ `<700px` 手機直式排版、永續本地端記憶與 IndexedDB 詞彙資料庫
 
@@ -39,14 +39,14 @@
 
 ## 目錄結構
 
-- `index.html` — 主應用容器與無捲軸舞台（`?v=0.7.0`）
+- `index.html` — 主應用容器與無捲軸舞台（`?v=0.9.0`）
 - `css/styles.css` — 繪本童趣視覺設計系統、動畫與手機直式響應式樣式
 - `js/storage.js` — Schema v6 相容遷移、8 項每日獎勵、7 日學習週報分析、真實 Ease 調整 SM-2、分階時態鎖與備份轉移
 - `js/audio.js` — Web Audio 合成器、`ITTSProvider` / `WebSpeechProvider` (`0.72x` Phonics) 與 `SpeakingRecorder` 跟讀錄音
-- `js/avatar.js` — Pip 10 層紙娃娃、夥伴軍團、8 天凍結發抖動畫
+- `js/avatar.js` — Pip 10 層紙娃娃、夥伴軍團、8 天凍結發抖與分層互動動畫
 - `js/vocab_db.js` — IndexedDB (`langugoo_vocab_db`)、CEFR 分級標準、9 大詞性驗證、分片載入與真隨機抽字引擎
 - `js/vocab_data.js` — 核心種子詞庫資料（含 450/600/750/850、封存 900+、多義詞與全動詞 `objects`）
-- `data/shards/` — 模組化分片 JSON（`daily`, `life`, `world`, `master`, `450_function_words`, `600_function_words` + `manifest.json`）
+- `data/shards/` — 10 個模組化分片 JSON（`daily`, `life`, `world`, `master`, `450_function_words`, `600_function_words`, `daily_home_school`, `life_community`, `world_exploration`, `master_bridge` + `manifest.json`）
 - `js/scene_illustrator.js` — 字義直接關聯動態 SVG 卡通場景繪圖引擎
 - `js/stage1_games.js` — 階段一：拼字、記憶翻牌、英文數理邏輯、軌跡描寫、雙人對戰、句子聽力理解
 - `js/stage2_flashcards.js` — 階段二：黃金分階單字卡、Box 1–4+ 分層回想、SM-2 記憶箱、跟讀錄音、850 達人皇冠

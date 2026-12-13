@@ -15,6 +15,10 @@ const {
 } = require('../js/vocab_db.js');
 const { BUILTIN_PACKS, ALL_BUILTIN_WORDS } = require('../js/vocab_data.js');
 
+const Avatar = require('../js/avatar.js');
+const SceneIllustrator = require('../js/scene_illustrator.js');
+globalThis.LangugooAvatar = Avatar;
+globalThis.LangugooSceneIllustrator = SceneIllustrator;
 const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const packsDir = path.join(rootDir, 'packs');
 const shardsDir = path.join(rootDir, 'data', 'shards');
@@ -156,6 +160,11 @@ function validateAll() {
       });
       if (!matched) {
         errors.push(`[${w.id}] exampleEn "${w.exampleEn}" does not reference word "${w.word}" or its forms as a whole word`);
+      }
+
+      const sceneSvg = SceneIllustrator.renderWordScene(w, {}, { width: 300, height: 190 });
+      if (!sceneSvg || !sceneSvg.includes('<svg') || sceneSvg.includes('stroke-dasharray="6 4"')) {
+        errors.push(`[${w.id}] rendered scene contains legacy dashed-box placeholder or invalid SVG`);
       }
     }
   }

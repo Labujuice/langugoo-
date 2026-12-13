@@ -940,7 +940,118 @@ async function runTests() {
     console.log('  ✅ 15. Pip & Buddy SVG layered animation hooks passed');
   }
 
-  console.log('\n🎉 All v0.8 unit tests passed!');
+  // 16. P1-2 Zero dashed-box placeholder across ALL 1,025 words
+  {
+    const allWords = VocabDBMod.vocabDB.queryWords({ tier5Unlocked: true });
+    assert.ok(allWords.length >= 1025, `Expected >= 1025 words, got ${allWords.length}`);
+    for (const w of allWords) {
+      const svg = SceneIllustrator.renderWordScene(w, {}, { width: 300, height: 190 });
+      assert.ok(svg.includes('<svg'), `Missing SVG for ${w.id}`);
+      assert.ok(!svg.includes('stroke-dasharray="6 4"'), `Legacy dashed-box placeholder found on ${w.id}`);
+    }
+    console.log(`  ✅ 16. Zero dashed-box placeholder verified across all ${allWords.length} words`);
+  }
+
+  // 17. P1-3 Shop consumables, limits, freeze_ticket streak fallback & buddy gear
+  {
+    const p = Storage.createDefaultProfile({ name: 'ShopKid' });
+    for (let i = 0; i < 3; i++) {
+      const r = Storage.addConsumable(p, 'freeze_ticket', 1);
+      assert.equal(r.ok, true);
+    }
+    const over = Storage.addConsumable(p, 'freeze_ticket', 1);
+    assert.equal(over.ok, false);
+    assert.equal(over.reason, 'at_limit');
+    assert.equal(Storage.getConsumableCount(p, 'freeze_ticket'), 3);
+
+    // Freeze ticket fallback when shields === 0
+    p.streak.count = 5;
+    p.streak.shields = 0;
+    p.streak.lastCompletedDate = '2026-12-10';
+    const recRes = Storage.reconcileStreakOnOpen(p, '2026-12-13');
+    assert.equal(recRes.event, 'freeze_ticket_consumed');
+    assert.equal(p.streak.count, 5);
+    assert.equal(p.streak.pendingFreezeGag, true);
+    assert.equal(Storage.getConsumableCount(p, 'freeze_ticket'), 2);
+
+    // Buddy gear rendering
+    const leoGearSvg = Avatar.renderBuddySVG('leo', 100, { buddyEquipped: { leo: 'buddy_leo_scarf' } });
+    assert.ok(leoGearSvg.includes('#EF4444'), 'Leo scarf should render when equipped');
+    assert.ok(leoGearSvg.includes('class="buddy-eyes"'), 'Buddy should include buddy-eyes class');
+    console.log('  ✅ 17. Shop consumables, freeze_ticket streak fallback & buddy gear passed');
+  }
+
+  // 18. P2-1 Full Pip animation states (ear-l/r, wave, thinking, sleepy, celebrate sparkles)
+  {
+    const waveSvg = Avatar.renderPipSVG({}, { idle: true, wave: true });
+    assert.ok(waveSvg.includes('pip-wave'), 'Missing pip-wave');
+    assert.ok(waveSvg.includes('pip-layer-ear-l') && waveSvg.includes('pip-layer-ear-r'), 'Missing ear twitch layers');
+    assert.ok(waveSvg.includes('pip-layer-paw-r'), 'Missing paw wave layer');
+
+    const thinkSvg = Avatar.renderPipSVG({}, { thinking: true });
+    assert.ok(thinkSvg.includes('pip-thinking') && thinkSvg.includes('pip-thinking-bubble'), 'Missing thinking bubble');
+
+    const sleepySvg = Avatar.renderPipSVG({}, { sleepy: true });
+    assert.ok(sleepySvg.includes('pip-sleepy') && sleepySvg.includes('pip-zzz-float'), 'Missing sleepy Zzz');
+
+    const celSvg = Avatar.renderPipSVG({}, { celebrate: true });
+    assert.ok(celSvg.includes('pip-sparkle-burst'), 'Missing celebrate sparkle burst');
+    console.log('  ✅ 18. Full Pip mood & layered animation hooks passed');
+  }
+
+  // 19. P2-2 All 52 letters (A-Z, a-z) stroke-order centerline paths
+  {
+    const defs = Stage1.LETTER_STROKE_DEFS;
+    assert.ok(defs, 'Missing LETTER_STROKE_DEFS');
+    const allLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'.split('');
+    for (const ch of allLetters) {
+      const strokes = defs[ch];
+      assert.ok(Array.isArray(strokes) && strokes.length >= 1 && strokes.length <= 4, `Invalid strokes for ${ch}`);
+      for (const poly of strokes) {
+        assert.ok(Array.isArray(poly) && poly.length >= 2, `Stroke polyline too short for ${ch}`);
+      }
+    }
+    console.log('  ✅ 19. All 52 letters (A-Z, a-z) stroke-order paths verified');
+  }
+
+  // 20. PR #5 review fixes (crown850 vs hat_gold_crown, SceneIllustrator buddyEquipped & XML escape, lastFreezeSource)
+  {
+    const bothHatSvg = Avatar.renderPipSVG({ equipped: { crown850: true, hat: 'hat_beret' } }, {});
+    assert.ok(bothHatSvg.includes('#E11D48'), 'Shop hat beret must render even when crown850 is unlocked');
+    assert.ok(bothHatSvg.includes('👑'), 'Unlocked crown850 should still show mini crown crest beside shop hat');
+
+    const goldCrownSvg = Avatar.renderPipSVG({ equipped: { hat: 'hat_gold_crown' } }, {});
+    assert.ok(goldCrownSvg.includes('#FDE047') && goldCrownSvg.includes('#E11D48'), 'hat_gold_crown should have distinct explorer gold crown artwork');
+
+    const sceneWithBuddy = SceneIllustrator.renderWordScene(
+      {
+        id: 'test_esc',
+        word: 'run',
+        pos: 'verb',
+        illustrationSpec: {
+          backdrop: 'meadow',
+          buddy: 'leo',
+          emoji: '<script>x</script>',
+          sceneDesc: '" onmouseover="alert(1)'
+        }
+      },
+      { buddyEquipped: { leo: 'buddy_leo_scarf' } }
+    );
+    assert.ok(!sceneWithBuddy.includes('<script>'), 'Scene SVG must XML-escape emoji content');
+    assert.ok(!sceneWithBuddy.includes('" onmouseover="alert(1)"'), 'Scene SVG must escape aria-label quotes');
+    assert.ok(sceneWithBuddy.includes('#EF4444'), 'Scene buddy should forward buddyEquipped gear');
+
+    const p2 = Storage.createDefaultProfile({ name: 'FreezeSourceKid' });
+    Storage.addConsumable(p2, 'freeze_ticket', 1);
+    p2.streak.count = 3;
+    p2.streak.shields = 0;
+    p2.streak.lastCompletedDate = '2026-12-10';
+    Storage.reconcileStreakOnOpen(p2, '2026-12-13');
+    assert.equal(p2.streak.lastFreezeSource, 'freeze_ticket');
+    console.log('  ✅ 20. PR #5 review fixes (crown850/shop hat, buddyEquipped/XML escape, freeze source) passed');
+  }
+
+  console.log('\n🎉 All v0.9 unit tests passed!');
 }
 
 runTests().catch((err) => {

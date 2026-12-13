@@ -19,6 +19,12 @@
     'stage2_flashcards',
     'stage3_tenses'
   ];
+  const CONSUMABLE_LIMITS = {
+    freeze_ticket: 3,
+    hint_ticket: 10,
+    reroll_ticket: 10,
+    blindbox_ticket: 10
+  };
   const ALL_TENSES = [
     'present_simple',
     'present_continuous',
@@ -123,11 +129,29 @@
           outfit: null,
           prop: null,
           crown850: false
+        },
+        buddyEquipped: {
+          leo: null,
+          ollie: null,
+          benny: null,
+          bella: null
         }
       },
       inventory: {
         ownedItems: [],
         makeoverTickets: 0,
+        consumables: {
+          freeze_ticket: 0,
+          hint_ticket: 0,
+          reroll_ticket: 0,
+          blindbox_ticket: 0
+        },
+        activeSceneDecors: {
+          kitchen: [],
+          forest: [],
+          classroom: [],
+          rooftop: []
+        },
         stickers: [],
         scenes: {
           kitchen: [],
@@ -344,8 +368,65 @@
     }
 
     reconcileStickerInventory(hydrated);
+    reconcileConsumablesAndDecors(hydrated);
 
     return hydrated;
+  }
+
+  function reconcileConsumablesAndDecors(profile) {
+    if (!isPlainObject(profile)) return profile;
+    if (!isPlainObject(profile.inventory)) profile.inventory = {};
+    if (!isPlainObject(profile.inventory.consumables)) {
+      profile.inventory.consumables = { freeze_ticket: 0, hint_ticket: 0, reroll_ticket: 0, blindbox_ticket: 0 };
+    }
+    for (const [key, maxCap] of Object.entries(CONSUMABLE_LIMITS)) {
+      const val = Math.max(0, Math.floor(Number(profile.inventory.consumables[key]) || 0));
+      profile.inventory.consumables[key] = Math.min(maxCap, val);
+    }
+    if (!isPlainObject(profile.inventory.activeSceneDecors)) {
+      profile.inventory.activeSceneDecors = { kitchen: [], forest: [], classroom: [], rooftop: [] };
+    }
+    for (const sc of ['kitchen', 'forest', 'classroom', 'rooftop']) {
+      if (!Array.isArray(profile.inventory.activeSceneDecors[sc])) {
+        profile.inventory.activeSceneDecors[sc] = [];
+      }
+    }
+    if (!isPlainObject(profile.appearance)) profile.appearance = {};
+    if (!isPlainObject(profile.appearance.buddyEquipped)) {
+      profile.appearance.buddyEquipped = { leo: null, ollie: null, benny: null, bella: null };
+    }
+    return profile;
+  }
+
+  function getConsumableCount(profile, key) {
+    if (!profile || !profile.inventory || !isPlainObject(profile.inventory.consumables)) return 0;
+    return Math.max(0, Math.floor(Number(profile.inventory.consumables[key]) || 0));
+  }
+
+  function addConsumable(profile, key, delta = 1) {
+    if (!profile || !Object.prototype.hasOwnProperty.call(CONSUMABLE_LIMITS, key)) {
+      return { ok: false, reason: 'unknown_consumable', count: 0, max: 0 };
+    }
+    reconcileConsumablesAndDecors(profile);
+    const maxCap = CONSUMABLE_LIMITS[key];
+    const cur = getConsumableCount(profile, key);
+    if (cur >= maxCap && delta > 0) {
+      return { ok: false, reason: 'at_limit', count: cur, max: maxCap };
+    }
+    const next = Math.max(0, Math.min(maxCap, cur + Math.floor(Number(delta) || 0)));
+    profile.inventory.consumables[key] = next;
+    return { ok: true, count: next, max: maxCap };
+  }
+
+  function useConsumable(profile, key) {
+    if (!profile || !Object.prototype.hasOwnProperty.call(CONSUMABLE_LIMITS, key)) {
+      return { ok: false, count: 0 };
+    }
+    reconcileConsumablesAndDecors(profile);
+    const cur = getConsumableCount(profile, key);
+    if (cur <= 0) return { ok: false, count: 0 };
+    profile.inventory.consumables[key] = cur - 1;
+    return { ok: true, count: cur - 1 };
   }
 
   /**
@@ -892,16 +973,30 @@
       return { event: 'intact', streak: profile.streak.count };
     }
 
-    // Missed >= 1 full day
+    // Missed >= 1 full day: first consume free shields (0..2), then fall back to shop freeze_ticket (0..3)
     if (profile.streak.shields > 0) {
       profile.streak.shields -= 1;
       profile.streak.pendingFreezeGag = true;
       profile.streak.lastFreezeDate = todayStr;
+      profile.streak.lastFreezeSource = 'shield';
       // Bridge lastCompletedDate to yesterday so today's play continues the streak
       profile.streak.lastCompletedDate = addDays(todayStr, -1);
       return {
         event: 'shield_consumed',
         remainingShields: profile.streak.shields,
+        preservedStreak: profile.streak.count
+      };
+    }
+
+    if (getConsumableCount(profile, 'freeze_ticket') > 0) {
+      useConsumable(profile, 'freeze_ticket');
+      profile.streak.pendingFreezeGag = true;
+      profile.streak.lastFreezeDate = todayStr;
+      profile.streak.lastFreezeSource = 'freeze_ticket';
+      profile.streak.lastCompletedDate = addDays(todayStr, -1);
+      return {
+        event: 'freeze_ticket_consumed',
+        remainingFreezeTickets: getConsumableCount(profile, 'freeze_ticket'),
         preservedStreak: profile.streak.count
       };
     }
@@ -976,9 +1071,22 @@
     return next;
   }
 
+  function resolveSafeLocalStorage() {
+    try {
+      const ls = global.localStorage;
+      if (!ls) return createMemoryStorage();
+      const probeKey = '__langugoo_ls_probe__';
+      ls.setItem(probeKey, '1');
+      ls.removeItem(probeKey);
+      return ls;
+    } catch (_err) {
+      return createMemoryStorage();
+    }
+  }
+
   class StorageManager {
     constructor(backend = null) {
-      this.backend = backend || (typeof global.localStorage !== 'undefined' ? global.localStorage : createMemoryStorage());
+      this.backend = backend || resolveSafeLocalStorage();
       this.state = this.load();
     }
 
@@ -1006,7 +1114,13 @@
     save() {
       this.state.schemaVersion = CURRENT_SCHEMA_VERSION;
       this.state.updatedAt = new Date().toISOString();
-      this.backend.setItem(STORAGE_KEY, JSON.stringify(this.state));
+      try {
+        this.backend.setItem(STORAGE_KEY, JSON.stringify(this.state));
+      } catch (err) {
+        console.warn('[StorageManager] Persist failed, falling back to memory storage:', err);
+        this.backend = createMemoryStorage();
+        this.backend.setItem(STORAGE_KEY, JSON.stringify(this.state));
+      }
       return this.state;
     }
 
@@ -1219,6 +1333,7 @@
     MASTERY_BOX_THRESHOLD,
     TIER_UNLOCK_MASTERY_PCT,
     DAILY_REWARD_KEYS,
+    CONSUMABLE_LIMITS,
     ALL_TENSES,
     getTodayDateStr,
     addDays,
@@ -1247,6 +1362,9 @@
     reconcileStickerInventory,
     placeStickerInScene,
     removeStickerFromScene,
+    getConsumableCount,
+    addConsumable,
+    useConsumable,
     ensureAnalytics,
     recordAnalyticsEvent,
     getWeeklyAnalyticsSummary,

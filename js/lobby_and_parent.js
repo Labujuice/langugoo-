@@ -20,6 +20,9 @@
       this.buddyList = ['leo', 'ollie', 'benny', 'bella'];
       this.buddyIdx = 0;
       this.placementSession = null;
+      this.shopCategory = 'all'; // all | consumable | wearable | buddy_scene
+      this.pipWaveUntil = 0;
+      this.pipGreetingText = '';
     }
 
     renderOnboarding() {
@@ -296,8 +299,26 @@
 
       const buddyId = this.buddyList[this.buddyIdx % this.buddyList.length];
       const buddyNames = { leo: '貓咪 Leo', ollie: '貓頭鷹 Ollie', benny: '小熊 Benny', bella: '兔子 Bella' };
-      const pipSvg = Avatar.renderPipSVG(profile.appearance, { size: 215, idle: true });
-      const buddySvg = Avatar.renderBuddySVG(buddyId, 112);
+      const screenStatus = Storage.getScreenTimeStatus ? Storage.getScreenTimeStatus(profile) : { remainingSeconds: 999 };
+      const isSleepy = screenStatus.remainingSeconds > 0 && screenStatus.remainingSeconds <= 120;
+      const isWaving = Date.now() < (this.pipWaveUntil || 0);
+      const pipSvg = Avatar.renderPipSVG(profile.appearance, {
+        size: 215,
+        idle: true,
+        wave: isWaving,
+        sleepy: isSleepy
+      });
+      const buddySvg = Avatar.renderBuddySVG(buddyId, 112, {
+        buddyEquipped: profile.appearance.buddyEquipped
+      });
+
+      const speechText = isSleepy
+        ? '哈欠～快到螢幕休息時間了，Pip 有點想睡覺囉 😴'
+        : (isWaving && this.pipGreetingText)
+        ? this.pipGreetingText
+        : profile.streak.shields > 0
+        ? `🛡️ 我有 ${profile.streak.shields} 個凍結護盾保護連勝！`
+        : 'Play, Collect, Master English! 點點我可以打招呼喔～';
 
       const fp = profile.flashcardProgress;
       const todayDone = (fp.todaySession && fp.todaySession.completedIds) ? fp.todaySession.completedIds.length : 0;
@@ -349,11 +370,11 @@
             </div>
 
             <div class="speech-bubble">
-              「${profile.streak.shields > 0 ? `🛡️ 我有 ${profile.streak.shields} 個凍結護盾保護連勝！` : 'Play, Collect, Master English! 今天想先玩哪一關？'}」
+              「${this.app.escapeHtml(speechText)}」
             </div>
 
             <div class="pip-companion-row">
-              <div>${pipSvg}</div>
+              <button type="button" class="pip-pet-btn" data-action="pet-pip" title="點擊和 Pip 打招呼" aria-label="點擊小老鼠 Pip 揮手打招呼">${pipSvg}</button>
               <div style="margin-bottom:10px;">${buddySvg}</div>
             </div>
 
@@ -434,6 +455,9 @@
       const count = Number(streak.count) || 0;
       const best = Number(streak.best) || 0;
       const shields = Number(streak.shields) || 0;
+      const freezeTickets = global.LangugooStorage.getConsumableCount
+        ? global.LangugooStorage.getConsumableCount(profile, 'freeze_ticket')
+        : 0;
       const nextShieldProgress = count % 8;
       const daysToNextShield = shields >= 2 ? 0 : (8 - nextShieldProgress);
       const pipSvg = global.LangugooAvatar.renderPipSVG(profile.appearance, { size: 170, idle: true });
@@ -451,16 +475,17 @@
                 <span class="badge-tag" style="background:#FFEDD5; color:#9A3412; font-size:15px; padding:6px 14px;">🔥 目前連勝：${count} 天</span>
                 <span class="badge-tag green" style="font-size:15px; padding:6px 14px;">🏆 最佳紀錄：${best} 天</span>
                 <span class="badge-tag blue" style="font-size:15px; padding:6px 14px;">🛡️ 凍結護盾：${shields} / 2 個</span>
+                <span class="badge-tag purple" style="font-size:15px; padding:6px 14px;">🧊 連勝急凍券：${freezeTickets} / 3 張</span>
               </div>
               <div style="background:#FFFBEB; border:2px solid #FDE68A; border-radius:16px; padding:12px 16px; width:100%; font-size:14px; line-height:1.6;">
-                <div><strong>🛡️ 如何獲得凍結護盾？</strong></div>
-                <div>每連續完成 <strong>8 天</strong>學習任務（完成每日 10 張單字卡），系統會自動送你 <strong>1 個凍結火焰護盾</strong>（最多同時持有 2 個）。</div>
+                <div><strong>🛡️ 護盾與 🧊 連勝急凍券連動規則</strong></div>
+                <div>每連續完成 <strong>8 天</strong>單字卡任務送 <strong>1 個免費護盾</strong>（上限 2 個）。商店購買的 <strong>連勝急凍券</strong>（上限 3 張）會在 <code>🛡️ 0/2</code> 護盾用盡後自動接手擋下斷簽！</div>
                 <div class="muted" style="margin-top:4px; font-size:13px;">
                   ${shields >= 2
                     ? '✅ 你的凍結護盾已滿 2/2 個，忘記打卡時會自動替 Pip 擋下斷簽！'
                     : count === 0
                       ? '💡 今天完成 10 張單字卡就能點燃第 1 天連勝火焰喔！'
-                      : `✨ 再連續學習 <strong>${daysToNextShield} 天</strong>就能獲得下一個凍結護盾！`}
+                      : `✨ 再連續學習 <strong>${daysToNextShield} 天</strong>就能獲得下一個免費凍結護盾！`}
                 </div>
               </div>
               <button type="button" class="btn btn-primary btn-lg" data-action="close-modal" aria-label="關閉連勝與護盾說明視窗">🔥 我知道了，繼續加油！</button>
@@ -471,19 +496,31 @@
 
     _renderFreezeGagModal(profile) {
       const svg = global.LangugooAvatar.renderPipSVG(profile.appearance, { size: 220, isFrozenGag: true });
+      const Storage = global.LangugooStorage;
+      const freezeTicketCount = Storage && Storage.getConsumableCount ? Storage.getConsumableCount(profile, 'freeze_ticket') : 0;
+      const usedTicket = profile.streak && profile.streak.lastFreezeSource === 'freeze_ticket';
+      const titleText = usedTicket
+        ? '🥶 哎呀！差點斷簽！連勝急凍券緊急解凍中…'
+        : '🥶 哎呀！斷簽了！凍結火焰護盾緊急解凍中…';
+      const bodyCopy = usedTicket
+        ? `哈啾！Pip 昨天冷到臉色發青、全身發抖，還好「🧊 連勝急凍券」替你接力保住了 <strong>${profile.streak.count} 天連勝</strong>！`
+        : `哈啾！Pip 昨天冷到臉色發青、流著鼻涕全身發抖，還好「🛡️ 凍結火焰護盾」幫你保住了 <strong>${profile.streak.count} 天連勝</strong>！`;
+      const statusBadge = usedTicket
+        ? `剩餘連勝急凍券：${freezeTicketCount} / 3 張 ｜ 🛡️ 護盾：${profile.streak.shields} / 2 個`
+        : `剩餘凍結護盾：${profile.streak.shields} / 2 個 ｜ 🧊 急凍券：${freezeTicketCount} / 3 張`;
       return `
         <div class="modal-backdrop">
           <div class="modal-card" style="max-width:560px; border-color:#38BDF8;">
             <div class="modal-header" style="background:#E0F2FE;">
-              <h3 style="margin:0;">🥶 哎呀！斷簽了！凍結火焰護盾緊急解凍中…</h3>
+              <h3 style="margin:0;">${titleText}</h3>
               <button type="button" class="btn btn-soft btn-sm" data-action="close-modal" aria-label="關閉視窗">✖</button>
             </div>
             <div class="modal-body text-center col" style="align-items:center;">
               <div>${svg}</div>
               <p style="font-size:18px; font-weight:800; color:#0369A1; margin:4px 0;">
-                哈啾！Pip 昨天冷到臉色發青、流著鼻涕全身發抖，還好「🛡️ 凍結火焰護盾」幫你保住了 <strong>${profile.streak.count} 天連勝</strong>！
+                ${bodyCopy}
               </p>
-              <div class="badge-tag blue">剩餘凍結護盾：${profile.streak.shields} / 2 個（每連勝 8 天再送 1 個）</div>
+              <div class="badge-tag blue">${statusBadge}</div>
               <button type="button" class="btn btn-sky btn-lg" data-action="close-freeze-gag" aria-label="確認解凍並繼續保持連勝">🔥 抱抱 Pip，繼續保持連勝！</button>
             </div>
           </div>
@@ -522,29 +559,88 @@
 
     _renderShopModal(profile) {
       const Avatar = global.LangugooAvatar;
-      const eq = profile.appearance.equipped;
+      const Storage = global.LangugooStorage;
+      const eq = profile.appearance.equipped || {};
+      const buddyEq = profile.appearance.buddyEquipped || {};
+      const activeDecors = (profile.inventory && profile.inventory.activeSceneDecors) || {};
       const coins = Number(profile.economy.coins) || 0;
-      const cards = Avatar.SHOP_CATALOG.map((item) => {
+
+      const tabs = [
+        { id: 'all', label: '🌟 全部商品' },
+        { id: 'consumable', label: '🎟️ 道具消耗品' },
+        { id: 'wearable', label: '👑 Pip 裝扮' },
+        { id: 'buddy_scene', label: '🐾 夥伴與場景' }
+      ];
+      const tabBtns = tabs.map((t) => `
+        <button type="button" class="btn btn-sm ${this.shopCategory === t.id ? 'btn-sky' : 'btn-soft'}" data-action="shop-cat" data-cat="${t.id}" aria-label="切換商店分類：${t.label}">
+          ${t.label}
+        </button>`).join('');
+
+      const filtered = Avatar.SHOP_CATALOG.filter((item) => {
+        if (this.shopCategory === 'consumable') return item.slot === 'consumable';
+        if (this.shopCategory === 'wearable') return ['hat', 'glasses', 'outfit', 'prop'].includes(item.slot);
+        if (this.shopCategory === 'buddy_scene') return ['scene_decor', 'buddy_gear'].includes(item.slot);
+        return true;
+      });
+
+      const cards = filtered.map((item) => {
         const isConsumable = item.slot === 'consumable';
+        const isSceneDecor = item.slot === 'scene_decor';
+        const isBuddyGear = item.slot === 'buddy_gear';
         const owned = !isConsumable && profile.inventory.ownedItems.includes(item.id);
-        const equipped = !isConsumable && eq[item.slot] === item.id;
+        const equipped = isBuddyGear
+          ? buddyEq[item.buddyId] === item.id
+          : isSceneDecor
+          ? Array.isArray(activeDecors[item.sceneId]) && activeDecors[item.sceneId].includes(item.id)
+          : !isConsumable && eq[item.slot] === item.id;
         const canAfford = coins >= item.price;
+
+        let holdCount = 0;
+        let maxHold = item.maxHold || null;
+        if (isConsumable) {
+          holdCount = item.consumableKey
+            ? Storage.getConsumableCount(profile, item.consumableKey)
+            : (Number(profile.inventory.makeoverTickets) || 0);
+        }
+        const atLimit = Boolean(isConsumable && maxHold && holdCount >= maxHold);
+
         let btnHtml = '';
         if (isConsumable) {
-          btnHtml = `<button type="button" class="btn btn-primary btn-sm ${canAfford ? '' : 'btn-insufficient'}" data-action="buy-item" data-id="${item.id}" aria-label="購買 ${this.app.escapeHtml(item.name)}，需要 ${item.price} 起司金幣">購買 (${item.price} 🧀)</button>`;
+          btnHtml = atLimit
+            ? `<button type="button" class="btn btn-soft btn-sm" disabled aria-label="${this.app.escapeHtml(item.name)}已達持有上限 (${holdCount}/${maxHold})">已達上限 (${holdCount}/${maxHold})</button>`
+            : `<button type="button" class="btn btn-primary btn-sm ${canAfford ? '' : 'btn-insufficient'}" data-action="buy-item" data-id="${item.id}" aria-label="購買 ${this.app.escapeHtml(item.name)}，需要 ${item.price} 起司金幣">購買 (${item.price} 🧀)</button>`;
         } else if (equipped) {
-          btnHtml = `<button type="button" class="btn btn-soft btn-sm" data-action="unequip-slot" data-slot="${item.slot}" aria-label="脫下 ${this.app.escapeHtml(item.name)}">脫下裝備</button>`;
+          const unequipAttrs = isBuddyGear
+            ? `data-action="unequip-buddy" data-buddy="${item.buddyId}"`
+            : isSceneDecor
+            ? `data-action="toggle-scene-decor" data-id="${item.id}" data-scene="${item.sceneId}"`
+            : `data-action="unequip-slot" data-slot="${item.slot}"`;
+          btnHtml = `<button type="button" class="btn btn-soft btn-sm" ${unequipAttrs} aria-label="卸下 ${this.app.escapeHtml(item.name)}">${isSceneDecor ? '收起裝飾' : '脫下裝備'}</button>`;
         } else if (owned) {
-          btnHtml = `<button type="button" class="btn btn-leaf btn-sm" data-action="equip-item" data-id="${item.id}" aria-label="穿戴 ${this.app.escapeHtml(item.name)}">立即穿戴</button>`;
+          const equipAttrs = isSceneDecor
+            ? `data-action="toggle-scene-decor" data-id="${item.id}" data-scene="${item.sceneId}"`
+            : `data-action="equip-item" data-id="${item.id}"`;
+          btnHtml = `<button type="button" class="btn btn-leaf btn-sm" ${equipAttrs} aria-label="套用 ${this.app.escapeHtml(item.name)}">${isSceneDecor ? '擺上場景' : '立即穿戴'}</button>`;
         } else {
           btnHtml = `<button type="button" class="btn btn-primary btn-sm ${canAfford ? '' : 'btn-insufficient'}" data-action="buy-item" data-id="${item.id}" aria-label="購買 ${this.app.escapeHtml(item.name)}，需要 ${item.price} 起司金幣">購買 (${item.price} 🧀)</button>`;
         }
 
+        const badgeRight = isConsumable
+          ? (maxHold ? `持有 ${holdCount}/${maxHold}` : `持有 ${holdCount} 張`)
+          : owned
+          ? (equipped ? '使用中' : '已擁有')
+          : `${item.price} 🧀`;
+        const tagBadge = item.seasonal
+          ? '<span class="badge-tag" style="background:#FFE4E6; color:#BE123C;">限定</span>'
+          : item.golden
+          ? '<span class="badge-tag" style="background:#FEF3C7; color:#B45309;">純金</span>'
+          : '';
+
         return `
           <div class="panel-card" style="padding:12px; gap:6px; justify-content:space-between;">
             <div class="row-between">
-              <span style="font-size:30px;">${item.emoji}</span>
-              <span class="badge-tag">${isConsumable ? `持有 ${profile.inventory.makeoverTickets} 張` : owned ? '已擁有' : `${item.price} 🧀`}</span>
+              <span style="font-size:28px;">${item.emoji}</span>
+              <div class="row" style="gap:4px;">${tagBadge}<span class="badge-tag ${equipped ? 'green' : ''}">${badgeRight}</span></div>
             </div>
             <div>
               <div style="font-weight:900;">${item.name}</div>
@@ -561,7 +657,8 @@
               <div class="row"><h3 style="margin:0;">🧀 起司金幣商店</h3><span class="badge-tag">餘額：${coins} 🧀</span></div>
               <button type="button" class="btn btn-soft btn-sm" data-action="close-modal" aria-label="關閉視窗">✖</button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body col" style="gap:10px;">
+              <div class="row" style="flex-wrap:wrap; gap:6px;">${tabBtns}</div>
               <div class="shop-grid">${cards}</div>
             </div>
           </div>
@@ -630,18 +727,38 @@
         </div>`;
     }
 
+    _renderSceneDecorMarkup(profile, sceneId) {
+      const decors = (profile && profile.inventory && profile.inventory.activeSceneDecors && profile.inventory.activeSceneDecors[sceneId]) || [];
+      if (decors.length === 0) return '';
+      const out = [];
+      if (decors.includes('decor_kitchen_curtain')) {
+        out.push('<div style="position:absolute; top:0; left:0; right:0; height:32px; background:repeating-linear-gradient(90deg, rgba(251,191,36,0.75) 0 18px, rgba(254,243,199,0.85) 18px 36px); border-bottom:3px solid #D97706; border-radius:0 0 14px 14px; pointer-events:none;"></div>');
+      }
+      if (decors.includes('decor_forest_campfire')) {
+        out.push('<div style="position:absolute; bottom:18px; right:26px; font-size:38px; pointer-events:none;" class="flame-dance" title="森林暖心營火">🔥</div>');
+      }
+      if (decors.includes('decor_classroom_bunting')) {
+        out.push('<div style="position:absolute; top:6px; left:18px; right:18px; text-align:center; font-size:22px; letter-spacing:8px; pointer-events:none;">🚩🎏🚩🎏🚩</div>');
+      }
+      if (decors.includes('decor_rooftop_telescope')) {
+        out.push('<div style="position:absolute; bottom:24px; right:24px; font-size:40px; pointer-events:none;" title="屋頂星際望遠鏡">🔭</div>');
+      }
+      return out.join('');
+    }
+
     _renderStickersModal(profile) {
       const Avatar = global.LangugooAvatar;
+      const Storage = global.LangugooStorage;
       const scene = Avatar.SCENE_CANVASES.find((s) => s.id === this.activeSceneId) || Avatar.SCENE_CANVASES[0];
       const placed = profile.inventory.scenes[scene.id] || [];
       const hasStar = (Number(profile.economy.dailyStars) || 0) >= 1;
+      const blindboxTickets = Storage.getConsumableCount ? Storage.getConsumableCount(profile, 'blindbox_ticket') : 0;
 
       const sceneTabs = Avatar.SCENE_CANVASES.map((sc) => `
         <button type="button" class="btn btn-sm ${sc.id === scene.id ? 'btn-sky' : 'btn-soft'}" data-action="switch-scene" data-id="${sc.id}" aria-label="切換至${sc.name}場景">
           ${sc.emoji} ${sc.name}
         </button>`).join('');
 
-      const Storage = global.LangugooStorage;
       const ownedMap = Storage.getStickerOwnedMap(profile);
       const placedMap = Storage.getStickerPlacedMap(profile);
       const stickerPalette = Avatar.STICKER_CATALOG.map((st) => {
@@ -666,9 +783,15 @@
       const placedMarkup = placed.map((item) => {
         const st = Avatar.STICKER_CATALOG.find((s) => s.id === item.stickerId);
         const stName = st ? st.name : '貼紙';
-        return `<span class="placed-sticker" role="button" tabindex="0" aria-label="移除已放置的${this.app.escapeHtml(stName)}貼紙" style="left:${item.x}%; top:${item.y}%; font-size:${Math.round(34 * (item.scale || 1))}px;"
-          title="點擊移除貼紙" data-action="remove-placed-sticker" data-uid="${this.app.escapeHtml(item.uid)}">${st ? st.emoji : '⭐'}</span>`;
+        return `<button type="button" class="placed-sticker" aria-label="移除已放置的${this.app.escapeHtml(stName)}貼紙" style="left:${item.x}%; top:${item.y}%; font-size:${Math.round(34 * (item.scale || 1))}px;"
+          title="點擊移除貼紙" data-action="remove-placed-sticker" data-uid="${this.app.escapeHtml(item.uid)}">${st ? st.emoji : '⭐'}</button>`;
       }).join('');
+
+      const openBoxBtn = hasStar
+        ? `<button type="button" class="btn btn-primary btn-sm" data-action="open-blind-box" aria-label="消耗 1 顆每日星星開啟貼紙盲盒">🎁 消耗 1 ⭐ 開貼紙盲盒</button>`
+        : blindboxTickets > 0
+        ? `<button type="button" class="btn btn-leaf btn-sm" data-action="open-blind-box-ticket" aria-label="消耗 1 張貼紙盲盒券開啟盲盒">🎟️ 用盲盒券開貼紙（剩 ${blindboxTickets} 張）</button>`
+        : `<button type="button" class="btn btn-primary btn-sm btn-insufficient" data-action="open-blind-box" aria-label="消耗 1 顆每日星星開啟貼紙盲盒">🎁 消耗 1 ⭐ 開盲盒（或去商店買盲盒券）</button>`;
 
       return `
         <div class="modal-backdrop">
@@ -677,17 +800,17 @@
               <div class="row">
                 <h3 style="margin:0;">🎨 每日星星貼紙盲盒 ＆ 4 大場景畫布</h3>
                 <span class="badge-tag blue">今日星星：${profile.economy.dailyStars} / 5 ⭐</span>
+                ${blindboxTickets > 0 ? `<span class="badge-tag purple">🎟️ 盲盒券：${blindboxTickets} 張</span>` : ''}
               </div>
               <button type="button" class="btn btn-soft btn-sm" data-action="close-modal" aria-label="關閉視窗">✖</button>
             </div>
             <div class="modal-body col">
               <div class="row-between" style="flex-wrap:wrap; gap:8px;">
                 <div class="row" style="flex-wrap:wrap;">${sceneTabs}</div>
-                <button type="button" class="btn btn-primary btn-sm ${hasStar ? '' : 'btn-insufficient'}" data-action="open-blind-box" aria-label="消耗 1 顆每日星星開啟貼紙盲盒">
-                  🎁 消耗 1 ⭐ 開貼紙盲盒
-                </button>
+                ${openBoxBtn}
               </div>
               <div class="scene-canvas-box" style="background:${scene.bg};" data-action="place-sticker-on-canvas">
+                ${this._renderSceneDecorMarkup(profile, scene.id)}
                 ${placedMarkup}
                 <div style="position:absolute; bottom:8px; left:12px; background:rgba(255,255,255,0.82); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:800; pointer-events:none;">
                   👆 選好下方已擁有的貼紙後，點擊畫布即可放置（點擊已放貼紙可移除）
@@ -912,7 +1035,7 @@
           <div class="col">
             <div class="row-between" style="flex-wrap:wrap; gap:8px;">
               <div>
-                <strong>總目標進度：${stats.totalWords} / ${stats.targetTotalWords} 字 (${stats.goalPercent}%)</strong>
+                <strong>可查詢字庫：${stats.visibleCount} 字（總收錄 ${stats.totalWords} / ${stats.targetTotalWords} 字，${stats.goalPercent}%）</strong>
                 <div class="muted" style="font-size:12px;">450分:${stats.byTier[450]} ｜ 600分:${stats.byTier[600]} ｜ 750分:${stats.byTier[750]} ｜ 850分:${stats.byTier[850]} ｜ 900+封存:${stats.byTier[900]}</div>
               </div>
               <div class="row" style="flex-wrap:wrap;">
@@ -1321,7 +1444,28 @@
         return true;
       }
 
+      if (action === 'pet-pip' && profile) {
+        const greetings = [
+          '嗨！我是 Pip，一起來收集起司金幣吧！🧀',
+          '吱吱！今天也一起練習英文單字嗎？✨',
+          '拍拍我～加油，你一定可以的！💪',
+          '我們去看看貼紙畫布或拼字樂園吧！🎨'
+        ];
+        this.pipWaveUntil = Date.now() + 2600;
+        this.pipGreetingText = greetings[Math.floor(Math.random() * greetings.length)];
+        Audio.audioSynth.playClick();
+        this.app.render();
+        return true;
+      }
+
+      if (action === 'shop-cat') {
+        this.shopCategory = el.dataset.cat || 'all';
+        this.app.render();
+        return true;
+      }
+
       if (action === 'buy-item' && profile) {
+        const Storage = global.LangugooStorage;
         const item = global.LangugooAvatar.SHOP_CATALOG.find((i) => i.id === el.dataset.id);
         if (!item) return true;
         const coins = Number(profile.economy.coins) || 0;
@@ -1330,11 +1474,37 @@
           this.app.showToast(`🧀 金幣不足！還差 ${item.price - coins} 枚，快去玩遊戲或單字卡賺起司吧！`);
           return true;
         }
-        profile.economy.coins = coins - item.price;
         if (item.slot === 'consumable') {
-          profile.inventory.makeoverTickets += 1;
-          this.app.showToast('🎟️ 購買成功！獲得「Pip 整容券」1 張！');
+          if (item.consumableKey) {
+            const addRes = Storage.addConsumable(profile, item.consumableKey, 1);
+            if (!addRes.ok) {
+              Audio.audioSynth.playWrong();
+              this.app.showToast(`⚠️ 「${item.name}」已達持有上限 (${addRes.max} 張)！`);
+              return true;
+            }
+            profile.economy.coins = coins - item.price;
+            this.app.showToast(`${item.emoji} 購買成功！獲得「${item.name}」（持有 ${addRes.count}/${addRes.max} 張）`);
+          } else {
+            profile.economy.coins = coins - item.price;
+            profile.inventory.makeoverTickets += 1;
+            this.app.showToast('🎟️ 購買成功！獲得「Pip 整容券」1 張！');
+          }
+        } else if (item.slot === 'buddy_gear') {
+          profile.economy.coins = coins - item.price;
+          if (!profile.inventory.ownedItems.includes(item.id)) profile.inventory.ownedItems.push(item.id);
+          if (!profile.appearance.buddyEquipped) profile.appearance.buddyEquipped = { leo: null, ollie: null, benny: null, bella: null };
+          profile.appearance.buddyEquipped[item.buddyId] = item.id;
+          this.app.showToast(`🐾 已為夥伴購買並配戴「${item.name}」！`);
+        } else if (item.slot === 'scene_decor') {
+          profile.economy.coins = coins - item.price;
+          if (!profile.inventory.ownedItems.includes(item.id)) profile.inventory.ownedItems.push(item.id);
+          if (!profile.inventory.activeSceneDecors) profile.inventory.activeSceneDecors = { kitchen: [], forest: [], classroom: [], rooftop: [] };
+          const arr = profile.inventory.activeSceneDecors[item.sceneId] || [];
+          if (!arr.includes(item.id)) arr.push(item.id);
+          profile.inventory.activeSceneDecors[item.sceneId] = arr;
+          this.app.showToast(`🖼️ 已購買並擺上「${item.name}」！快去貼紙場景看看！`);
         } else {
+          profile.economy.coins = coins - item.price;
           if (!profile.inventory.ownedItems.includes(item.id)) {
             profile.inventory.ownedItems.push(item.id);
           }
@@ -1366,7 +1536,12 @@
       if (action === 'equip-item' && profile) {
         const item = global.LangugooAvatar.SHOP_CATALOG.find((i) => i.id === el.dataset.id);
         if (item && profile.inventory.ownedItems.includes(item.id)) {
-          profile.appearance.equipped[item.slot] = item.id;
+          if (item.slot === 'buddy_gear') {
+            if (!profile.appearance.buddyEquipped) profile.appearance.buddyEquipped = { leo: null, ollie: null, benny: null, bella: null };
+            profile.appearance.buddyEquipped[item.buddyId] = item.id;
+          } else {
+            profile.appearance.equipped[item.slot] = item.id;
+          }
           Audio.audioSynth.playClick();
           this.app.storage.save();
           this.app.render();
@@ -1381,6 +1556,40 @@
         return true;
       }
 
+      if (action === 'unequip-buddy' && profile) {
+        if (profile.appearance.buddyEquipped) {
+          profile.appearance.buddyEquipped[el.dataset.buddy] = null;
+        }
+        Audio.audioSynth.playClick();
+        this.app.storage.save();
+        this.app.render();
+        return true;
+      }
+
+      if (action === 'toggle-scene-decor' && profile) {
+        const scId = el.dataset.scene;
+        const itemId = el.dataset.id;
+        const catalogItem = Avatar.SHOP_CATALOG.find((it) => it.id === itemId && it.slot === 'scene_decor');
+        const validScene = Avatar.STICKER_SCENES.some((sc) => sc.id === scId);
+        const owned = Array.isArray(profile.inventory.ownedItems) && profile.inventory.ownedItems.includes(itemId);
+        if (!catalogItem || !validScene || catalogItem.sceneId !== scId || !owned) {
+          this.app.showToast('請先在起司商店購買這個場景裝飾再裝備喔！');
+          return true;
+        }
+        if (!profile.inventory.activeSceneDecors) profile.inventory.activeSceneDecors = { kitchen: [], forest: [], classroom: [], rooftop: [] };
+        const arr = profile.inventory.activeSceneDecors[scId] || [];
+        if (arr.includes(itemId)) {
+          profile.inventory.activeSceneDecors[scId] = arr.filter((x) => x !== itemId);
+        } else {
+          arr.push(itemId);
+          profile.inventory.activeSceneDecors[scId] = arr;
+        }
+        Audio.audioSynth.playClick();
+        this.app.storage.save();
+        this.app.render();
+        return true;
+      }
+
       if (action === 'save-makeover' && profile && this.draftAppearance) {
         const isFree = !profile.hasCustomizedInitial;
         if (!isFree) {
@@ -1389,7 +1598,8 @@
         }
         profile.hasCustomizedInitial = true;
         const equippedBackup = profile.appearance.equipped;
-        profile.appearance = { ...this.draftAppearance, equipped: equippedBackup };
+        const buddyBackup = profile.appearance.buddyEquipped || { leo: null, ollie: null, benny: null, bella: null };
+        profile.appearance = { ...this.draftAppearance, equipped: equippedBackup, buddyEquipped: buddyBackup };
         this.draftAppearance = null;
         this.activeModal = null;
         Audio.audioSynth.playVictory();
@@ -1422,7 +1632,7 @@
       if (action === 'open-blind-box' && profile) {
         if ((Number(profile.economy.dailyStars) || 0) < 1) {
           Audio.audioSynth.playWrong();
-          this.app.showToast('⭐ 今日星星不足 1 顆，完成學習任務就能獲得星星開盲盒喔！');
+          this.app.showToast('⭐ 今日星星不足 1 顆，完成學習任務或到商店購買「貼紙盲盒券」吧！');
           return true;
         }
         profile.economy.dailyStars -= 1;
@@ -1434,6 +1644,25 @@
         Audio.audioSynth.playVictory();
         this.app.storage.save();
         this.app.showToast(`🎁 貼紙盲盒開出：${picked.emoji} ${picked.name}！`);
+        return true;
+      }
+
+      if (action === 'open-blind-box-ticket' && profile) {
+        const Storage = global.LangugooStorage;
+        const used = Storage.useConsumable(profile, 'blindbox_ticket');
+        if (!used.ok) {
+          Audio.audioSynth.playWrong();
+          this.app.showToast('🎟️ 沒有貼紙盲盒券了，可至起司商店用 80 金幣購買！');
+          return true;
+        }
+        profile.economy.blindBoxesOpened += 1;
+        const catalog = global.LangugooAvatar.STICKER_CATALOG;
+        const picked = catalog[Math.floor(Math.random() * catalog.length)];
+        profile.inventory.stickers.push(picked.id);
+        this.selectedStickerId = picked.id;
+        Audio.audioSynth.playVictory();
+        this.app.storage.save();
+        this.app.showToast(`🎟️ 用盲盒券開出：${picked.emoji} ${picked.name}！（剩 ${used.count} 張券）`);
         return true;
       }
 
