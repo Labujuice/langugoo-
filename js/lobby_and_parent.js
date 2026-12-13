@@ -634,7 +634,6 @@
       const Avatar = global.LangugooAvatar;
       const scene = Avatar.SCENE_CANVASES.find((s) => s.id === this.activeSceneId) || Avatar.SCENE_CANVASES[0];
       const placed = profile.inventory.scenes[scene.id] || [];
-      const ownedIds = profile.inventory.stickers;
       const hasStar = (Number(profile.economy.dailyStars) || 0) >= 1;
 
       const sceneTabs = Avatar.SCENE_CANVASES.map((sc) => `
@@ -642,20 +641,33 @@
           ${sc.emoji} ${sc.name}
         </button>`).join('');
 
+      const Storage = global.LangugooStorage;
+      const ownedMap = Storage.getStickerOwnedMap(profile);
+      const placedMap = Storage.getStickerPlacedMap(profile);
       const stickerPalette = Avatar.STICKER_CATALOG.map((st) => {
-        const count = ownedIds.filter((id) => id === st.id).length;
-        const selected = this.selectedStickerId === st.id;
+        const owned = ownedMap[st.id] || 0;
+        const placedCount = placedMap[st.id] || 0;
+        const avail = Math.max(0, owned - placedCount);
+        const selected = this.selectedStickerId === st.id && avail > 0;
+        const depleted = owned > 0 && avail <= 0;
+        const labelText = owned > 0 ? `可用 ${avail} / 共 ${owned}` : '0';
+        const ariaText = owned === 0
+          ? `選擇${st.name}貼紙，尚未擁有`
+          : depleted
+          ? `${st.name}貼紙已全部用完（可用 0 / 共 ${owned}）`
+          : `選擇${st.name}貼紙，可用 ${avail} 張，共持有 ${owned} 張`;
         return `
-          <button type="button" class="btn btn-sm ${selected ? 'btn-primary' : 'btn-soft'} ${count === 0 ? 'btn-insufficient' : ''}"
-            data-action="select-sticker" data-id="${st.id}" aria-label="選擇${st.name}貼紙，目前擁有 ${count} 個">
-            ${st.emoji} ${st.name} (${count})
+          <button type="button" class="btn btn-sm ${selected ? 'btn-primary' : 'btn-soft'} ${avail <= 0 ? 'btn-insufficient sticker-locked' : ''}"
+            data-action="select-sticker" data-id="${st.id}" aria-label="${this.app.escapeHtml(ariaText)}">
+            ${st.emoji} ${st.name}（${labelText}）
           </button>`;
       }).join('');
 
       const placedMarkup = placed.map((item) => {
         const st = Avatar.STICKER_CATALOG.find((s) => s.id === item.stickerId);
-        return `<span class="placed-sticker" style="left:${item.x}%; top:${item.y}%; font-size:${Math.round(34 * (item.scale || 1))}px;"
-          title="點擊移除貼紙" data-action="remove-placed-sticker" data-uid="${item.uid}">${st ? st.emoji : '⭐'}</span>`;
+        const stName = st ? st.name : '貼紙';
+        return `<span class="placed-sticker" role="button" tabindex="0" aria-label="移除已放置的${this.app.escapeHtml(stName)}貼紙" style="left:${item.x}%; top:${item.y}%; font-size:${Math.round(34 * (item.scale || 1))}px;"
+          title="點擊移除貼紙" data-action="remove-placed-sticker" data-uid="${this.app.escapeHtml(item.uid)}">${st ? st.emoji : '⭐'}</span>`;
       }).join('');
 
       return `
@@ -677,7 +689,7 @@
               </div>
               <div class="scene-canvas-box" style="background:${scene.bg};" data-action="place-sticker-on-canvas">
                 ${placedMarkup}
-                <div style="position:absolute; bottom:8px; left:12px; background:rgba(255,255,255,0.82); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:800;">
+                <div style="position:absolute; bottom:8px; left:12px; background:rgba(255,255,255,0.82); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:800; pointer-events:none;">
                   👆 選好下方已擁有的貼紙後，點擊畫布即可放置（點擊已放貼紙可移除）
                 </div>
               </div>
@@ -1233,6 +1245,8 @@
 
       if (action === 'select-family-profile') {
         const res = this.app.storage.setActiveProfile(el.dataset.id);
+        this.selectedStickerId = null;
+        this.activeSceneId = 'kitchen';
         this.app.currentView = 'lobby';
         if (res && res.profile && res.profile.streak.pendingFreezeGag) {
           this.activeModal = 'freeze_gag';
@@ -1244,6 +1258,8 @@
 
       if (action === 'switch-profile') {
         const res = this.app.storage.setActiveProfile(el.dataset.id);
+        this.selectedStickerId = null;
+        this.activeSceneId = 'kitchen';
         this.activeModal = (res && res.profile && res.profile.streak.pendingFreezeGag) ? 'freeze_gag' : null;
         if (this.activeModal === 'freeze_gag') Audio.audioSynth.playFreezeShiver();
         this.app.currentView = 'lobby';
@@ -1386,11 +1402,16 @@
       if (action === 'switch-scene') { this.activeSceneId = el.dataset.id; this.app.render(); return true; }
       if (action === 'select-sticker' && profile) {
         const stId = el.dataset.id;
-        const ownedCount = (profile.inventory.stickers || []).filter((id) => id === stId).length;
-        if (ownedCount === 0) {
+        const stats = global.LangugooStorage.getStickerAvailability(profile, stId);
+        if (stats.owned === 0) {
           const st = global.LangugooAvatar.STICKER_CATALOG.find((s) => s.id === stId);
           Audio.audioSynth.playWrong();
           this.app.showToast(`🎁 尚未擁有「${st ? st.name : '此貼紙'}」，先用每日星星開盲盒吧！`);
+          return true;
+        }
+        if (stats.available <= 0) {
+          Audio.audioSynth.playWrong();
+          this.app.showToast('這張貼紙已經用完了，把其他背景的取回來，或開盲盒抽新的！');
           return true;
         }
         this.selectedStickerId = stId;
@@ -1413,22 +1434,36 @@
         Audio.audioSynth.playVictory();
         this.app.storage.save();
         this.app.showToast(`🎁 貼紙盲盒開出：${picked.emoji} ${picked.name}！`);
-        this.app.render();
         return true;
       }
 
       if (action === 'place-sticker-on-canvas' && profile && event) {
-        if (!profile.inventory.stickers.includes(this.selectedStickerId)) {
+        const stats = global.LangugooStorage.getStickerAvailability(profile, this.selectedStickerId);
+        if (stats.owned <= 0) {
           Audio.audioSynth.playWrong();
           this.app.showToast('🎁 請先選擇一張已擁有的貼紙，或開盲盒獲得新貼紙！');
           return true;
         }
+        if (stats.available <= 0) {
+          Audio.audioSynth.playWrong();
+          this.app.showToast('這張貼紙已經用完了，把其他背景的取回來，或開盲盒抽新的！');
+          return true;
+        }
         const rect = el.getBoundingClientRect();
+        if (!rect || !(rect.width > 0) || !(rect.height > 0)) {
+          return true;
+        }
         const x = Math.max(8, Math.min(92, ((event.clientX - rect.left) / rect.width) * 100));
         const y = Math.max(10, Math.min(90, ((event.clientY - rect.top) / rect.height) * 100));
-        const list = profile.inventory.scenes[this.activeSceneId] || [];
-        list.push({ uid: `st_${Date.now()}`, stickerId: this.selectedStickerId, x: Math.round(x), y: Math.round(y), scale: 1 });
-        profile.inventory.scenes[this.activeSceneId] = list;
+        const res = global.LangugooStorage.placeStickerInScene(profile, this.activeSceneId, this.selectedStickerId, x, y, 1);
+        if (!res.ok) {
+          Audio.audioSynth.playWrong();
+          this.app.showToast('這張貼紙已經用完了，把其他背景的取回來，或開盲盒抽新的！');
+          return true;
+        }
+        if (res.available <= 0) {
+          this.selectedStickerId = null;
+        }
         Audio.audioSynth.playClick();
         this.app.storage.save();
         this.app.render();
@@ -1436,8 +1471,12 @@
       }
 
       if (action === 'remove-placed-sticker' && profile) {
-        const list = profile.inventory.scenes[this.activeSceneId] || [];
-        profile.inventory.scenes[this.activeSceneId] = list.filter((s) => s.uid !== el.dataset.uid);
+        const res = global.LangugooStorage.removeStickerFromScene(profile, this.activeSceneId, el.dataset.uid);
+        if (!res.ok) return true;
+        if (res.removed) {
+          this.selectedStickerId = res.removed.stickerId;
+        }
+        Audio.audioSynth.playClick();
         this.app.storage.save();
         this.app.render();
         return true;

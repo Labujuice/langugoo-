@@ -105,7 +105,13 @@
   function renderPipSVG(appearance = {}, options = {}) {
     const size = options.size || 200;
     const isFrozenGag = Boolean(options.isFrozenGag);
-    const animateClass = isFrozenGag ? 'pip-shiver' : options.idle ? 'pip-idle' : '';
+    const animateClass = isFrozenGag
+      ? 'pip-shiver'
+      : options.celebrate
+      ? 'pip-celebrate'
+      : options.idle
+      ? 'pip-idle'
+      : '';
 
     const palette = getFurPalette(appearance.furColor);
     const fur = isFrozenGag ? '#9ED8F5' : palette.hex;
@@ -121,11 +127,11 @@
       long: `<path d="M138 158 Q184 162 186 125 Q188 88 162 82 Q150 80 156 93" fill="none" stroke="#F497A9" stroke-width="7" stroke-linecap="round"/>`,
       curly: `<path d="M138 158 C170 164 176 136 160 128 C146 121 154 102 174 106 C188 109 186 86 170 84" fill="none" stroke="#F497A9" stroke-width="7" stroke-linecap="round"/>`
     };
-    const layer1Tail = `<g data-layer="1-tail">${tailMap[appearance.tailLength] || tailMap.medium}</g>`;
+    const layer1Tail = `<g class="pip-layer-tail" data-layer="1-tail">${tailMap[appearance.tailLength] || tailMap.medium}</g>`;
 
     // Layer 2: Body + Legs
     const layer2Body = `
-      <g data-layer="2-body">
+      <g class="pip-layer-body" data-layer="2-body">
         <ellipse cx="100" cy="144" rx="42" ry="36" fill="${fur}" stroke="${outline}" stroke-width="3.5"/>
         <ellipse cx="100" cy="148" rx="26" ry="25" fill="${belly}"/>
         <ellipse cx="78" cy="176" rx="14" ry="7" fill="#F497A9" stroke="${outline}" stroke-width="2.5"/>
@@ -153,11 +159,11 @@
         <path d="M60 130 Q100 118 140 130 L141 165 Q100 178 59 165 Z" fill="#FBBF24" stroke="${outline}" stroke-width="3"/>
         <polygon points="91,144 109,144 102,158" fill="#FEF08A" stroke="${outline}" stroke-width="2"/>`;
     }
-    const layer3Outfit = `<g data-layer="3-outfit">${outfitSvg}</g>`;
+    const layer3Outfit = `<g class="pip-layer-outfit" data-layer="3-outfit">${outfitSvg}</g>`;
 
     // Layer 4: Head + Big Round Mouse Ears
     const layer4Head = `
-      <g data-layer="4-head">
+      <g class="pip-layer-head" data-layer="4-head">
         <circle cx="60" cy="64" r="26" fill="${fur}" stroke="${outline}" stroke-width="3.5"/>
         <circle cx="60" cy="64" r="16" fill="${earInner}"/>
         <circle cx="140" cy="64" r="26" fill="${fur}" stroke="${outline}" stroke-width="3.5"/>
@@ -220,7 +226,8 @@
         <circle cx="79" cy="89" r="1.4" fill="#FFF"/>
         <circle cx="115" cy="89" r="1.4" fill="#FFF"/>`;
     }
-    const layer6Eyes = `<g data-layer="6-eyes">${eyeSvg}</g>`;
+    const eyeStyleClass = isFrozenGag ? 'frozen' : (appearance.eyeStyle || 'sparkle');
+    const layer6Eyes = `<g class="pip-layer-eyes pip-eyes-${eyeStyleClass}" data-layer="6-eyes">${eyeSvg}</g>`;
 
     // Layer 7: Whiskers + Nose (+ Frozen Snot Bubble!)
     let whiskSvg = '';
@@ -360,7 +367,7 @@
   function renderBuddySVG(buddyId = 'leo', size = 110) {
     const outline = '#4A3525';
     if (buddyId === 'ollie') {
-      return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="貓頭鷹 Ollie">
+      return `<svg class="buddy-idle" width="${size}" height="${size}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="貓頭鷹 Ollie">
         <ellipse cx="60" cy="70" rx="34" ry="38" fill="#8B5CF6" stroke="${outline}" stroke-width="3"/>
         <ellipse cx="60" cy="78" rx="22" ry="24" fill="#EDE9FE"/>
         <polygon points="32,36 44,24 48,40" fill="#7C3AED" stroke="${outline}" stroke-width="2.5"/>
@@ -374,7 +381,7 @@
       </svg>`;
     }
     if (buddyId === 'benny') {
-      return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="小熊 Benny">
+      return `<svg class="buddy-idle" width="${size}" height="${size}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="小熊 Benny">
         <circle cx="34" cy="34" r="14" fill="#B47B4E" stroke="${outline}" stroke-width="3"/>
         <circle cx="86" cy="34" r="14" fill="#B47B4E" stroke="${outline}" stroke-width="3"/>
         <ellipse cx="60" cy="84" rx="30" ry="26" fill="#B47B4E" stroke="${outline}" stroke-width="3"/>
@@ -386,7 +393,7 @@
       </svg>`;
     }
     if (buddyId === 'bella') {
-      return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="兔子 Bella">
+      return `<svg class="buddy-idle" width="${size}" height="${size}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="兔子 Bella">
         <ellipse cx="44" cy="28" rx="9" ry="22" transform="rotate(-10 44 28)" fill="#FFF" stroke="${outline}" stroke-width="3"/>
         <ellipse cx="76" cy="28" rx="9" ry="22" transform="rotate(10 76 28)" fill="#FFF" stroke="${outline}" stroke-width="3"/>
         <ellipse cx="44" cy="29" rx="4.5" ry="14" transform="rotate(-10 44 29)" fill="#F9A8D4"/>
@@ -399,7 +406,7 @@
       </svg>`;
     }
     // Leo (cat) default
-    return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="貓咪 Leo">
+    return `<svg class="buddy-idle" width="${size}" height="${size}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="貓咪 Leo">
       <polygon points="32,48 36,20 53,37" fill="#FB923C" stroke="${outline}" stroke-width="3"/>
       <polygon points="88,48 84,20 67,37" fill="#FB923C" stroke="${outline}" stroke-width="3"/>
       <ellipse cx="60" cy="86" rx="26" ry="24" fill="#FB923C" stroke="${outline}" stroke-width="3"/>

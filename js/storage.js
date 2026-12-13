@@ -343,7 +343,111 @@
       hydrated.screenTime.date = todayStr;
     }
 
+    reconcileStickerInventory(hydrated);
+
     return hydrated;
+  }
+
+  /**
+   * Shared-pool sticker inventory helpers.
+   * owned[stickerId] = total copies owned (counted from inventory.stickers array for backward compatibility).
+   * placed[stickerId] = total copies placed across all scenes.
+   * available = owned - placed.
+   */
+  function getStickerOwnedMap(profile) {
+    const map = {};
+    const list = (profile && profile.inventory && Array.isArray(profile.inventory.stickers))
+      ? profile.inventory.stickers
+      : [];
+    for (const id of list) {
+      if (typeof id !== 'string' || !id) continue;
+      map[id] = (map[id] || 0) + 1;
+    }
+    return map;
+  }
+
+  function getStickerPlacedMap(profile) {
+    const map = {};
+    const scenes = (profile && profile.inventory && isPlainObject(profile.inventory.scenes))
+      ? profile.inventory.scenes
+      : {};
+    for (const sceneKey of Object.keys(scenes)) {
+      const items = Array.isArray(scenes[sceneKey]) ? scenes[sceneKey] : [];
+      for (const item of items) {
+        if (!item || typeof item.stickerId !== 'string' || !item.stickerId) continue;
+        map[item.stickerId] = (map[item.stickerId] || 0) + 1;
+      }
+    }
+    return map;
+  }
+
+  function getStickerAvailability(profile, stickerId) {
+    if (!stickerId) return { owned: 0, placed: 0, available: 0 };
+    const ownedMap = getStickerOwnedMap(profile);
+    const placedMap = getStickerPlacedMap(profile);
+    const owned = ownedMap[stickerId] || 0;
+    const placed = placedMap[stickerId] || 0;
+    return { owned, placed, available: Math.max(0, owned - placed) };
+  }
+
+  /**
+   * Grandfather migration: if legacy saves already placed more stickers than owned,
+   * top up inventory.stickers so placed layouts are never stripped.
+   */
+  function reconcileStickerInventory(profile) {
+    if (!isPlainObject(profile)) return profile;
+    if (!isPlainObject(profile.inventory)) {
+      profile.inventory = { ownedItems: [], makeoverTickets: 0, stickers: [], scenes: {} };
+    }
+    if (!Array.isArray(profile.inventory.stickers)) {
+      profile.inventory.stickers = [];
+    }
+    if (!isPlainObject(profile.inventory.scenes)) {
+      profile.inventory.scenes = { kitchen: [], forest: [], classroom: [], rooftop: [] };
+    }
+    const ownedMap = getStickerOwnedMap(profile);
+    const placedMap = getStickerPlacedMap(profile);
+    for (const [stickerId, placedCount] of Object.entries(placedMap)) {
+      const ownedCount = ownedMap[stickerId] || 0;
+      const deficit = placedCount - ownedCount;
+      for (let i = 0; i < deficit; i++) {
+        profile.inventory.stickers.push(stickerId);
+      }
+    }
+    return profile;
+  }
+
+  function placeStickerInScene(profile, sceneId, stickerId, x, y, scale = 1) {
+    const stats = getStickerAvailability(profile, stickerId);
+    if (stats.owned <= 0) return { ok: false, reason: 'not_owned', ...stats };
+    if (stats.available <= 0) return { ok: false, reason: 'depleted', ...stats };
+    if (!Number.isFinite(Number(x)) || !Number.isFinite(Number(y))) {
+      return { ok: false, reason: 'invalid_coords', ...stats };
+    }
+    const safeScale = Number.isFinite(Number(scale)) && Number(scale) > 0 ? Number(scale) : 1;
+    if (!isPlainObject(profile.inventory.scenes)) {
+      profile.inventory.scenes = { kitchen: [], forest: [], classroom: [], rooftop: [] };
+    }
+    const list = Array.isArray(profile.inventory.scenes[sceneId]) ? profile.inventory.scenes[sceneId] : [];
+    const entry = {
+      uid: `st_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      stickerId,
+      x: Math.round(Math.max(8, Math.min(92, Number(x)))),
+      y: Math.round(Math.max(10, Math.min(90, Number(y)))),
+      scale: safeScale
+    };
+    list.push(entry);
+    profile.inventory.scenes[sceneId] = list;
+    return { ok: true, entry, ...getStickerAvailability(profile, stickerId) };
+  }
+
+  function removeStickerFromScene(profile, sceneId, uid) {
+    if (!profile || !profile.inventory || !isPlainObject(profile.inventory.scenes)) return { ok: false };
+    const list = Array.isArray(profile.inventory.scenes[sceneId]) ? profile.inventory.scenes[sceneId] : [];
+    const target = list.find((s) => s.uid === uid);
+    if (!target) return { ok: false };
+    profile.inventory.scenes[sceneId] = list.filter((s) => s.uid !== uid);
+    return { ok: true, removed: target, ...getStickerAvailability(profile, target.stickerId) };
   }
 
   /**
@@ -1137,6 +1241,12 @@
     getMasteryBreakdown,
     getUnlockedTensesForProfile,
     getScreenTimeStatus,
+    getStickerOwnedMap,
+    getStickerPlacedMap,
+    getStickerAvailability,
+    reconcileStickerInventory,
+    placeStickerInScene,
+    removeStickerFromScene,
     ensureAnalytics,
     recordAnalyticsEvent,
     getWeeklyAnalyticsSummary,
