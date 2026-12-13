@@ -1,6 +1,6 @@
 # Langugoo — Play, Collect, Master English! 🐭🧀
 
-> **版本里程碑**：`v0.8.0`（Milestone 3 Batch 1 — 詞彙量 1,000 / 7,000 達標；承 Milestone 2.5 `v0.7.0` QA 修復與專家評鑑升級）
+> **版本里程碑**：`v0.8.1`（修正每日螢幕時間上限鎖定與計時準確度；承 Milestone 3 Batch 1 `v0.8.0` 詞彙量 1,000 / 7,000 達標）
 > **目標受眾**：6–12 歲國小學童與家長（支援 `junior` 6–8 歲 ／ `senior` 9–12 歲雙齡層模式）
 > **核心定位**：零後端純前端 SPA、離線優先（Offline-First）、桌機 1280×720 無捲軸自適應舞台 ＋ `<700px` 手機直式排版、永續本地端記憶與 IndexedDB 詞彙資料庫
 

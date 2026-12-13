@@ -507,7 +507,7 @@
           <header class="top-bar">
             <div class="row">
               <strong style="font-size:22px;">🐭 Langugoo</strong>
-              <span class="badge-tag blue">v0.8</span>
+              <span class="badge-tag blue">v0.8.1</span>
               <span class="badge-tag">Play, Collect, Master English!</span>
             </div>
             <button type="button" class="btn btn-soft btn-sm" data-action="toggle-bgm" aria-label="開啟或靜音背景音樂">${gs.bgmEnabled ? '🎵 BGM 開' : '🔇 BGM 關'}</button>
@@ -521,7 +521,7 @@
             <div class="brand-chip-avatar">${miniPip}</div>
             <div>
               <div style="font-weight:900; font-size:15px;">${this.escapeHtml(profile.name)} ▾</div>
-              <div style="font-size:11px; color:#785D46;">Langugoo v0.8</div>
+              <div style="font-size:11px; color:#785D46;">Langugoo v0.8.1</div>
             </div>
           </button>
 
