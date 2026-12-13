@@ -591,6 +591,13 @@
       this._screenLockShown = screenLocked;
       if (!screenLocked) this.screenLockGate = null;
 
+      const viewKey = this.currentView === 'stage1'
+        ? `stage1:${this.stage1.mode}`
+        : this.currentView;
+      const prevMain = stage.querySelector('.stage-main');
+      const preserveScrollTop = (prevMain && this._lastRenderedViewKey === viewKey) ? prevMain.scrollTop : 0;
+      this._lastRenderedViewKey = viewKey;
+
       stage.innerHTML = `
         ${this.renderHeader(profile)}
         <main class="stage-main">${mainHtml}</main>
@@ -602,6 +609,11 @@
         ${screenLocked ? this._renderScreenLockOverlay() : ''}
         ${this.toastMessage ? `<div class="toast-banner">${this.escapeHtml(this.toastMessage)}</div>` : ''}
       `;
+
+      if (preserveScrollTop > 0) {
+        const nextMain = stage.querySelector('.stage-main');
+        if (nextMain) nextMain.scrollTop = preserveScrollTop;
+      }
 
       if (activeController && typeof activeController.afterRender === 'function') {
         activeController.afterRender();

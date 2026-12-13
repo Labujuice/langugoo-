@@ -841,6 +841,72 @@ async function runTests() {
     console.log('  ✅ 13. Screen-time status / bonus helper passed');
   }
 
+  // 14. Sticker shared-pool inventory (owned, cross-scene placed, depleted lock, refund, grandfather migration)
+  {
+    const p = Storage.createDefaultProfile({ name: 'StickerKid' });
+    p.inventory.stickers = ['stk_cheese'];
+    let av = Storage.getStickerAvailability(p, 'stk_cheese');
+    assert.equal(av.owned, 1);
+    assert.equal(av.placed, 0);
+    assert.equal(av.available, 1);
+
+    const place1 = Storage.placeStickerInScene(p, 'kitchen', 'stk_cheese', 30, 40, 1);
+    assert.equal(place1.ok, true);
+    assert.equal(place1.available, 0);
+
+    // Attempting to place again in another scene must fail (shared pool)
+    const place2 = Storage.placeStickerInScene(p, 'forest', 'stk_cheese', 50, 50, 1);
+    assert.equal(place2.ok, false);
+    assert.equal(place2.reason, 'depleted');
+    assert.equal(p.inventory.scenes.forest.length, 0);
+
+    // Removing from kitchen refunds +1 to shared pool
+    const rem = Storage.removeStickerFromScene(p, 'kitchen', place1.entry.uid);
+    assert.equal(rem.ok, true);
+    assert.equal(rem.available, 1);
+
+    // Now placing in forest succeeds
+    const place3 = Storage.placeStickerInScene(p, 'forest', 'stk_cheese', 50, 50, 1);
+    assert.equal(place3.ok, true);
+    assert.equal(place3.available, 0);
+
+    // Grandfather migration: legacy save with more placed than owned tops up owned
+    const legacy = {
+      name: 'LegacyStickerKid',
+      inventory: {
+        stickers: ['stk_cheese'],
+        scenes: {
+          kitchen: [
+            { uid: 'u1', stickerId: 'stk_cheese', x: 20, y: 20, scale: 1 },
+            { uid: 'u2', stickerId: 'stk_cheese', x: 40, y: 20, scale: 1 }
+          ],
+          forest: [
+            { uid: 'u3', stickerId: 'stk_cheese', x: 50, y: 50, scale: 1 }
+          ],
+          classroom: [],
+          rooftop: []
+        }
+      }
+    };
+    const migrated = Storage.migrateProfileToV6(legacy);
+    const migAv = Storage.getStickerAvailability(migrated, 'stk_cheese');
+    assert.equal(migAv.owned, 3);
+    assert.equal(migAv.placed, 3);
+    assert.equal(migAv.available, 0);
+    console.log('  ✅ 14. Sticker shared-pool inventory & grandfather migration passed');
+  }
+
+  // 15. Pip SVG layered animation hooks (breathing, blink, tail wag)
+  {
+    const svg = Avatar.renderPipSVG({}, { idle: true });
+    assert.ok(svg.includes('class="pip-layer-tail"'), 'Missing pip-layer-tail');
+    assert.ok(svg.includes('class="pip-layer-body"'), 'Missing pip-layer-body');
+    assert.ok(svg.includes('class="pip-layer-outfit"'), 'Missing pip-layer-outfit');
+    assert.ok(svg.includes('class="pip-layer-head"'), 'Missing pip-layer-head');
+    assert.ok(svg.includes('class="pip-layer-eyes"'), 'Missing pip-layer-eyes');
+    console.log('  ✅ 15. Pip SVG layered animation hooks passed');
+  }
+
   console.log('\n🎉 All v0.8 unit tests passed!');
 }
 

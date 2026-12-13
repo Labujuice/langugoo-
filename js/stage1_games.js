@@ -444,25 +444,9 @@
 
       const w = s.words[s.index];
       const sceneSvg = global.LangugooSceneIllustrator.renderWordScene(w, profile.appearance, { width: 260, height: 164 });
-      const targetLetters = w.word.toLowerCase().split('');
-      const slots = targetLetters.map((ch, idx) => {
-        const picked = s.input[idx];
-        const displayCh = s.revealed ? ch : (picked ? picked.ch : '');
-        const borderCol = s.revealed ? '#F43F5E' : '#F59E0B';
-        const bgCol = s.revealed ? '#FFF1F2' : '#FFFFFF';
-        const clickable = !s.locked && !s.revealed && picked;
-        const slotAria = displayCh
-          ? `第 ${idx + 1} 格已填字母 ${escapeHtml(displayCh)}${clickable ? '，點擊移除' : ''}`
-          : `第 ${idx + 1} 個空白拼字格`;
-        return `<button type="button" class="btn btn-soft" style="min-width:42px; height:48px; padding:0 8px; border-bottom:4px solid ${borderCol}; background:${bgCol}; border-radius:10px; font-size:24px; font-weight:900; color:#3B2818; box-shadow:none;" ${clickable ? `data-action="s1-unpick-slot" data-idx="${idx}"` : 'disabled'} aria-label="${slotAria}">${escapeHtml(displayCh)}</button>`;
-      }).join('');
-
-      const tileBtns = s.tiles.map((t) => `
-        <button type="button" class="btn ${t.used ? 'btn-soft' : 'btn-sky'}" style="min-width:48px; height:48px; font-size:22px; text-transform:none; opacity:${t.used ? 0.35 : 1};"
-          ${t.used || s.locked ? 'disabled' : ''} data-action="s1-pick-letter" data-uid="${escapeHtml(t.uid)}" aria-label="選擇字母 ${escapeHtml(t.ch)}">
-          ${escapeHtml(t.ch)}
-        </button>`).join('');
-
+      const slots = this._renderSpellingSlotsHtml(s, w);
+      const tileBtns = this._renderSpellingTilesHtml(s);
+      const feedbackHtml = this._renderSpellingFeedbackHtml(s);
       const remainTries = Math.max(0, 3 - s.mistakes);
 
       return `
@@ -481,13 +465,13 @@
                   <button type="button" class="btn btn-sky btn-sm" data-action="s1-speak-slow" data-word="${escapeHtml(w.word)}" aria-label="Phonics 慢速拼讀單字 ${escapeHtml(w.word)}">🐢 Phonics 慢速</button>
                 </div>
                 <div class="muted" style="font-size:14px;">提示：${escapeHtml(w.meaningZh)}（${escapeHtml(w.pos)}，${w.word.length} 個小寫字母）</div>
-                <div class="row" style="gap:6px; flex-wrap:wrap; margin-top:4px;">${slots}</div>
+                <div id="spelling-slots" class="row" style="gap:6px; flex-wrap:wrap; margin-top:4px;">${slots}</div>
               </div>
             </div>
 
-            <div class="row" style="flex-wrap:wrap; justify-content:center; gap:8px;">${tileBtns}</div>
+            <div id="spelling-tiles" class="row" style="flex-wrap:wrap; justify-content:center; gap:8px;">${tileBtns}</div>
 
-            ${s.feedback ? `<div class="speech-bubble" style="border-color:${s.feedback.ok ? '#22C55E' : '#F43F5E'};">${escapeHtml(s.feedback.msg)}</div>` : ''}
+            <div id="spelling-feedback-wrap">${feedbackHtml}</div>
 
             <div class="row" style="flex-wrap:wrap; justify-content:center;">
               <button type="button" class="btn btn-soft" data-action="s1-clear-letters" ${s.locked ? 'disabled' : ''} aria-label="清除已選字母重拼">🧹 清除重拼</button>
@@ -495,6 +479,54 @@
             </div>
           </div>
         </div>`;
+    }
+
+    _renderSpellingSlotsHtml(s, w) {
+      const targetLetters = w.word.toLowerCase().split('');
+      return targetLetters.map((ch, idx) => {
+        const picked = s.input[idx];
+        const displayCh = s.revealed ? ch : (picked ? picked.ch : '');
+        const borderCol = s.revealed ? '#F43F5E' : '#F59E0B';
+        const bgCol = s.revealed ? '#FFF1F2' : '#FFFFFF';
+        const clickable = !s.locked && !s.revealed && picked;
+        const slotAria = displayCh
+          ? `第 ${idx + 1} 格已填字母 ${escapeHtml(displayCh)}${clickable ? '，點擊移除' : ''}`
+          : `第 ${idx + 1} 個空白拼字格`;
+        return `<button type="button" class="btn btn-soft" style="min-width:42px; height:48px; padding:0 8px; border-bottom:4px solid ${borderCol}; background:${bgCol}; border-radius:10px; font-size:24px; font-weight:900; color:#3B2818; box-shadow:none;" ${clickable ? `data-action="s1-unpick-slot" data-idx="${idx}"` : 'disabled'} aria-label="${slotAria}">${escapeHtml(displayCh)}</button>`;
+      }).join('');
+    }
+
+    _renderSpellingTilesHtml(s) {
+      return s.tiles.map((t) => `
+        <button type="button" class="btn ${t.used ? 'btn-soft' : 'btn-sky'}" style="min-width:48px; height:48px; font-size:22px; text-transform:none; opacity:${t.used ? 0.35 : 1};"
+          ${t.used || s.locked ? 'disabled' : ''} data-action="s1-pick-letter" data-uid="${escapeHtml(t.uid)}" aria-label="選擇字母 ${escapeHtml(t.ch)}">
+          ${escapeHtml(t.ch)}
+        </button>`).join('');
+    }
+
+    _renderSpellingFeedbackHtml(s) {
+      return s.feedback
+        ? `<div class="speech-bubble" style="border-color:${s.feedback.ok ? '#22C55E' : '#F43F5E'};">${escapeHtml(s.feedback.msg)}</div>`
+        : '';
+    }
+
+    _updateSpellingBoardDom() {
+      if (typeof document === 'undefined' || !this.session || this.mode !== 'spelling') {
+        this.app.render();
+        return;
+      }
+      const s = this.session;
+      const w = s.words[s.index];
+      const slotsEl = document.getElementById('spelling-slots');
+      const tilesEl = document.getElementById('spelling-tiles');
+      if (!w || !slotsEl || !tilesEl) {
+        this.app.render();
+        return;
+      }
+      slotsEl.innerHTML = this._renderSpellingSlotsHtml(s, w);
+      tilesEl.innerHTML = this._renderSpellingTilesHtml(s);
+      const fbWrap = document.getElementById('spelling-feedback-wrap');
+      if (fbWrap) fbWrap.innerHTML = this._renderSpellingFeedbackHtml(s);
     }
 
     _advanceSpellingAfterDelay(delayMs) {
@@ -905,6 +937,57 @@
       this._bindTracingPointerEvents(canvas, item.text);
     }
 
+    _computeTracingMetrics(ctx, text, width, height) {
+      const fontFamily = '"Andika", "Century Gothic", "Comic Sans MS", "Quicksand", "Nunito", "PingFang TC", Arial, sans-serif';
+      const fontWeight = '800';
+      const baselineY = Math.round(height * 0.74); // e.g., 185px on 250px canvas
+      const desiredCapHeight = Math.round(height * 0.56); // e.g., 140px on 250px canvas
+      const probeSize = 100;
+
+      ctx.save();
+      ctx.textBaseline = 'alphabetic';
+      ctx.font = `${fontWeight} ${probeSize}px ${fontFamily}`;
+
+      const probeCap = ctx.measureText('H');
+      const capAscentRatio = (probeCap.actualBoundingBoxAscent && probeCap.actualBoundingBoxAscent > 0)
+        ? probeCap.actualBoundingBoxAscent / probeSize
+        : 0.72;
+
+      let fontSize = desiredCapHeight / capAscentRatio;
+      // Fit long words comfortably within horizontal margins
+      const maxTextWidth = Math.max(80, width - 64);
+      const probeTextWidth = ctx.measureText(text).width || 1;
+      const estimatedWidth = probeTextWidth * (fontSize / probeSize);
+      if (estimatedWidth > maxTextWidth) {
+        fontSize = fontSize * (maxTextWidth / estimatedWidth);
+      }
+      fontSize = Math.max(48, Math.round(fontSize));
+
+      // Re-measure at final fontSize for pixel-accurate four-line grid anchors
+      ctx.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
+      const capMetrics = ctx.measureText('H');
+      const xMetrics = ctx.measureText('x');
+      const descMetrics = ctx.measureText('g');
+
+      const capAscent = capMetrics.actualBoundingBoxAscent || fontSize * 0.72;
+      const xAscent = xMetrics.actualBoundingBoxAscent || fontSize * 0.52;
+      const descDescent = descMetrics.actualBoundingBoxDescent || fontSize * 0.22;
+
+      const ascenderY = Math.max(12, Math.round(baselineY - capAscent));
+      const xHeightY = Math.round(baselineY - xAscent);
+      const descenderY = Math.min(height - 10, Math.round(baselineY + Math.max(descDescent, height * 0.14)));
+      ctx.restore();
+
+      return {
+        font: `${fontWeight} ${fontSize}px ${fontFamily}`,
+        fontSize,
+        ascenderY,
+        xHeightY,
+        baselineY,
+        descenderY
+      };
+    }
+
     _buildTracingGuidePoints(text, width, height) {
       if (typeof document === 'undefined') return [];
       const off = document.createElement('canvas');
@@ -913,12 +996,12 @@
       const octx = off.getContext('2d');
       if (!octx) return [];
 
-      const fontSize = text.length === 1 ? 176 : text.length === 2 ? 146 : text.length === 3 ? 122 : 100;
-      octx.font = `900 ${fontSize}px Nunito, "PingFang TC", Arial, sans-serif`;
+      const m = this._computeTracingMetrics(octx, text, width, height);
+      octx.font = m.font;
       octx.textAlign = 'center';
-      octx.textBaseline = 'middle';
+      octx.textBaseline = 'alphabetic';
       octx.fillStyle = '#000000';
-      octx.fillText(text, width / 2, height / 2 + 4);
+      octx.fillText(text, width / 2, m.baselineY);
 
       const img = octx.getImageData(0, 0, width, height).data;
       const pts = [];
@@ -938,43 +1021,58 @@
       if (!ctx) return;
       const w = canvas.width;
       const h = canvas.height;
+      const m = this._computeTracingMetrics(ctx, text, w, h);
 
       ctx.clearRect(0, 0, w, h);
 
-      // Background writing paper guide lines
+      // Background writing paper
       ctx.fillStyle = '#FFFDF9';
       ctx.fillRect(0, 0, w, h);
 
+      // Four-line three-space English handwriting guide grid (四線三格)
       ctx.save();
-      ctx.strokeStyle = '#E2E8F0';
-      ctx.lineWidth = 2;
+      const padX = 20;
+      // Top ascender line & bottom descender line (solid subtle)
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 1.5;
       ctx.setLineDash([]);
-      [42, h - 42].forEach((lineY) => {
+      [m.ascenderY, m.descenderY].forEach((lineY) => {
         ctx.beginPath();
-        ctx.moveTo(20, lineY);
-        ctx.lineTo(w - 20, lineY);
+        ctx.moveTo(padX, lineY + 0.5);
+        ctx.lineTo(w - padX, lineY + 0.5);
         ctx.stroke();
       });
-      ctx.strokeStyle = '#CBD5E1';
+
+      // Mid x-height line (dashed)
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 1.5;
       ctx.setLineDash([8, 6]);
       ctx.beginPath();
-      ctx.moveTo(20, h / 2);
-      ctx.lineTo(w - 20, h / 2);
+      ctx.moveTo(padX, m.xHeightY + 0.5);
+      ctx.lineTo(w - padX, m.xHeightY + 0.5);
+      ctx.stroke();
+
+      // Baseline (solid bold anchor)
+      ctx.strokeStyle = '#64748B';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(padX, m.baselineY + 0.5);
+      ctx.lineTo(w - padX, m.baselineY + 0.5);
       ctx.stroke();
       ctx.restore();
 
-      // Dotted guide letter/word layer
-      const fontSize = text.length === 1 ? 176 : text.length === 2 ? 146 : text.length === 3 ? 122 : 100;
+      // Dotted guide letter/word layer aligned to baseline
       ctx.save();
-      ctx.font = `900 ${fontSize}px Nunito, "PingFang TC", Arial, sans-serif`;
+      ctx.font = m.font;
       ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
+      ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
-      ctx.fillText(text, w / 2, h / 2 + 4);
+      ctx.fillText(text, w / 2, m.baselineY);
       ctx.lineWidth = 3;
       ctx.strokeStyle = '#64748B';
       ctx.setLineDash([7, 7]);
-      ctx.strokeText(text, w / 2, h / 2 + 4);
+      ctx.strokeText(text, w / 2, m.baselineY);
       ctx.restore();
 
       // Ink layer from userStrokes
@@ -1661,7 +1759,7 @@
           tile.used = true;
           this.session.input.push(tile);
           global.LangugooAudio.audioSynth.playClick();
-          this.app.render();
+          this._updateSpellingBoardDom();
         }
         return true;
       }
@@ -1672,7 +1770,7 @@
         if (removed) {
           removed.used = false;
           global.LangugooAudio.audioSynth.playClick();
-          this.app.render();
+          this._updateSpellingBoardDom();
         }
         return true;
       }
@@ -1681,7 +1779,7 @@
         this.session.tiles.forEach((t) => { t.used = false; });
         this.session.input = [];
         this.session.feedback = null;
-        this.app.render();
+        this._updateSpellingBoardDom();
         return true;
       }
 
@@ -1689,7 +1787,7 @@
         const target = this.session.words[this.session.index];
         if (this.session.input.length < target.word.length) {
           this.session.feedback = { ok: false, msg: `請先放滿 ${target.word.length} 個字母積木再送出喔！` };
-          this.app.render();
+          this._updateSpellingBoardDom();
           return true;
         }
 

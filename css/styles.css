@@ -532,6 +532,29 @@ html, body {
   50% { transform: translateY(-5px); }
 }
 
+@keyframes pipBreathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.028); }
+}
+
+@keyframes pipBlink {
+  0%, 44%, 48%, 92%, 96%, 100% { transform: scaleY(1); }
+  46%, 94% { transform: scaleY(0.1); }
+}
+
+@keyframes pipTailWag {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(5deg); }
+  70% { transform: rotate(-4deg); }
+}
+
+@keyframes pipCelebrate {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-18px) scale(1.06); }
+  55% { transform: translateY(-4px) scale(0.98); }
+  78% { transform: translateY(-10px) scale(1.03); }
+}
+
 @keyframes pipShiver {
   0%, 100% { transform: translate(0, 0) rotate(0deg); }
   20% { transform: translate(-4px, 1px) rotate(-2.5deg); }
@@ -546,8 +569,48 @@ html, body {
 }
 
 .pip-idle { animation: pipIdle 2.8s ease-in-out infinite; }
+.pip-idle .pip-layer-body,
+.pip-idle .pip-layer-outfit {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: pipBreathe 2.4s ease-in-out infinite;
+}
+.pip-idle .pip-layer-eyes {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: pipBlink 7.6s ease-in-out infinite;
+}
+.pip-idle .pip-layer-tail {
+  transform-origin: 138px 158px;
+  animation: pipTailWag 3.2s ease-in-out infinite;
+}
+.pip-celebrate { animation: pipCelebrate 0.65s ease-out; }
 .pip-shiver { animation: pipShiver 0.24s linear infinite; }
+.buddy-idle {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: pipBreathe 2.6s ease-in-out infinite;
+}
 .flame-dance { display: inline-block; animation: flameDance 0.9s ease-in-out infinite; }
+
+.sticker-locked {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pip-idle,
+  .pip-idle .pip-layer-body,
+  .pip-idle .pip-layer-outfit,
+  .pip-idle .pip-layer-eyes,
+  .pip-idle .pip-layer-tail,
+  .pip-celebrate,
+  .pip-shiver,
+  .buddy-idle,
+  .flame-dance {
+    animation: none !important;
+  }
+}
 
 /* Helpers */
 .row { display: flex; align-items: center; gap: 10px; }
