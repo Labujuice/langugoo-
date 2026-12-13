@@ -145,14 +145,14 @@
     const outline = '#4A3525';
     const eq = appearance.equipped || {};
 
-    // Layer 1: Tail
+    // Layer 1: Tail (local pivot at 138, 158)
     const tailMap = {
-      short: `<path d="M138 156 Q165 148 164 130" fill="none" stroke="#F497A9" stroke-width="7" stroke-linecap="round"/>`,
-      medium: `<path d="M138 158 Q174 155 178 122 Q180 105 168 102" fill="none" stroke="#F497A9" stroke-width="7" stroke-linecap="round"/>`,
-      long: `<path d="M138 158 Q184 162 186 125 Q188 88 162 82 Q150 80 156 93" fill="none" stroke="#F497A9" stroke-width="7" stroke-linecap="round"/>`,
-      curly: `<path d="M138 158 C170 164 176 136 160 128 C146 121 154 102 174 106 C188 109 186 86 170 84" fill="none" stroke="#F497A9" stroke-width="7" stroke-linecap="round"/>`
+      short: `<path d="M0 -2 Q27 -10 26 -28" fill="none" stroke="#F497A9" stroke-width="7" stroke-linecap="round"/>`,
+      medium: `<path d="M0 0 Q36 -3 40 -36 Q42 -53 30 -56" fill="none" stroke="#F497A9" stroke-width="7" stroke-linecap="round"/>`,
+      long: `<path d="M0 0 Q46 4 48 -33 Q50 -70 24 -76 Q12 -78 18 -65" fill="none" stroke="#F497A9" stroke-width="7" stroke-linecap="round"/>`,
+      curly: `<path d="M0 0 C32 6 38 -22 22 -30 C8 -37 16 -56 36 -52 C50 -49 48 -72 32 -74" fill="none" stroke="#F497A9" stroke-width="7" stroke-linecap="round"/>`
     };
-    const layer1Tail = `<g class="pip-layer-tail" data-layer="1-tail">${tailMap[appearance.tailLength] || tailMap.medium}</g>`;
+    const layer1Tail = `<g transform="translate(138, 158)"><g class="pip-layer-tail" data-layer="1-tail">${tailMap[appearance.tailLength] || tailMap.medium}</g></g>`;
 
     // Layer 2: Body + Legs
     const layer2Body = `
@@ -192,18 +192,24 @@
     }
     const layer3Outfit = `<g class="pip-layer-outfit" data-layer="3-outfit">${outfitSvg}</g>`;
 
-    // Layer 4: Head + Big Round Mouse Ears (with independent ear-twitch groups)
+    // Layer 4: Head + Big Round Mouse Ears (local pivots so CSS rotation stays anchored across engines)
     const layer4Head = `
-      <g class="pip-layer-head" data-layer="4-head">
-        <g class="pip-layer-ear-l">
-          <circle cx="60" cy="64" r="26" fill="${fur}" stroke="${outline}" stroke-width="3.5"/>
-          <circle cx="60" cy="64" r="16" fill="${earInner}"/>
+      <g transform="translate(100, 124)">
+        <g class="pip-layer-head" data-layer="4-head">
+          <g transform="translate(-24, -44)">
+            <g class="pip-layer-ear-l">
+              <circle cx="-16" cy="-16" r="26" fill="${fur}" stroke="${outline}" stroke-width="3.5"/>
+              <circle cx="-16" cy="-16" r="16" fill="${earInner}"/>
+            </g>
+          </g>
+          <g transform="translate(24, -44)">
+            <g class="pip-layer-ear-r">
+              <circle cx="16" cy="-16" r="26" fill="${fur}" stroke="${outline}" stroke-width="3.5"/>
+              <circle cx="16" cy="-16" r="16" fill="${earInner}"/>
+            </g>
+          </g>
+          <ellipse cx="0" cy="-32" rx="45" ry="37" fill="${fur}" stroke="${outline}" stroke-width="3.5"/>
         </g>
-        <g class="pip-layer-ear-r">
-          <circle cx="140" cy="64" r="26" fill="${fur}" stroke="${outline}" stroke-width="3.5"/>
-          <circle cx="140" cy="64" r="16" fill="${earInner}"/>
-        </g>
-        <ellipse cx="100" cy="92" rx="45" ry="37" fill="${fur}" stroke="${outline}" stroke-width="3.5"/>
       </g>`;
 
     // Layer 5: Cheeks
@@ -361,7 +367,11 @@
 
     const pawsSvg = `
       <ellipse class="pip-layer-paw-l" cx="64" cy="142" rx="10" ry="7" transform="rotate(-20 64 142)" fill="${fur}" stroke="${outline}" stroke-width="2.5"/>
-      <ellipse class="pip-layer-paw-r" cx="136" cy="142" rx="10" ry="7" transform="rotate(20 136 142)" fill="${fur}" stroke="${outline}" stroke-width="2.5"/>`;
+      <g transform="translate(130, 142)">
+        <g class="pip-layer-paw-r">
+          <ellipse cx="6" cy="0" rx="10" ry="7" transform="rotate(20 6 0)" fill="${fur}" stroke="${outline}" stroke-width="2.5"/>
+        </g>
+      </g>`;
 
     const layer9GlassesProps = `<g data-layer="9-glasses-props">${glassesSvg}${pawsSvg}${propSvg}</g>`;
 

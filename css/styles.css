@@ -604,10 +604,10 @@ html, body {
 }
 
 @keyframes pipWaveArm {
-  0%, 100% { transform: rotate(20deg); }
-  25% { transform: rotate(-28deg); }
-  50% { transform: rotate(18deg); }
-  75% { transform: rotate(-24deg); }
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-34deg); }
+  50% { transform: rotate(10deg); }
+  75% { transform: rotate(-30deg); }
 }
 
 @keyframes pipThinkingTilt {
@@ -639,28 +639,25 @@ html, body {
 .pip-idle { animation: pipIdle 2.8s ease-in-out infinite; }
 .pip-idle .pip-layer-body,
 .pip-idle .pip-layer-outfit {
-  transform-box: view-box;
-  transform-origin: 100px 175px;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
   animation: pipBreathe 2.4s ease-in-out infinite;
 }
 .pip-idle .pip-layer-head {
-  transform-box: view-box;
-  transform-origin: 100px 124px;
+  transform-origin: 0 0;
   animation: pipHeadTilt 4.8s ease-in-out infinite;
 }
 .pip-idle .pip-layer-ear-l {
-  transform-box: view-box;
-  transform-origin: 76px 80px;
+  transform-origin: 0 0;
   animation: pipEarTwitchL 4.4s ease-in-out infinite;
 }
 .pip-idle .pip-layer-ear-r {
-  transform-box: view-box;
-  transform-origin: 124px 80px;
+  transform-origin: 0 0;
   animation: pipEarTwitchR 4.4s ease-in-out infinite;
 }
 .pip-idle .pip-layer-eyes {
-  transform-box: view-box;
-  transform-origin: 100px 86px;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
   animation: pipBlink 7.6s ease-in-out infinite;
 }
 .pip-idle .pip-layer-eyes.pip-eyes-happy,
@@ -669,18 +666,15 @@ html, body {
   animation: none;
 }
 .pip-idle .pip-layer-tail {
-  transform-box: view-box;
-  transform-origin: 138px 158px;
+  transform-origin: 0 0;
   animation: pipTailWag 3.2s ease-in-out infinite;
 }
 .pip-wave .pip-layer-paw-r {
-  transform-box: view-box;
-  transform-origin: 128px 142px;
+  transform-origin: 0 0;
   animation: pipWaveArm 0.75s ease-in-out 3;
 }
 .pip-thinking .pip-layer-head {
-  transform-box: view-box;
-  transform-origin: 100px 124px;
+  transform-origin: 0 0;
   animation: pipThinkingTilt 1.6s ease-in-out infinite;
 }
 .pip-thinking .pip-thinking-bubble,
@@ -689,25 +683,25 @@ html, body {
 }
 .pip-sleepy .pip-layer-body,
 .pip-sleepy .pip-layer-outfit {
-  transform-box: view-box;
-  transform-origin: 100px 175px;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
   animation: pipSleepyBob 3.2s ease-in-out infinite;
 }
 .pip-celebrate { animation: pipCelebrate 0.65s ease-out; }
 .pip-celebrate .pip-sparkle-burst {
-  transform-box: view-box;
-  transform-origin: 100px 40px;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
   animation: pipSparkleBurst 0.65s ease-out;
 }
 .pip-shiver { animation: pipShiver 0.24s linear infinite; }
 .buddy-idle {
-  transform-box: view-box;
-  transform-origin: 60px 108px;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
   animation: pipBreathe 2.6s ease-in-out infinite;
 }
 .buddy-idle .buddy-eyes {
-  transform-box: view-box;
-  transform-origin: 60px 54px;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
   animation: buddyBlink 6.4s ease-in-out infinite;
 }
 .flame-dance { display: inline-block; animation: flameDance 0.9s ease-in-out infinite; }
