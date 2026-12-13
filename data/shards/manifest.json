@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "targetTotalWords": 7000,
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-13",
   "shards": [
     {
       "packId": "shard_450_daily_v1",
@@ -10,6 +10,14 @@
       "version": "1.0.0",
       "wordCount": 100,
       "url": "data/shards/shard_450_daily.json"
+    },
+    {
+      "packId": "shard_450_animals_nature_v1",
+      "title": "450 分動物與自然擴充包 (Animals & Nature Shard)",
+      "tier": 450,
+      "version": "1.0.0",
+      "wordCount": 25,
+      "url": "data/shards/shard_450_animals_nature.json"
     },
     {
       "packId": "shard_450_function_words_v1",

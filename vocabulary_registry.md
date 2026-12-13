@@ -1,7 +1,7 @@
 # Langugoo 450–850 分階核心列管單字總冊 (`vocabulary_registry.md`)
 
 > 本文件由 `scripts/vocab_db_tool.mjs` 與資料庫 `VocabDB` 自動同步生成與校驗，嚴格遵守 Master PRD v2.2 第三章四大列管規範。
-> **總字庫目標**：`7000 字`（目前已列管：`1025 字` ＝ 內建核心 136 字 ＋ 分片字庫 864 字 ＋ 擴充包 25 字）。
+> **總字庫目標**：`7000 字`（目前已列管：`1025 字` ＝ 內建核心 136 字 ＋ 分片字庫 889 字 ＋ 擴充包 0 字）。
 
 ## CEFR / Cambridge YLE / 課綱對齊標準表
 
@@ -71,6 +71,31 @@
 | `w_450_play` | **play** | `verb` (動詞) /pleɪ/ | 玩耍<br><small>另義：彈奏（樂器）；戲劇</small> | play / played / played / playing / plays | soccer with friends · a fun board game · music on the drum | [meadow] Pip 和 Leo 在公園踢足球玩耍 | Children play soccer together after school. — 小朋友放學後一起踢足球玩耍。 |
 | `w_450_smile` | **smile** | `verb` (動詞) /smaɪl/ | 微笑 | smile / smiled / smiled / smiling / smiles | at the camera · at my friend · happily | [meadow] Pip 對著相機露出甜甜的微笑 | Bella smiles warmly when she sees her friends. — Bella 看到朋友時露出溫暖的微笑。 |
 | `w_450_walk` | **walk** | `verb` (動詞) /wɔːk/ | 走路 | walk / walked / walked / walking / walks | along the forest path · to school with friends · around the quiet pond | [forest] Pip 與 Benny 在森林步道散步 | They walk slowly along the sunny forest path. — 他們沿著陽光灑落的森林小徑慢慢散步。 |
+| `w_450_rabbit` | **rabbit** | `noun` (名詞) /ˈræb.ɪt/ | 兔子 | — | — | [meadow] 長耳朵的兔子 Bella 啃著胡蘿蔔 | A white rabbit hops happily on the grass. — 一隻小白兔在草地上開心地跳躍。 |
+| `w_450_bear` | **bear** | `noun` (名詞) /ber/ | 熊 | — | — | [forest] 小熊 Benny 抱著最喜歡的蜂蜜罐 | The brown bear Benny loves sweet honey. — 棕色小熊 Benny 最愛吃甜甜的蜂蜜。 |
+| `w_450_owl` | **owl** | `noun` (名詞) /aʊl/ | 貓頭鷹 | — | — | [night] 貓頭鷹 Ollie 夜晚在樹枝上看月亮 | A wise owl sits quietly on the high branch. — 一隻聰明的貓頭鷹安靜地坐在高枝上。 |
+| `w_450_frog` | **frog** | `noun` (名詞) /frɔːɡ/ | 青蛙 | — | — | [forest] 綠色青蛙蹲在大荷葉上呱呱叫 | The green frog jumps onto a big lotus leaf. — 綠色小青蛙跳到一片大荷葉上。 |
+| `w_450_duck` | **duck** | `noun` (名詞) /dʌk/ | 鴨子 | — | — | [ocean] 黃色小鴨排隊在水面游水 | A cute yellow duck swims across the pond. — 一隻可愛的小黃鴨游過池塘。 |
+| `w_450_tree` | **tree** | `noun` (名詞) /triː/ | 大樹 | — | — | [meadow] 茂盛的綠色大樹遮住太陽提供陰涼 | Pip rests under the cool green tree. — Pip 在涼爽的綠樹下乘涼休息。 |
+| `w_450_flower` | **flower** | `noun` (名詞) /ˈflaʊ.ər/ | 花朵 | — | — | [meadow] 粉紅花朵吸引蜜蜂在草地盛開 | Bella smells a pink flower in the garden. — Bella 在花園裡聞一朵粉紅色的花。 |
+| `w_450_rain` | **rain** | `noun` (名詞) /reɪn/ | 雨；雨水<br><small>另義：（動詞）下雨</small> | — | — | [meadow] 撐起黃色雨傘迎接清涼的小雨 | Ken opens his yellow umbrella in the rain. — Ken 在雨中撐開他的黃色雨傘。 |
+| `w_450_snow` | **snow** | `noun` (名詞) /snoʊ/ | 雪；雪花<br><small>另義：（動詞）下雪</small> | — | — | [mountain] Pip 與 Benny 在白雪堆裡堆雪人 | Soft white snow covers the winter hill. — 鬆軟的白雪覆蓋了冬天的山丘。 |
+| `w_450_star` | **star** | `noun` (名詞) /stɑːr/ | 星星<br><small>另義：明星；（動詞）主演</small> | — | — | [night] 夜空中一閃一閃亮晶晶的星星 | Look at that shining star in the night sky! — 看看夜空中那顆閃耀的星星！ |
+| `w_450_butterfly` | **butterfly** | `noun` (名詞) /ˈbʌt̬.ər.flaɪ/ | 蝴蝶 | — | — | [meadow] 美麗蝴蝶停在黃色花瓣上 | A blue butterfly lands on a yellow daisy. — 一隻藍色蝴蝶停在黃色雛菊上。 |
+| `w_450_bee` | **bee** | `noun` (名詞) /biː/ | 蜜蜂 | — | — | [meadow] 勤勞小蜜蜂嗡嗡嗡採花蜜 | The busy bee collects sweet nectar from flowers. — 忙碌的小蜜蜂從花朵採集甜美的花蜜。 |
+| `w_450_turtle` | **turtle** | `noun` (名詞) /ˈtɜːr.t̬əl/ | 烏龜 | — | — | [ocean] 慢吞吞的小烏龜爬上沙灘曬太陽 | A baby turtle crawls slowly toward the ocean. — 一隻小烏龜慢慢爬向大海。 |
+| `w_450_whale` | **whale** | `noun` (名詞) /weɪl/ | 鯨魚 | — | — | [ocean] 巨大藍鯨在海面噴出高高的水柱 | The friendly whale sprays water high into the air. — 友善的鯨魚把水柱高高噴向空中。 |
+| `w_450_grass` | **grass** | `noun` (名詞) /ɡræs/ | 青草；草地 | — | — | [meadow] 柔軟翠綠的草地上露出可愛腳印 | The green grass feels soft under our feet. — 綠色的草地踩起來好柔軟。 |
+| `w_450_wind` | **wind** | `noun` (名詞) /wɪnd/ | 風 | — | — | [meadow] 涼風吹起風車與風箏轉呀轉 | The cool wind lifts Leo’s colorful kite high in the sky. — 涼爽的風把 Leo 的彩色風箏吹上高高的天空。 |
+| `w_450_dance` | **dance** | `verb` (動詞) /dæns/ | 跳舞 | dance / danced / danced / dancing / dances | to the cheerful music · around the campfire · at the school party | [meadow] Pip 和 Bella 隨著音樂擺動跳舞 | Pip and Bella dance happily to the music. — Pip 和 Bella 跟著音樂開心地跳舞。 |
+| `w_450_wash` | **wash** | `verb` (動詞) /wɑːʃ/ | 清洗；洗手 | wash / washed / washed / washing / washes | both small hands · the fresh red apples · sticky paintbrushes | [kitchen] 用肥皂搓出好多泡泡洗乾淨手 | Always wash your hands before eating cheese! — 吃起司前一定要洗乾淨雙手喔！ |
+| `w_450_help` | **help** | `verb` (動詞) /help/ | 幫忙 | help / helped / helped / helping / helps | a busy classmate · little animal friends · the friendly teacher | [kitchen] Pip 幫忙 Benny 一起搬起沉重的水果籃 | Pip helps Benny carry the heavy apple basket. — Pip 幫忙 Benny 提重重的蘋果籃。 |
+| `w_450_laugh` | **laugh** | `verb` (動詞) /læf/ | 大笑 | laugh / laughed / laughed / laughing / laughs | at a funny story · at the silly joke · with my classmates | [meadow] 聽到搞笑故事大家都哈哈大笑 | Everyone laughs happily at Leo’s funny animal story! — 大家聽到 Leo 搞笑的動物故事都開懷大笑！ |
+| `w_450_clean` | **clean** | `adj` (形容詞) /kliːn/ | 乾淨的<br><small>另義：（動詞）打掃；清理</small> | — | — | [classroom] 擦得閃閃發亮一塵不染的桌面 | Our classroom table looks bright and clean. — 我們教室的桌子看起來既明亮又乾淨。 |
+| `w_450_fast` | **fast** | `adj` (形容詞) /fæst/ | 快速的<br><small>另義：（副詞）快速地；緊緊地</small> | — | — | [meadow] 像閃電一樣飛奔的快速小貓 Leo | Leo is a very fast runner on sports day. — Leo 在運動會上是個跑得非常快的選手。 |
+| `w_450_sweet` | **sweet** | `adj` (形容詞) /swiːt/ | 甜的；可愛的 | — | — | [kitchen] 淋上蜂蜜的香甜紅草莓 | These ripe summer strawberries are very sweet. — 這些熟透的夏天草莓吃起來非常甜。 |
+| `w_450_cute` | **cute** | `adj` (形容詞) /kjuːt/ | 可愛的 | — | — | [meadow] 眨著亮晶晶大眼睛的超可愛表情 | That little puppy looks super cute in its red scarf! — 那隻小狗戴著紅圍巾看起來超可愛！ |
+| `w_450_yellow` | **yellow** | `adj` (形容詞) /ˈjel.oʊ/ | 黃色的 | — | — | [meadow] 陽光下金黃燦爛的向日葵花田 | Cheese and sunflowers are bright yellow. — 起司和向日葵都是亮晶晶的黃色。 |
 | `w_450_bread` | **bread** | `noun` (名詞) /bred/ | 麵包 | — | — | [kitchen] 桌上剛烤好的香噴噴吐司麵包 | Pip puts butter on warm bread for breakfast. — Pip 早餐在熱呼呼的麵包上塗奶油。 |
 | `w_450_milk` | **milk** | `noun` (名詞) /mɪlk/ | 牛奶 | — | — | [kitchen] 一杯香濃白牛奶配餅乾 | Leo drinks fresh milk with his morning cookies. — Leo 早上配著餅乾喝新鮮牛奶。 |
 | `w_450_egg` | **egg** | `noun` (名詞) /eɡ/ | 雞蛋 | — | — | [kitchen] 籃子裡圓滾滾的白色雞蛋 | Mom cooks a sunny egg in the frying pan. — 媽媽在平底鍋裡煎了一顆太陽蛋。 |
@@ -321,31 +346,6 @@
 | `w_450_many` | **many** | `det` (冠詞/限定詞) /ˈmen.i/ | 許多的（接複數名詞） | — | — | [meadow] 花園裡開滿數不清的五顏六色小花朵 | Many stars shine in the night sky. — 許多明亮的星星在夜空中閃耀。 |
 | `w_450_other` | **other** | `det` (冠詞/限定詞) /ˈʌð.ər/ | 其他的；另外的 | — | — | [city] 找到左腳鞋子後再把另一隻找出來 | Where is my other red soccer shoe? — 我的另一隻紅色足球鞋在哪裡？ |
 | `w_450_than` | **than** | `conj` (連接詞) /ðæn/ | 比（用於比較） | — | — | [forest] 天秤比較出大象比小老鼠還要重得多 | An elephant is bigger than a mouse. — 大象比一隻小老鼠還要大。 |
-| `w_450_rabbit` | **rabbit** | `noun` (名詞) /ˈræb.ɪt/ | 兔子 | — | — | [meadow] 長耳朵的兔子 Bella 啃著胡蘿蔔 | A white rabbit hops happily on the grass. — 一隻小白兔在草地上開心地跳躍。 |
-| `w_450_bear` | **bear** | `noun` (名詞) /ber/ | 熊 | — | — | [forest] 小熊 Benny 抱著最喜歡的蜂蜜罐 | The brown bear Benny loves sweet honey. — 棕色小熊 Benny 最愛吃甜甜的蜂蜜。 |
-| `w_450_owl` | **owl** | `noun` (名詞) /aʊl/ | 貓頭鷹 | — | — | [night] 貓頭鷹 Ollie 夜晚在樹枝上看月亮 | A wise owl sits quietly on the high branch. — 一隻聰明的貓頭鷹安靜地坐在高枝上。 |
-| `w_450_frog` | **frog** | `noun` (名詞) /frɔːɡ/ | 青蛙 | — | — | [forest] 綠色青蛙蹲在大荷葉上呱呱叫 | The green frog jumps onto a big lotus leaf. — 綠色小青蛙跳到一片大荷葉上。 |
-| `w_450_duck` | **duck** | `noun` (名詞) /dʌk/ | 鴨子 | — | — | [ocean] 黃色小鴨排隊在水面游水 | A cute yellow duck swims across the pond. — 一隻可愛的小黃鴨游過池塘。 |
-| `w_450_tree` | **tree** | `noun` (名詞) /triː/ | 大樹 | — | — | [meadow] 茂盛的綠色大樹遮住太陽提供陰涼 | Pip rests under the cool green tree. — Pip 在涼爽的綠樹下乘涼休息。 |
-| `w_450_flower` | **flower** | `noun` (名詞) /ˈflaʊ.ər/ | 花朵 | — | — | [meadow] 粉紅花朵吸引蜜蜂在草地盛開 | Bella smells a pink flower in the garden. — Bella 在花園裡聞一朵粉紅色的花。 |
-| `w_450_rain` | **rain** | `noun` (名詞) /reɪn/ | 雨；雨水<br><small>另義：（動詞）下雨</small> | — | — | [meadow] 撐起黃色雨傘迎接清涼的小雨 | Ken opens his yellow umbrella in the rain. — Ken 在雨中撐開他的黃色雨傘。 |
-| `w_450_snow` | **snow** | `noun` (名詞) /snoʊ/ | 雪；雪花<br><small>另義：（動詞）下雪</small> | — | — | [mountain] Pip 與 Benny 在白雪堆裡堆雪人 | Soft white snow covers the winter hill. — 鬆軟的白雪覆蓋了冬天的山丘。 |
-| `w_450_star` | **star** | `noun` (名詞) /stɑːr/ | 星星<br><small>另義：明星；（動詞）主演</small> | — | — | [night] 夜空中一閃一閃亮晶晶的星星 | Look at that shining star in the night sky! — 看看夜空中那顆閃耀的星星！ |
-| `w_450_butterfly` | **butterfly** | `noun` (名詞) /ˈbʌt̬.ər.flaɪ/ | 蝴蝶 | — | — | [meadow] 美麗蝴蝶停在黃色花瓣上 | A blue butterfly lands on a yellow daisy. — 一隻藍色蝴蝶停在黃色雛菊上。 |
-| `w_450_bee` | **bee** | `noun` (名詞) /biː/ | 蜜蜂 | — | — | [meadow] 勤勞小蜜蜂嗡嗡嗡採花蜜 | The busy bee collects sweet nectar from flowers. — 忙碌的小蜜蜂從花朵採集甜美的花蜜。 |
-| `w_450_turtle` | **turtle** | `noun` (名詞) /ˈtɜːr.t̬əl/ | 烏龜 | — | — | [ocean] 慢吞吞的小烏龜爬上沙灘曬太陽 | A baby turtle crawls slowly toward the ocean. — 一隻小烏龜慢慢爬向大海。 |
-| `w_450_whale` | **whale** | `noun` (名詞) /weɪl/ | 鯨魚 | — | — | [ocean] 巨大藍鯨在海面噴出高高的水柱 | The friendly whale sprays water high into the air. — 友善的鯨魚把水柱高高噴向空中。 |
-| `w_450_grass` | **grass** | `noun` (名詞) /ɡræs/ | 青草；草地 | — | — | [meadow] 柔軟翠綠的草地上露出可愛腳印 | The green grass feels soft under our feet. — 綠色的草地踩起來好柔軟。 |
-| `w_450_wind` | **wind** | `noun` (名詞) /wɪnd/ | 風 | — | — | [meadow] 涼風吹起風車與風箏轉呀轉 | The cool wind lifts Leo’s colorful kite high in the sky. — 涼爽的風把 Leo 的彩色風箏吹上高高的天空。 |
-| `w_450_dance` | **dance** | `verb` (動詞) /dæns/ | 跳舞 | dance / danced / danced / dancing / dances | to the cheerful music · around the campfire · at the school party | [meadow] Pip 和 Bella 隨著音樂擺動跳舞 | Pip and Bella dance happily to the music. — Pip 和 Bella 跟著音樂開心地跳舞。 |
-| `w_450_wash` | **wash** | `verb` (動詞) /wɑːʃ/ | 清洗；洗手 | wash / washed / washed / washing / washes | both small hands · the fresh red apples · sticky paintbrushes | [kitchen] 用肥皂搓出好多泡泡洗乾淨手 | Always wash your hands before eating cheese! — 吃起司前一定要洗乾淨雙手喔！ |
-| `w_450_help` | **help** | `verb` (動詞) /help/ | 幫忙 | help / helped / helped / helping / helps | a busy classmate · little animal friends · the friendly teacher | [kitchen] Pip 幫忙 Benny 一起搬起沉重的水果籃 | Pip helps Benny carry the heavy apple basket. — Pip 幫忙 Benny 提重重的蘋果籃。 |
-| `w_450_laugh` | **laugh** | `verb` (動詞) /læf/ | 大笑 | laugh / laughed / laughed / laughing / laughs | at a funny story · at the silly joke · with my classmates | [meadow] 聽到搞笑故事大家都哈哈大笑 | Everyone laughs happily at Leo’s funny animal story! — 大家聽到 Leo 搞笑的動物故事都開懷大笑！ |
-| `w_450_clean` | **clean** | `adj` (形容詞) /kliːn/ | 乾淨的<br><small>另義：（動詞）打掃；清理</small> | — | — | [classroom] 擦得閃閃發亮一塵不染的桌面 | Our classroom table looks bright and clean. — 我們教室的桌子看起來既明亮又乾淨。 |
-| `w_450_fast` | **fast** | `adj` (形容詞) /fæst/ | 快速的<br><small>另義：（副詞）快速地；緊緊地</small> | — | — | [meadow] 像閃電一樣飛奔的快速小貓 Leo | Leo is a very fast runner on sports day. — Leo 在運動會上是個跑得非常快的選手。 |
-| `w_450_sweet` | **sweet** | `adj` (形容詞) /swiːt/ | 甜的；可愛的 | — | — | [kitchen] 淋上蜂蜜的香甜紅草莓 | These ripe summer strawberries are very sweet. — 這些熟透的夏天草莓吃起來非常甜。 |
-| `w_450_cute` | **cute** | `adj` (形容詞) /kjuːt/ | 可愛的 | — | — | [meadow] 眨著亮晶晶大眼睛的超可愛表情 | That little puppy looks super cute in its red scarf! — 那隻小狗戴著紅圍巾看起來超可愛！ |
-| `w_450_yellow` | **yellow** | `adj` (形容詞) /ˈjel.oʊ/ | 黃色的 | — | — | [meadow] 陽光下金黃燦爛的向日葵花田 | Cheese and sunflowers are bright yellow. — 起司和向日葵都是亮晶晶的黃色。 |
 
 ## 600 分 — 生活應用級 (Explorer / A1)（共 270 字）
 

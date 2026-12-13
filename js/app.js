@@ -28,7 +28,8 @@
         global.LangugooAudio.ttsManager.setRate(settings.ttsRate);
 
         const shardUrls = (global.LangugooVocabDB && global.LangugooVocabDB.SHARD_URLS) || [];
-        await global.LangugooVocabDB.vocabDB.init(global.LangugooVocabData.BUILTIN_PACKS, shardUrls);
+        const manifestUrl = (global.LangugooVocabDB && global.LangugooVocabDB.MANIFEST_URL) || 'data/shards/manifest.json';
+        await global.LangugooVocabDB.vocabDB.init(global.LangugooVocabData.BUILTIN_PACKS, shardUrls, { manifestUrl });
 
         const profiles = this.storage.getProfiles();
         if (profiles.length === 0) {
@@ -527,7 +528,7 @@
           <header class="top-bar">
             <div class="row">
               <strong style="font-size:22px;">🐭 Langugoo</strong>
-              <span class="badge-tag blue">v0.9.0</span>
+              <span class="badge-tag blue">v0.9.1</span>
               <span class="badge-tag brand-tagline">Play, Collect, Master English!</span>
             </div>
             <button type="button" class="btn btn-soft btn-sm" data-action="toggle-bgm" aria-label="開啟或靜音背景音樂">${gs.bgmEnabled ? '🎵 BGM 開' : '🔇 BGM 關'}</button>
@@ -541,7 +542,7 @@
             <div class="brand-chip-avatar">${miniPip}</div>
             <div>
               <div style="font-weight:900; font-size:15px;">${this.escapeHtml(profile.name)} ▾</div>
-              <div class="brand-version-sub" style="font-size:11px; color:#785D46;">Langugoo v0.9.0</div>
+              <div class="brand-version-sub" style="font-size:11px; color:#785D46;">Langugoo v0.9.1</div>
             </div>
           </button>
 

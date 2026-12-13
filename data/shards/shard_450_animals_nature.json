@@ -1,6 +1,6 @@
 {
-  "packId": "pack_450_animals_nature_v1",
-  "title": "450分擴充包：可愛動物與自然篇",
+  "packId": "shard_450_animals_nature_v1",
+  "title": "450 分動物與自然擴充包 (Animals & Nature Shard)",
   "tier": 450,
   "version": "1.0.0",
   "words": [
@@ -12,10 +12,18 @@
       "phonetic": "/ˈræb.ɪt/",
       "meaningZh": "兔子",
       "forms": null,
-      "illustrationSpec": { "backdrop": "meadow", "buddy": "bella", "emoji": "🐰", "subEmoji": "🥕", "sceneDesc": "長耳朵的兔子 Bella 啃著胡蘿蔔" },
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "bella",
+        "emoji": "🐰",
+        "subEmoji": "🥕",
+        "sceneDesc": "長耳朵的兔子 Bella 啃著胡蘿蔔"
+      },
       "exampleEn": "A white rabbit hops happily on the grass.",
       "exampleZh": "一隻小白兔在草地上開心地跳躍。",
-      "tags": ["animal"]
+      "tags": [
+        "animal"
+      ]
     },
     {
       "id": "w_450_bear",
@@ -25,10 +33,18 @@
       "phonetic": "/ber/",
       "meaningZh": "熊",
       "forms": null,
-      "illustrationSpec": { "backdrop": "forest", "buddy": "benny", "emoji": "🐻", "subEmoji": "🍯", "sceneDesc": "小熊 Benny 抱著最喜歡的蜂蜜罐" },
+      "illustrationSpec": {
+        "backdrop": "forest",
+        "buddy": "benny",
+        "emoji": "🐻",
+        "subEmoji": "🍯",
+        "sceneDesc": "小熊 Benny 抱著最喜歡的蜂蜜罐"
+      },
       "exampleEn": "The brown bear Benny loves sweet honey.",
       "exampleZh": "棕色小熊 Benny 最愛吃甜甜的蜂蜜。",
-      "tags": ["animal"]
+      "tags": [
+        "animal"
+      ]
     },
     {
       "id": "w_450_owl",
@@ -38,10 +54,18 @@
       "phonetic": "/aʊl/",
       "meaningZh": "貓頭鷹",
       "forms": null,
-      "illustrationSpec": { "backdrop": "night", "buddy": "ollie", "emoji": "🦉", "subEmoji": "🌙", "sceneDesc": "貓頭鷹 Ollie 夜晚在樹枝上看月亮" },
+      "illustrationSpec": {
+        "backdrop": "night",
+        "buddy": "ollie",
+        "emoji": "🦉",
+        "subEmoji": "🌙",
+        "sceneDesc": "貓頭鷹 Ollie 夜晚在樹枝上看月亮"
+      },
       "exampleEn": "A wise owl sits quietly on the high branch.",
       "exampleZh": "一隻聰明的貓頭鷹安靜地坐在高枝上。",
-      "tags": ["animal"]
+      "tags": [
+        "animal"
+      ]
     },
     {
       "id": "w_450_frog",
@@ -51,10 +75,18 @@
       "phonetic": "/frɔːɡ/",
       "meaningZh": "青蛙",
       "forms": null,
-      "illustrationSpec": { "backdrop": "forest", "buddy": null, "emoji": "🐸", "subEmoji": "🪷", "sceneDesc": "綠色青蛙蹲在大荷葉上呱呱叫" },
+      "illustrationSpec": {
+        "backdrop": "forest",
+        "buddy": null,
+        "emoji": "🐸",
+        "subEmoji": "🪷",
+        "sceneDesc": "綠色青蛙蹲在大荷葉上呱呱叫"
+      },
       "exampleEn": "The green frog jumps onto a big lotus leaf.",
       "exampleZh": "綠色小青蛙跳到一片大荷葉上。",
-      "tags": ["animal"]
+      "tags": [
+        "animal"
+      ]
     },
     {
       "id": "w_450_duck",
@@ -64,10 +96,18 @@
       "phonetic": "/dʌk/",
       "meaningZh": "鴨子",
       "forms": null,
-      "illustrationSpec": { "backdrop": "ocean", "buddy": null, "emoji": "🦆", "subEmoji": "💧", "sceneDesc": "黃色小鴨排隊在水面游水" },
+      "illustrationSpec": {
+        "backdrop": "ocean",
+        "buddy": null,
+        "emoji": "🦆",
+        "subEmoji": "💧",
+        "sceneDesc": "黃色小鴨排隊在水面游水"
+      },
       "exampleEn": "A cute yellow duck swims across the pond.",
       "exampleZh": "一隻可愛的小黃鴨游過池塘。",
-      "tags": ["animal"]
+      "tags": [
+        "animal"
+      ]
     },
     {
       "id": "w_450_tree",
@@ -77,10 +117,18 @@
       "phonetic": "/triː/",
       "meaningZh": "大樹",
       "forms": null,
-      "illustrationSpec": { "backdrop": "meadow", "buddy": "benny", "emoji": "🌳", "subEmoji": "🍃", "sceneDesc": "茂盛的綠色大樹遮住太陽提供陰涼" },
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "benny",
+        "emoji": "🌳",
+        "subEmoji": "🍃",
+        "sceneDesc": "茂盛的綠色大樹遮住太陽提供陰涼"
+      },
       "exampleEn": "Pip rests under the cool green tree.",
       "exampleZh": "Pip 在涼爽的綠樹下乘涼休息。",
-      "tags": ["nature"]
+      "tags": [
+        "nature"
+      ]
     },
     {
       "id": "w_450_flower",
@@ -90,10 +138,18 @@
       "phonetic": "/ˈflaʊ.ər/",
       "meaningZh": "花朵",
       "forms": null,
-      "illustrationSpec": { "backdrop": "meadow", "buddy": "bella", "emoji": "🌸", "subEmoji": "🐝", "sceneDesc": "粉紅花朵吸引蜜蜂在草地盛開" },
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "bella",
+        "emoji": "🌸",
+        "subEmoji": "🐝",
+        "sceneDesc": "粉紅花朵吸引蜜蜂在草地盛開"
+      },
       "exampleEn": "Bella smells a pink flower in the garden.",
       "exampleZh": "Bella 在花園裡聞一朵粉紅色的花。",
-      "tags": ["nature"]
+      "tags": [
+        "nature"
+      ]
     },
     {
       "id": "w_450_rain",
@@ -104,10 +160,19 @@
       "meaningZh": "雨；雨水",
       "secondaryMeaningZh": "（動詞）下雨",
       "forms": null,
-      "illustrationSpec": { "backdrop": "meadow", "buddy": null, "emoji": "🌧️", "subEmoji": "☂️", "sceneDesc": "撐起黃色雨傘迎接清涼的小雨" },
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": null,
+        "emoji": "🌧️",
+        "subEmoji": "☂️",
+        "sceneDesc": "撐起黃色雨傘迎接清涼的小雨"
+      },
       "exampleEn": "Ken opens his yellow umbrella in the rain.",
       "exampleZh": "Ken 在雨中撐開他的黃色雨傘。",
-      "tags": ["nature", "weather"]
+      "tags": [
+        "nature",
+        "weather"
+      ]
     },
     {
       "id": "w_450_snow",
@@ -118,10 +183,19 @@
       "meaningZh": "雪；雪花",
       "secondaryMeaningZh": "（動詞）下雪",
       "forms": null,
-      "illustrationSpec": { "backdrop": "mountain", "buddy": "benny", "emoji": "❄️", "subEmoji": "☃️", "sceneDesc": "Pip 與 Benny 在白雪堆裡堆雪人" },
+      "illustrationSpec": {
+        "backdrop": "mountain",
+        "buddy": "benny",
+        "emoji": "❄️",
+        "subEmoji": "☃️",
+        "sceneDesc": "Pip 與 Benny 在白雪堆裡堆雪人"
+      },
       "exampleEn": "Soft white snow covers the winter hill.",
       "exampleZh": "鬆軟的白雪覆蓋了冬天的山丘。",
-      "tags": ["nature", "weather"]
+      "tags": [
+        "nature",
+        "weather"
+      ]
     },
     {
       "id": "w_450_star",
@@ -132,10 +206,18 @@
       "meaningZh": "星星",
       "secondaryMeaningZh": "明星；（動詞）主演",
       "forms": null,
-      "illustrationSpec": { "backdrop": "night", "buddy": "ollie", "emoji": "⭐", "subEmoji": "✨", "sceneDesc": "夜空中一閃一閃亮晶晶的星星" },
+      "illustrationSpec": {
+        "backdrop": "night",
+        "buddy": "ollie",
+        "emoji": "⭐",
+        "subEmoji": "✨",
+        "sceneDesc": "夜空中一閃一閃亮晶晶的星星"
+      },
       "exampleEn": "Look at that shining star in the night sky!",
       "exampleZh": "看看夜空中那顆閃耀的星星！",
-      "tags": ["nature"]
+      "tags": [
+        "nature"
+      ]
     },
     {
       "id": "w_450_butterfly",
@@ -145,10 +227,19 @@
       "phonetic": "/ˈbʌt̬.ər.flaɪ/",
       "meaningZh": "蝴蝶",
       "forms": null,
-      "illustrationSpec": { "backdrop": "meadow", "buddy": "leo", "emoji": "🦋", "subEmoji": "🌼", "sceneDesc": "美麗蝴蝶停在黃色花瓣上" },
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "leo",
+        "emoji": "🦋",
+        "subEmoji": "🌼",
+        "sceneDesc": "美麗蝴蝶停在黃色花瓣上"
+      },
       "exampleEn": "A blue butterfly lands on a yellow daisy.",
       "exampleZh": "一隻藍色蝴蝶停在黃色雛菊上。",
-      "tags": ["animal", "nature"]
+      "tags": [
+        "animal",
+        "nature"
+      ]
     },
     {
       "id": "w_450_bee",
@@ -158,10 +249,18 @@
       "phonetic": "/biː/",
       "meaningZh": "蜜蜂",
       "forms": null,
-      "illustrationSpec": { "backdrop": "meadow", "buddy": null, "emoji": "🐝", "subEmoji": "🍯", "sceneDesc": "勤勞小蜜蜂嗡嗡嗡採花蜜" },
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": null,
+        "emoji": "🐝",
+        "subEmoji": "🍯",
+        "sceneDesc": "勤勞小蜜蜂嗡嗡嗡採花蜜"
+      },
       "exampleEn": "The busy bee collects sweet nectar from flowers.",
       "exampleZh": "忙碌的小蜜蜂從花朵採集甜美的花蜜。",
-      "tags": ["animal"]
+      "tags": [
+        "animal"
+      ]
     },
     {
       "id": "w_450_turtle",
@@ -171,10 +270,18 @@
       "phonetic": "/ˈtɜːr.t̬əl/",
       "meaningZh": "烏龜",
       "forms": null,
-      "illustrationSpec": { "backdrop": "ocean", "buddy": null, "emoji": "🐢", "subEmoji": "🏖️", "sceneDesc": "慢吞吞的小烏龜爬上沙灘曬太陽" },
+      "illustrationSpec": {
+        "backdrop": "ocean",
+        "buddy": null,
+        "emoji": "🐢",
+        "subEmoji": "🏖️",
+        "sceneDesc": "慢吞吞的小烏龜爬上沙灘曬太陽"
+      },
       "exampleEn": "A baby turtle crawls slowly toward the ocean.",
       "exampleZh": "一隻小烏龜慢慢爬向大海。",
-      "tags": ["animal"]
+      "tags": [
+        "animal"
+      ]
     },
     {
       "id": "w_450_whale",
@@ -184,10 +291,19 @@
       "phonetic": "/weɪl/",
       "meaningZh": "鯨魚",
       "forms": null,
-      "illustrationSpec": { "backdrop": "ocean", "buddy": null, "emoji": "🐳", "subEmoji": "💦", "sceneDesc": "巨大藍鯨在海面噴出高高的水柱" },
+      "illustrationSpec": {
+        "backdrop": "ocean",
+        "buddy": null,
+        "emoji": "🐳",
+        "subEmoji": "💦",
+        "sceneDesc": "巨大藍鯨在海面噴出高高的水柱"
+      },
       "exampleEn": "The friendly whale sprays water high into the air.",
       "exampleZh": "友善的鯨魚把水柱高高噴向空中。",
-      "tags": ["animal", "ocean"]
+      "tags": [
+        "animal",
+        "ocean"
+      ]
     },
     {
       "id": "w_450_grass",
@@ -197,10 +313,18 @@
       "phonetic": "/ɡræs/",
       "meaningZh": "青草；草地",
       "forms": null,
-      "illustrationSpec": { "backdrop": "meadow", "buddy": "bella", "emoji": "🌿", "subEmoji": "🐾", "sceneDesc": "柔軟翠綠的草地上露出可愛腳印" },
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "bella",
+        "emoji": "🌿",
+        "subEmoji": "🐾",
+        "sceneDesc": "柔軟翠綠的草地上露出可愛腳印"
+      },
       "exampleEn": "The green grass feels soft under our feet.",
       "exampleZh": "綠色的草地踩起來好柔軟。",
-      "tags": ["nature"]
+      "tags": [
+        "nature"
+      ]
     },
     {
       "id": "w_450_wind",
@@ -210,10 +334,19 @@
       "phonetic": "/wɪnd/",
       "meaningZh": "風",
       "forms": null,
-      "illustrationSpec": { "backdrop": "meadow", "buddy": "leo", "emoji": "🌬️", "subEmoji": "🪁", "sceneDesc": "涼風吹起風車與風箏轉呀轉" },
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "leo",
+        "emoji": "🌬️",
+        "subEmoji": "🪁",
+        "sceneDesc": "涼風吹起風車與風箏轉呀轉"
+      },
       "exampleEn": "The cool wind lifts Leo’s colorful kite high in the sky.",
       "exampleZh": "涼爽的風把 Leo 的彩色風箏吹上高高的天空。",
-      "tags": ["nature", "weather"]
+      "tags": [
+        "nature",
+        "weather"
+      ]
     },
     {
       "id": "w_450_dance",
@@ -222,12 +355,30 @@
       "pos": "verb",
       "phonetic": "/dæns/",
       "meaningZh": "跳舞",
-      "forms": { "base": "dance", "past": "danced", "pastParticiple": "danced", "presentParticiple": "dancing", "thirdPerson": "dances" },
-      "objects": ["to the cheerful music", "around the campfire", "at the school party"],
-      "illustrationSpec": { "backdrop": "meadow", "buddy": "bella", "emoji": "💃", "subEmoji": "🎶", "sceneDesc": "Pip 和 Bella 隨著音樂擺動跳舞" },
+      "forms": {
+        "base": "dance",
+        "past": "danced",
+        "pastParticiple": "danced",
+        "presentParticiple": "dancing",
+        "thirdPerson": "dances"
+      },
+      "objects": [
+        "to the cheerful music",
+        "around the campfire",
+        "at the school party"
+      ],
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "bella",
+        "emoji": "💃",
+        "subEmoji": "🎶",
+        "sceneDesc": "Pip 和 Bella 隨著音樂擺動跳舞"
+      },
       "exampleEn": "Pip and Bella dance happily to the music.",
       "exampleZh": "Pip 和 Bella 跟著音樂開心地跳舞。",
-      "tags": ["action"]
+      "tags": [
+        "action"
+      ]
     },
     {
       "id": "w_450_wash",
@@ -236,12 +387,31 @@
       "pos": "verb",
       "phonetic": "/wɑːʃ/",
       "meaningZh": "清洗；洗手",
-      "forms": { "base": "wash", "past": "washed", "pastParticiple": "washed", "presentParticiple": "washing", "thirdPerson": "washes" },
-      "objects": ["both small hands", "the fresh red apples", "sticky paintbrushes"],
-      "illustrationSpec": { "backdrop": "kitchen", "buddy": null, "emoji": "🧼", "subEmoji": "🫧", "sceneDesc": "用肥皂搓出好多泡泡洗乾淨手" },
+      "forms": {
+        "base": "wash",
+        "past": "washed",
+        "pastParticiple": "washed",
+        "presentParticiple": "washing",
+        "thirdPerson": "washes"
+      },
+      "objects": [
+        "both small hands",
+        "the fresh red apples",
+        "sticky paintbrushes"
+      ],
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": null,
+        "emoji": "🧼",
+        "subEmoji": "🫧",
+        "sceneDesc": "用肥皂搓出好多泡泡洗乾淨手"
+      },
       "exampleEn": "Always wash your hands before eating cheese!",
       "exampleZh": "吃起司前一定要洗乾淨雙手喔！",
-      "tags": ["action", "daily"]
+      "tags": [
+        "action",
+        "daily"
+      ]
     },
     {
       "id": "w_450_help",
@@ -250,12 +420,31 @@
       "pos": "verb",
       "phonetic": "/help/",
       "meaningZh": "幫忙",
-      "forms": { "base": "help", "past": "helped", "pastParticiple": "helped", "presentParticiple": "helping", "thirdPerson": "helps" },
-      "objects": ["a busy classmate", "little animal friends", "the friendly teacher"],
-      "illustrationSpec": { "backdrop": "kitchen", "buddy": "benny", "emoji": "🫶", "subEmoji": "🧺", "sceneDesc": "Pip 幫忙 Benny 一起搬起沉重的水果籃" },
+      "forms": {
+        "base": "help",
+        "past": "helped",
+        "pastParticiple": "helped",
+        "presentParticiple": "helping",
+        "thirdPerson": "helps"
+      },
+      "objects": [
+        "a busy classmate",
+        "little animal friends",
+        "the friendly teacher"
+      ],
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "benny",
+        "emoji": "🫶",
+        "subEmoji": "🧺",
+        "sceneDesc": "Pip 幫忙 Benny 一起搬起沉重的水果籃"
+      },
       "exampleEn": "Pip helps Benny carry the heavy apple basket.",
       "exampleZh": "Pip 幫忙 Benny 提重重的蘋果籃。",
-      "tags": ["action", "social"]
+      "tags": [
+        "action",
+        "social"
+      ]
     },
     {
       "id": "w_450_laugh",
@@ -264,12 +453,31 @@
       "pos": "verb",
       "phonetic": "/læf/",
       "meaningZh": "大笑",
-      "forms": { "base": "laugh", "past": "laughed", "pastParticiple": "laughed", "presentParticiple": "laughing", "thirdPerson": "laughs" },
-      "objects": ["at a funny story", "at the silly joke", "with my classmates"],
-      "illustrationSpec": { "backdrop": "meadow", "buddy": "leo", "emoji": "😂", "subEmoji": "🎉", "sceneDesc": "聽到搞笑故事大家都哈哈大笑" },
+      "forms": {
+        "base": "laugh",
+        "past": "laughed",
+        "pastParticiple": "laughed",
+        "presentParticiple": "laughing",
+        "thirdPerson": "laughs"
+      },
+      "objects": [
+        "at a funny story",
+        "at the silly joke",
+        "with my classmates"
+      ],
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "leo",
+        "emoji": "😂",
+        "subEmoji": "🎉",
+        "sceneDesc": "聽到搞笑故事大家都哈哈大笑"
+      },
       "exampleEn": "Everyone laughs happily at Leo’s funny animal story!",
       "exampleZh": "大家聽到 Leo 搞笑的動物故事都開懷大笑！",
-      "tags": ["action", "feeling"]
+      "tags": [
+        "action",
+        "feeling"
+      ]
     },
     {
       "id": "w_450_clean",
@@ -280,10 +488,18 @@
       "meaningZh": "乾淨的",
       "secondaryMeaningZh": "（動詞）打掃；清理",
       "forms": null,
-      "illustrationSpec": { "backdrop": "classroom", "buddy": null, "emoji": "✨", "subEmoji": "🧹", "sceneDesc": "擦得閃閃發亮一塵不染的桌面" },
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": null,
+        "emoji": "✨",
+        "subEmoji": "🧹",
+        "sceneDesc": "擦得閃閃發亮一塵不染的桌面"
+      },
       "exampleEn": "Our classroom table looks bright and clean.",
       "exampleZh": "我們教室的桌子看起來既明亮又乾淨。",
-      "tags": ["daily"]
+      "tags": [
+        "daily"
+      ]
     },
     {
       "id": "w_450_fast",
@@ -294,10 +510,18 @@
       "meaningZh": "快速的",
       "secondaryMeaningZh": "（副詞）快速地；緊緊地",
       "forms": null,
-      "illustrationSpec": { "backdrop": "meadow", "buddy": "leo", "motif": "run_motion", "emoji": "⚡", "sceneDesc": "像閃電一樣飛奔的快速小貓 Leo" },
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "leo",
+        "motif": "run_motion",
+        "emoji": "⚡",
+        "sceneDesc": "像閃電一樣飛奔的快速小貓 Leo"
+      },
       "exampleEn": "Leo is a very fast runner on sports day.",
       "exampleZh": "Leo 在運動會上是個跑得非常快的選手。",
-      "tags": ["sport"]
+      "tags": [
+        "sport"
+      ]
     },
     {
       "id": "w_450_sweet",
@@ -307,10 +531,18 @@
       "phonetic": "/swiːt/",
       "meaningZh": "甜的；可愛的",
       "forms": null,
-      "illustrationSpec": { "backdrop": "kitchen", "buddy": "bella", "emoji": "🍓", "subEmoji": "🍯", "sceneDesc": "淋上蜂蜜的香甜紅草莓" },
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "bella",
+        "emoji": "🍓",
+        "subEmoji": "🍯",
+        "sceneDesc": "淋上蜂蜜的香甜紅草莓"
+      },
       "exampleEn": "These ripe summer strawberries are very sweet.",
       "exampleZh": "這些熟透的夏天草莓吃起來非常甜。",
-      "tags": ["food"]
+      "tags": [
+        "food"
+      ]
     },
     {
       "id": "w_450_cute",
@@ -320,10 +552,18 @@
       "phonetic": "/kjuːt/",
       "meaningZh": "可愛的",
       "forms": null,
-      "illustrationSpec": { "backdrop": "meadow", "buddy": "bella", "emoji": "🥰", "subEmoji": "🎀", "sceneDesc": "眨著亮晶晶大眼睛的超可愛表情" },
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "bella",
+        "emoji": "🥰",
+        "subEmoji": "🎀",
+        "sceneDesc": "眨著亮晶晶大眼睛的超可愛表情"
+      },
       "exampleEn": "That little puppy looks super cute in its red scarf!",
       "exampleZh": "那隻小狗戴著紅圍巾看起來超可愛！",
-      "tags": ["character"]
+      "tags": [
+        "character"
+      ]
     },
     {
       "id": "w_450_yellow",
@@ -333,10 +573,18 @@
       "phonetic": "/ˈjel.oʊ/",
       "meaningZh": "黃色的",
       "forms": null,
-      "illustrationSpec": { "backdrop": "meadow", "buddy": null, "emoji": "🌻", "subEmoji": "🟡", "sceneDesc": "陽光下金黃燦爛的向日葵花田" },
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": null,
+        "emoji": "🌻",
+        "subEmoji": "🟡",
+        "sceneDesc": "陽光下金黃燦爛的向日葵花田"
+      },
       "exampleEn": "Cheese and sunflowers are bright yellow.",
       "exampleZh": "起司和向日葵都是亮晶晶的黃色。",
-      "tags": ["color"]
+      "tags": [
+        "color"
+      ]
     }
   ]
 }
