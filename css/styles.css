@@ -574,6 +574,51 @@ html, body {
   70% { transform: rotate(-1.6deg); }
 }
 
+@keyframes pipEarTwitchL {
+  0%, 72%, 100% { transform: rotate(0deg); }
+  78% { transform: rotate(-6deg); }
+  84% { transform: rotate(2deg); }
+}
+
+@keyframes pipEarTwitchR {
+  0%, 74%, 100% { transform: rotate(0deg); }
+  80% { transform: rotate(6deg); }
+  86% { transform: rotate(-2deg); }
+}
+
+@keyframes pipWaveArm {
+  0%, 100% { transform: rotate(20deg); }
+  25% { transform: rotate(-28deg); }
+  50% { transform: rotate(18deg); }
+  75% { transform: rotate(-24deg); }
+}
+
+@keyframes pipThinkingTilt {
+  0%, 100% { transform: rotate(0deg); }
+  40%, 70% { transform: rotate(-6deg); }
+}
+
+@keyframes pipFloatSoft {
+  0%, 100% { transform: translateY(0px); opacity: 0.9; }
+  50% { transform: translateY(-5px); opacity: 1; }
+}
+
+@keyframes pipSparkleBurst {
+  0% { transform: scale(0.6); opacity: 0.2; }
+  50% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(0.95); opacity: 0.85; }
+}
+
+@keyframes pipSleepyBob {
+  0%, 100% { transform: translateY(0px) scaleY(1); }
+  50% { transform: translateY(2px) scaleY(0.98); }
+}
+
+@keyframes buddyBlink {
+  0%, 45%, 49%, 93%, 97%, 100% { transform: scaleY(1); }
+  47%, 95% { transform: scaleY(0.12); }
+}
+
 .pip-idle { animation: pipIdle 2.8s ease-in-out infinite; }
 .pip-idle .pip-layer-body,
 .pip-idle .pip-layer-outfit {
@@ -586,13 +631,24 @@ html, body {
   transform-origin: 100px 124px;
   animation: pipHeadTilt 4.8s ease-in-out infinite;
 }
+.pip-idle .pip-layer-ear-l {
+  transform-box: view-box;
+  transform-origin: 76px 80px;
+  animation: pipEarTwitchL 4.4s ease-in-out infinite;
+}
+.pip-idle .pip-layer-ear-r {
+  transform-box: view-box;
+  transform-origin: 124px 80px;
+  animation: pipEarTwitchR 4.4s ease-in-out infinite;
+}
 .pip-idle .pip-layer-eyes {
   transform-box: view-box;
   transform-origin: 100px 86px;
   animation: pipBlink 7.6s ease-in-out infinite;
 }
 .pip-idle .pip-layer-eyes.pip-eyes-happy,
-.pip-idle .pip-layer-eyes.pip-eyes-frozen {
+.pip-idle .pip-layer-eyes.pip-eyes-frozen,
+.pip-idle .pip-layer-eyes.pip-eyes-sleepy {
   animation: none;
 }
 .pip-idle .pip-layer-tail {
@@ -600,12 +656,41 @@ html, body {
   transform-origin: 138px 158px;
   animation: pipTailWag 3.2s ease-in-out infinite;
 }
+.pip-wave .pip-layer-paw-r {
+  transform-box: view-box;
+  transform-origin: 128px 142px;
+  animation: pipWaveArm 0.75s ease-in-out 3;
+}
+.pip-thinking .pip-layer-head {
+  transform-box: view-box;
+  transform-origin: 100px 124px;
+  animation: pipThinkingTilt 1.6s ease-in-out infinite;
+}
+.pip-thinking .pip-thinking-bubble,
+.pip-sleepy .pip-zzz-float {
+  animation: pipFloatSoft 1.5s ease-in-out infinite;
+}
+.pip-sleepy .pip-layer-body {
+  transform-box: view-box;
+  transform-origin: 100px 175px;
+  animation: pipSleepyBob 3.2s ease-in-out infinite;
+}
 .pip-celebrate { animation: pipCelebrate 0.65s ease-out; }
+.pip-celebrate .pip-sparkle-burst {
+  transform-box: view-box;
+  transform-origin: 100px 40px;
+  animation: pipSparkleBurst 0.65s ease-out;
+}
 .pip-shiver { animation: pipShiver 0.24s linear infinite; }
 .buddy-idle {
   transform-box: view-box;
   transform-origin: 60px 108px;
   animation: pipBreathe 2.6s ease-in-out infinite;
+}
+.buddy-idle .buddy-eyes {
+  transform-box: view-box;
+  transform-origin: 60px 54px;
+  animation: buddyBlink 6.4s ease-in-out infinite;
 }
 .flame-dance { display: inline-block; animation: flameDance 0.9s ease-in-out infinite; }
 
@@ -619,11 +704,20 @@ html, body {
   .pip-idle .pip-layer-body,
   .pip-idle .pip-layer-outfit,
   .pip-idle .pip-layer-head,
+  .pip-idle .pip-layer-ear-l,
+  .pip-idle .pip-layer-ear-r,
   .pip-idle .pip-layer-eyes,
   .pip-idle .pip-layer-tail,
+  .pip-wave .pip-layer-paw-r,
+  .pip-thinking .pip-layer-head,
+  .pip-thinking .pip-thinking-bubble,
+  .pip-sleepy .pip-zzz-float,
+  .pip-sleepy .pip-layer-body,
   .pip-celebrate,
+  .pip-celebrate .pip-sparkle-burst,
   .pip-shiver,
   .buddy-idle,
+  .buddy-idle .buddy-eyes,
   .flame-dance {
     animation: none !important;
   }
@@ -989,6 +1083,8 @@ html, body {
   width: 100vw;
   height: 100dvh;
   max-width: 100vw;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   transform: none;
   border-radius: 0;
   box-shadow: none;
@@ -996,23 +1092,59 @@ html, body {
 
 #app-stage.mobile-portrait .top-bar {
   height: auto;
-  min-height: 56px;
-  padding: 8px 12px;
-  flex-wrap: wrap;
-  gap: 8px;
+  min-height: 44px;
+  padding: 5px 10px;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+#app-stage.mobile-portrait .top-bar::-webkit-scrollbar {
+  display: none;
+}
+
+#app-stage.mobile-portrait .brand-chip {
+  padding: 2px 8px 2px 4px;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+#app-stage.mobile-portrait .brand-chip-avatar {
+  width: 28px;
+  height: 28px;
+}
+
+#app-stage.mobile-portrait .brand-version-sub,
+#app-stage.mobile-portrait .brand-tagline {
+  display: none;
 }
 
 #app-stage.mobile-portrait .hud-pills {
-  width: 100%;
-  flex-wrap: wrap;
-  gap: 6px;
+  width: auto;
+  flex-wrap: nowrap;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+#app-stage.mobile-portrait .hud-pill {
+  min-height: 30px !important;
+  padding: 2px 7px !important;
+  font-size: 11.5px !important;
+  white-space: nowrap;
+}
+
+#app-stage.mobile-portrait .top-bar .btn-sm {
+  min-height: 30px !important;
+  padding: 3px 8px !important;
+  font-size: 14px !important;
 }
 
 #app-stage.mobile-portrait .stage-main {
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  padding: 12px 14px 18px;
+  padding: 8px 10px 10px;
 }
 
 #app-stage.mobile-portrait .stage-main > .col {
@@ -1023,20 +1155,23 @@ html, body {
 
 #app-stage.mobile-portrait .stage-footer {
   height: auto;
-  min-height: 36px;
-  padding: 6px 12px;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  font-size: 12px;
+  min-height: 24px;
+  padding: 3px 10px;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+}
+
+#app-stage.mobile-portrait .footer-db-summary {
+  display: none;
 }
 
 #app-stage.mobile-portrait .btn,
-#app-stage.mobile-portrait .hud-pill,
-#app-stage.mobile-portrait .block-chip,
 #app-stage.mobile-portrait .placement-option-btn,
 #app-stage.mobile-portrait .trait-opt-btn {
-  min-height: 44px;
-  font-size: 15px !important;
+  min-height: 38px;
+  font-size: 14px !important;
 }
 
 #app-stage.mobile-portrait p,
@@ -1048,7 +1183,229 @@ html, body {
 #app-stage.mobile-portrait .quest-hint-text,
 #app-stage.mobile-portrait .stage-portal-desc,
 #app-stage.mobile-portrait .placement-pos-tag {
+  font-size: 14px !important;
+}
+
+/* Single-screen zero-scroll compact layout for Spelling, Tracing, and Stage 3 Tenses */
+#app-stage.mobile-portrait .s1-spelling-shell,
+#app-stage.mobile-portrait .s1-tracing-shell,
+#app-stage.mobile-portrait .s3-shell {
+  gap: 6px !important;
+}
+
+#app-stage.mobile-portrait .s1-spelling-shell h2,
+#app-stage.mobile-portrait .s1-tracing-shell h2,
+#app-stage.mobile-portrait .s3-shell h2 {
   font-size: 15px !important;
+}
+
+#app-stage.mobile-portrait .s1-spelling-card,
+#app-stage.mobile-portrait .s1-tracing-card,
+#app-stage.mobile-portrait .s3-board-card {
+  padding: 8px 10px !important;
+  gap: 6px !important;
+  border-radius: 18px;
+}
+
+#app-stage.mobile-portrait .s1-spelling-prompt {
+  gap: 8px !important;
+}
+
+#app-stage.mobile-portrait .s1-spelling-scene svg {
+  width: 156px !important;
+  height: 98px !important;
+}
+
+#app-stage.mobile-portrait .s1-spelling-hint-text {
+  font-size: 12px !important;
+}
+
+#app-stage.mobile-portrait #spelling-slots .btn {
+  min-width: 34px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 4px !important;
+  font-size: 18px !important;
+}
+
+#app-stage.mobile-portrait #spelling-tiles .btn {
+  min-width: 38px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 8px !important;
+  font-size: 18px !important;
+}
+
+#app-stage.mobile-portrait .s1-tracing-guide-text {
+  font-size: 12px !important;
+}
+
+#app-stage.mobile-portrait .s1-tracing-canvas-wrap {
+  padding: 4px !important;
+  border-radius: 14px !important;
+}
+
+#app-stage.mobile-portrait #tracing-canvas {
+  max-height: 168px !important;
+  width: auto !important;
+  max-width: 100% !important;
+}
+
+#app-stage.mobile-portrait .s1-sticky-actions,
+#app-stage.mobile-portrait .s3-sticky-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  width: 100%;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.94);
+  padding: 4px 2px 2px;
+  gap: 6px !important;
+}
+
+#app-stage.mobile-portrait .s1-sticky-actions .btn,
+#app-stage.mobile-portrait .s3-sticky-actions .btn {
+  min-height: 34px !important;
+  padding: 5px 10px !important;
+  font-size: 12.5px !important;
+}
+
+#app-stage.mobile-portrait .s3-header-bar {
+  gap: 3px !important;
+}
+
+#app-stage.mobile-portrait .s3-header-bar .btn {
+  min-height: 28px !important;
+  padding: 2px 8px !important;
+  font-size: 12px !important;
+}
+
+#app-stage.mobile-portrait .s3-tense-tabs {
+  width: 100%;
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 1px;
+}
+
+#app-stage.mobile-portrait .s3-tense-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+#app-stage.mobile-portrait .s3-tense-tabs .btn {
+  min-height: 26px !important;
+  padding: 2px 7px !important;
+  font-size: 11.5px !important;
+}
+
+#app-stage.mobile-portrait .s3-formula-bar {
+  padding: 4px 8px !important;
+  gap: 3px !important;
+}
+
+#app-stage.mobile-portrait .s3-formula-bar > div:first-child > div:first-child {
+  font-size: 12px !important;
+  line-height: 1.25 !important;
+}
+
+#app-stage.mobile-portrait .s3-timeline-note,
+#app-stage.mobile-portrait .s3-formula-guide,
+#app-stage.mobile-portrait .s3-goal-note,
+#app-stage.mobile-portrait .s3-scene-wrap,
+#app-stage.mobile-portrait .s3-subj-group,
+#app-stage.mobile-portrait .s3-ollie-avatar {
+  display: none !important;
+}
+
+#app-stage.mobile-portrait .s3-shell {
+  gap: 4px !important;
+}
+
+#app-stage.mobile-portrait .s3-board-card {
+  padding: 6px 8px !important;
+  gap: 4px !important;
+}
+
+#app-stage.mobile-portrait .s3-meta-pills {
+  width: 100%;
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 4px !important;
+}
+
+#app-stage.mobile-portrait .s3-meta-pills::-webkit-scrollbar {
+  display: none;
+}
+
+#app-stage.mobile-portrait .s3-meta-pills .badge-tag,
+#app-stage.mobile-portrait .s3-meta-pills .btn {
+  font-size: 10.5px !important;
+  padding: 2px 6px !important;
+  min-height: 22px !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#app-stage.mobile-portrait .s3-prompt-row {
+  gap: 3px !important;
+}
+
+#app-stage.mobile-portrait .s3-goal-note .badge-tag {
+  font-size: 11px !important;
+  padding: 2px 7px !important;
+}
+
+#app-stage.mobile-portrait .tense-slot-row {
+  padding: 4px 6px !important;
+  gap: 3px !important;
+  min-height: 30px !important;
+}
+
+#app-stage.mobile-portrait .tense-slot-row .block-chip {
+  min-height: 24px !important;
+  padding: 1px 6px !important;
+  font-size: 11px !important;
+}
+
+#app-stage.mobile-portrait .s3-chips-row {
+  gap: 4px !important;
+}
+
+#app-stage.mobile-portrait .s3-chips-row > .row {
+  gap: 4px !important;
+}
+
+#app-stage.mobile-portrait .s3-chips-row .muted {
+  font-size: 11.5px !important;
+}
+
+#app-stage.mobile-portrait .s3-shell .block-chip {
+  min-height: 26px !important;
+  padding: 2px 7px !important;
+  font-size: 11.5px !important;
+  border-radius: 10px !important;
+}
+
+#app-stage.mobile-portrait .s3-obj-action-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px !important;
+}
+
+#app-stage.mobile-portrait .s3-action-wrap {
+  width: 100%;
+  justify-content: center;
+}
+
+#app-stage.mobile-portrait .s3-ollie-bar {
+  padding: 4px 8px !important;
+  border-radius: 12px !important;
+}
+
+#app-stage.mobile-portrait .s3-ollie-bar > div {
+  font-size: 11.5px !important;
+  line-height: 1.25 !important;
 }
 
 #app-stage.mobile-portrait .lobby-grid,

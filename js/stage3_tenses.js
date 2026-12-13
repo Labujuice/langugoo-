@@ -1005,8 +1005,15 @@
       const isRecording = Boolean(rec && typeof rec.isRecording === 'function' && rec.isRecording());
       const hasRec = Boolean(rec && typeof rec.hasRecording === 'function' && rec.hasRecording(recKey));
 
+      const hintCount = global.LangugooStorage && global.LangugooStorage.getConsumableCount
+        ? global.LangugooStorage.getConsumableCount(profile, 'hint_ticket')
+        : 0;
+      const rerollCount = global.LangugooStorage && global.LangugooStorage.getConsumableCount
+        ? global.LangugooStorage.getConsumableCount(profile, 'reroll_ticket')
+        : 0;
+
       const actionBtnHtml = this.questionSolved
-        ? `<div class="row" style="gap:8px; flex-wrap:wrap;">
+        ? `<div class="row s3-sticky-actions" style="gap:8px; flex-wrap:wrap;">
              <button type="button" class="btn btn-sky btn-sm" data-action="s3-speak-sentence" aria-label="再聽一次完整造句發音">🔊 再聽一次整句</button>
              <button type="button" class="btn ${isRecording ? 'btn-berry' : 'btn-primary'} btn-sm" data-action="s3-rec-toggle" aria-label="${isRecording ? '停止錄音並儲存跟讀' : '開始錄音跟讀這一句'}">${isRecording ? '⏹️ 停止錄音' : '🎤 跟讀這一句'}</button>
              <button type="button" class="btn btn-soft btn-sm" data-action="s3-rec-play" ${hasRec ? '' : 'disabled'} title="${hasRec ? '播放剛才錄製的跟讀聲音' : '請先按「🎤 跟讀這一句」錄音'}" aria-label="播放自己剛才的跟讀錄音">▶️ 聽自己的錄音</button>
@@ -1014,25 +1021,29 @@
                ? '<button type="button" class="btn btn-leaf btn-lg" data-action="s3-new-round" aria-label="開始新一輪 5 題造句挑戰">🎲 開始新一輪 5 題</button>'
                : `<button type="button" class="btn btn-leaf btn-lg" data-action="s3-next-verb" aria-label="前往下一題，目前進度 ${this.roundProgress} 之 ${this.roundTarget}">➡️ 下一題 (${this.roundProgress}/${this.roundTarget})</button>`}
            </div>`
-        : `<button type="button" class="btn btn-leaf btn-lg" data-action="s3-check" aria-label="讓貓頭鷹 Ollie 檢查造句是否正確">🔍 讓 Ollie 檢查造句</button>`;
+        : `<div class="row s3-sticky-actions" style="gap:6px; flex-wrap:wrap;">
+             <button type="button" class="btn btn-soft btn-sm ${hintCount > 0 ? '' : 'btn-insufficient'}" data-action="s3-use-hint" aria-label="消耗 1 張聰明提示券提示正確積木">💡 提示券 (${hintCount})</button>
+             <button type="button" class="btn btn-soft btn-sm ${rerollCount > 0 ? '' : 'btn-insufficient'}" data-action="s3-use-reroll" aria-label="消耗 1 張換題魔術券換題">🔄 換題券 (${rerollCount})</button>
+             <button type="button" class="btn btn-leaf btn-lg" data-action="s3-check" aria-label="讓貓頭鷹 Ollie 檢查造句是否正確">🔍 讓 Ollie 檢查造句</button>
+           </div>`;
 
       return `
-        <div class="col" style="height:100%; justify-content:space-between; gap:8px;">
-          <div class="row-between" style="gap:10px; flex-wrap:wrap;">
+        <div class="col s3-shell" style="height:100%; justify-content:space-between; gap:8px;">
+          <div class="row-between s3-header-bar" style="gap:10px; flex-wrap:wrap;">
             <div class="row" style="flex-shrink:0;">
               <button type="button" class="btn btn-soft btn-sm" style="white-space:nowrap;" data-action="go-lobby" aria-label="回到主大廳">🏠 回大廳</button>
               <h2 style="margin:0; font-size:20px; white-space:nowrap;">🧱 六大時態工坊</h2>
             </div>
-            <div class="row" style="gap:6px; flex-wrap:wrap;">${tenseTabs}</div>
+            <div class="row s3-tense-tabs" style="gap:6px; flex-wrap:wrap;">${tenseTabs}</div>
           </div>
 
-          <div class="panel-card" style="flex:1; justify-content:space-between; padding:14px 16px; gap:8px;">
-            <div class="row-between" style="background:#EFF6FF; padding:8px 14px; border-radius:16px; flex-wrap:wrap; gap:8px;">
+          <div class="panel-card s3-board-card" style="flex:1; justify-content:space-between; padding:14px 16px; gap:8px;">
+            <div class="row-between s3-formula-bar" style="background:#EFF6FF; padding:8px 14px; border-radius:16px; flex-wrap:wrap; gap:8px;">
               <div>
                 <div style="font-weight:900; font-size:16px; color:#1D4ED8;">${t.nameZh} (${t.nameEn}) — 公式：${t.formula}</div>
-                <div style="font-size:13px; font-weight:700; color:#0369A1; margin-top:2px;">時間軸：${t.timeline}</div>
+                <div class="s3-timeline-note" style="font-size:13px; font-weight:700; color:#0369A1; margin-top:2px;">時間軸：${t.timeline}</div>
               </div>
-              <div class="row" style="flex-wrap:wrap; gap:8px;">
+              <div class="row s3-meta-pills" style="flex-wrap:wrap; gap:8px;">
                 <span class="badge-tag blue">本輪進度：${this.roundProgress} / ${this.roundTarget} 題 · 準確答對：${this.cleanScore} 題</span>
                 ${rewardBadgeHtml}
                 <span class="badge-tag green">動詞：${escapeHtml(q.verb.word)}（${escapeHtml(q.verb.meaningZh)}）</span>
@@ -1046,12 +1057,12 @@
 
             ${roundBannerHtml}
 
-            <div class="row" style="justify-content:center; gap:20px; flex-wrap:wrap;">
-              <div style="flex-shrink:0;">${sceneSvg}</div>
+            <div class="row s3-prompt-row" style="justify-content:center; gap:20px; flex-wrap:wrap;">
+              <div class="s3-scene-wrap" style="flex-shrink:0;">${sceneSvg}</div>
               <div class="col" style="flex:1; min-width:260px; gap:6px;">
-                <div class="row-between" style="flex-wrap:wrap; gap:6px;">
+                <div class="row-between s3-goal-note" style="flex-wrap:wrap; gap:6px;">
                   <span class="badge-tag purple">🔒 任務目標：請幫「${escapeHtml(subj.text)}」造句！（主詞已鎖定）</span>
-                  <span style="font-size:12px; font-weight:800; color:#475569;">[目標主詞] ＋ [助動詞] ＋ [動詞] ＋ [受詞/補語] ＋ [時間詞]</span>
+                  <span class="s3-formula-guide" style="font-size:12px; font-weight:800; color:#475569;">[目標主詞] ＋ [助動詞] ＋ [動詞] ＋ [受詞/補語] ＋ [時間詞]</span>
                 </div>
                 <div class="tense-slot-row" style="padding:10px 12px; gap:8px;">
                   <span class="block-chip subject" title="本題鎖定主詞">🔒 ${escapeHtml(subj.text)}</span>
@@ -1063,8 +1074,8 @@
               </div>
             </div>
 
-            <div class="row-between" style="gap:12px; flex-wrap:wrap;">
-              <div class="row" style="flex-wrap:wrap; gap:6px;">
+            <div class="row-between s3-chips-row" style="gap:12px; flex-wrap:wrap;">
+              <div class="row s3-subj-group" style="flex-wrap:wrap; gap:6px;">
                 <span class="muted" style="font-size:13px; font-weight:800;">🔒 目標主詞：</span>
                 ${t.subjects.map((s, idx) => {
                   const isTarget = idx === lockedIdx;
@@ -1080,25 +1091,25 @@
               </div>
             </div>
 
-            <div class="row-between" style="gap:12px; flex-wrap:wrap;">
+            <div class="row-between s3-chips-row" style="gap:12px; flex-wrap:wrap;">
               <div class="row" style="flex-wrap:wrap; gap:6px;">
                 <span class="muted" style="font-size:13px; font-weight:800;">💚 動詞形態（${escapeHtml(q.verb.word)}）：</span>
                 ${q.formsList.map((vf) => `<button type="button" class="block-chip verb ${vf === this.selectedVerbForm ? 'selected' : ''}" style="padding:7px 13px; font-size:15px;" ${this.questionSolved ? 'disabled' : ''} aria-label="選擇動詞形態：${escapeHtml(vf)}" data-action="s3-pick-verb" data-vf="${escapeHtml(vf)}">${escapeHtml(vf)}</button>`).join('')}
               </div>
             </div>
 
-            <div class="row-between" style="gap:12px; flex-wrap:wrap;">
+            <div class="row-between s3-chips-row s3-obj-action-row" style="gap:12px; flex-wrap:wrap;">
               <div class="row" style="flex-wrap:wrap; gap:6px; flex:1;">
                 <span class="muted" style="font-size:13px; font-weight:800;">🧡 受詞／補語：</span>
                 ${q.objectOptions.map((obj) => `<button type="button" class="block-chip object ${obj === this.selectedObject ? 'selected' : ''}" style="background:#FFEDD5; border-color:#F97316; color:#9A3412; padding:7px 13px; font-size:15px;" ${this.questionSolved ? 'disabled' : ''} aria-label="選擇受詞或補語：${escapeHtml(obj)}" data-action="s3-pick-obj" data-obj="${escapeHtml(obj)}">${escapeHtml(obj)}</button>`).join('')}
               </div>
-              <div class="row" style="flex-shrink:0;">
+              <div class="row s3-action-wrap" style="flex-shrink:0;">
                 ${actionBtnHtml}
               </div>
             </div>
 
-            <div class="row" style="background:#FFFBEB; border:2px solid #FDE68A; border-radius:16px; padding:7px 14px;">
-              <div style="flex-shrink:0;">${ollieSvg}</div>
+            <div class="row s3-ollie-bar" style="background:#FFFBEB; border:2px solid #FDE68A; border-radius:16px; padding:7px 14px;">
+              <div class="s3-ollie-avatar" style="flex-shrink:0;">${ollieSvg}</div>
               <div style="font-size:14px; font-weight:800; line-height:1.4; color:${this.coachFeedback && !this.coachFeedback.ok ? '#BE123C' : '#166534'};">
                 ${this.coachFeedback
                   ? escapeHtml(this.coachFeedback.coachMsg)
@@ -1113,6 +1124,70 @@
       const profile = this.app.getActiveProfile();
       if (!profile) return false;
       const audio = global.LangugooAudio;
+
+      if (action === 's3-use-hint' && this.currentQuestion && !this.questionSolved) {
+        const Storage = global.LangugooStorage;
+        const used = Storage && Storage.useConsumable ? Storage.useConsumable(profile, 'hint_ticket') : { ok: false };
+        if (!used.ok) {
+          if (audio && audio.audioSynth) audio.audioSynth.playWrong();
+          if (this.app && typeof this.app.showToast === 'function') {
+            this.app.showToast('💡 沒有聰明提示券了，可到起司商店用 30 金幣購買！');
+          }
+          return true;
+        }
+        const q = this.currentQuestion;
+        const subj = q.targetSubject || q.tense.subjects[q.targetSubjectIdx];
+        const f = q.verb.forms;
+        let expectedAux = '(無助動詞)';
+        let expectedVerb = f.base;
+        if (q.tenseId === 'present_simple') {
+          expectedVerb = subj.isThirdSingular ? f.thirdPerson : f.base;
+        } else if (q.tenseId === 'present_continuous') {
+          expectedAux = subj.be || (subj.text === 'I' ? 'am' : (['You', 'We', 'They'].includes(subj.text) ? 'are' : 'is'));
+          expectedVerb = f.presentParticiple;
+        } else if (q.tenseId === 'past_simple') {
+          expectedVerb = f.past;
+        } else if (q.tenseId === 'past_continuous') {
+          expectedAux = subj.wasWere || (['You', 'We', 'They'].includes(subj.text) ? 'were' : 'was');
+          expectedVerb = f.presentParticiple;
+        } else if (q.tenseId === 'past_perfect') {
+          expectedAux = 'had';
+          expectedVerb = f.pastParticiple;
+        } else if (q.tenseId === 'future_simple') {
+          expectedAux = 'will';
+          expectedVerb = f.base;
+        }
+        this.selectedAux = expectedAux;
+        this.selectedVerbForm = expectedVerb;
+        this.coachFeedback = {
+          ok: true,
+          coachMsg: `💡 提示券已啟動（剩 ${used.count} 張）：Ollie 幫你排好助動詞「${expectedAux}」與動詞「${expectedVerb}」，接下來選好受詞按檢查吧！`
+        };
+        if (audio && audio.audioSynth) audio.audioSynth.playClick();
+        if (this.app && this.app.storage) this.app.storage.save();
+        this.app.render();
+        return true;
+      }
+
+      if (action === 's3-use-reroll' && this.currentQuestion && !this.questionSolved) {
+        const Storage = global.LangugooStorage;
+        const used = Storage && Storage.useConsumable ? Storage.useConsumable(profile, 'reroll_ticket') : { ok: false };
+        if (!used.ok) {
+          if (audio && audio.audioSynth) audio.audioSynth.playWrong();
+          if (this.app && typeof this.app.showToast === 'function') {
+            this.app.showToast('🔄 沒有換題魔術券了，可到起司商店用 20 金幣購買！');
+          }
+          return true;
+        }
+        this.generateNewQuestion();
+        if (audio && audio.audioSynth) audio.audioSynth.playClick();
+        if (this.app && this.app.storage) this.app.storage.save();
+        if (this.app && typeof this.app.showToast === 'function') {
+          this.app.showToast(`🔄 已用換題券換一個全新動詞！（剩 ${used.count} 張）`);
+        }
+        this.app.render();
+        return true;
+      }
 
       if (action === 's3-switch-tense') {
         const nextTense = el && el.dataset ? el.dataset.tense : '';

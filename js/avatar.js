@@ -50,26 +50,45 @@
   };
 
   const SHOP_CATALOG = [
+    // Consumables (weekly recurring gold sinks)
+    { id: 'ticket_freeze', slot: 'consumable', consumableKey: 'freeze_ticket', maxHold: 3, name: '連勝急凍券', price: 100, emoji: '🧊', desc: '與 🛡️ 0/2 護盾連動：護盾用完時自動消耗 1 張擋下斷簽（持有上限 3 張）' },
+    { id: 'ticket_hint', slot: 'consumable', consumableKey: 'hint_ticket', maxHold: 10, name: '聰明提示券', price: 30, emoji: '💡', desc: '拼字自動填入下個字母，或時態積木直接提示正確關鍵積木（上限 10 張）' },
+    { id: 'ticket_reroll', slot: 'consumable', consumableKey: 'reroll_ticket', maxHold: 10, name: '換題魔術券', price: 20, emoji: '🔄', desc: '單字卡、拼字或時態卡關時立即換一題全新題目（上限 10 張）' },
+    { id: 'ticket_blindbox', slot: 'consumable', consumableKey: 'blindbox_ticket', maxHold: 10, name: '貼紙盲盒券', price: 80, emoji: '🎁', desc: '每日星星用完後也能用金幣券開貼紙盲盒（上限 10 張）' },
+    { id: 'ticket_makeover', slot: 'consumable', name: 'Pip 整容券', price: 150, emoji: '🎟️', desc: '花費 150 起司金幣即可再次自由調整 Pip 的 7 大外貌特徵！' },
     // Hats
     { id: 'hat_beret', slot: 'hat', name: '畫家小貝雷帽', price: 60, emoji: '🎨', desc: '法國畫家風紅貝雷帽' },
     { id: 'hat_explorer', slot: 'hat', name: '叢林探險帽', price: 85, emoji: '🧭', desc: '出外冒險最帥氣的卡其帽' },
     { id: 'hat_wizard', slot: 'hat', name: '星星魔法尖帽', price: 110, emoji: '🪄', desc: '閃爍魔法金星的小尖帽' },
     { id: 'hat_cap', slot: 'hat', name: '元氣反戴棒球帽', price: 55, emoji: '🧢', desc: '雙人對戰超有精神的藍帽' },
+    { id: 'hat_winter_beanie', slot: 'hat', seasonal: true, name: '限定·雪花毛帽', price: 240, emoji: '🧶', desc: '季節限定：暖呼呼紅白雪花絨球毛帽' },
+    { id: 'hat_gold_crown', slot: 'hat', golden: true, name: '黃金探險王冠', price: 320, emoji: '👑', desc: '進階純金款：鑲嵌紅寶石的探險王冠' },
     // Glasses
     { id: 'glasses_round', slot: 'glasses', name: '學霸圓框眼鏡', price: 50, emoji: '👓', desc: '貓頭鷹 Ollie 推薦款' },
     { id: 'glasses_star', slot: 'glasses', name: '巨星墨鏡', price: 75, emoji: '🕶️', desc: '酷炫桃色星星太陽眼鏡' },
     { id: 'glasses_cool', slot: 'glasses', name: '護目探險鏡', price: 90, emoji: '🥽', desc: '飛行員最愛的藍光護目鏡' },
+    { id: 'glasses_gold', slot: 'glasses', golden: true, name: '黃金星光鏡框', price: 260, emoji: '✨', desc: '進階純金款：閃耀星芒的學霸金框眼鏡' },
     // Outfits
     { id: 'outfit_striped', slot: 'outfit', name: '水手條紋衫', price: 70, emoji: '👕', desc: '清爽藍白海軍小T恤' },
     { id: 'outfit_overalls', slot: 'outfit', name: '牛仔吊帶褲', price: 95, emoji: '👖', desc: 'Pip 招牌可愛吊帶裝' },
     { id: 'outfit_cape', slot: 'outfit', name: '勇者紅披風', price: 120, emoji: '🦸', desc: '穿起來像英語小英雄！' },
     { id: 'outfit_hoodie', slot: 'outfit', name: '起司連帽衛衣', price: 100, emoji: '🧀', desc: '溫暖金黃起司圖案衛衣' },
+    { id: 'outfit_royal', slot: 'outfit', golden: true, name: '星光皇家斗篷', price: 360, emoji: '🌟', desc: '進階純金款：紫金星紋英語大師斗篷' },
     // Props
     { id: 'prop_cheese', slot: 'prop', name: '黃金小起司', price: 40, emoji: '🧀', desc: 'Pip 最愛的香濃起司塊' },
     { id: 'prop_wand', slot: 'prop', name: '星光魔法棒', price: 80, emoji: '✨', desc: '揮一揮就會拼對單字' },
     { id: 'prop_book', slot: 'prop', name: '迷你單字寶典', price: 65, emoji: '📘', desc: '隨時帶著走的圖畫筆記' },
-    // Makeover Ticket (consumable)
-    { id: 'ticket_makeover', slot: 'consumable', name: 'Pip 整容券', price: 150, emoji: '🎟️', desc: '花費 150 起司金幣即可再次自由調整 Pip 的 7 大外貌特徵！' }
+    { id: 'prop_trophy', slot: 'prop', golden: true, name: '金杯冠軍獎座', price: 280, emoji: '🏆', desc: '進階純金款：刻著 Pip 名字的純金獎盃' },
+    // Background Scene Decors
+    { id: 'decor_kitchen_curtain', slot: 'scene_decor', sceneId: 'kitchen', name: '廚房格紋窗簾', price: 140, emoji: '🪟', desc: '起司烘焙廚房專屬：暖黃格紋窗簾裝飾' },
+    { id: 'decor_forest_campfire', slot: 'scene_decor', sceneId: 'forest', name: '森林暖心營火', price: 160, emoji: '🔥', desc: '星光森林營地專屬：會跳舞的露營營火' },
+    { id: 'decor_classroom_bunting', slot: 'scene_decor', sceneId: 'classroom', name: '教室慶典彩旗', price: 150, emoji: '🎏', desc: '小老鼠學園教室專屬：七彩三角慶典旗幟' },
+    { id: 'decor_rooftop_telescope', slot: 'scene_decor', sceneId: 'rooftop', name: '屋頂星際望遠鏡', price: 180, emoji: '🔭', desc: '星空屋頂天文台專屬：觀星黃銅望遠鏡' },
+    // Buddy-exclusive Accessories
+    { id: 'buddy_leo_scarf', slot: 'buddy_gear', buddyId: 'leo', name: 'Leo 紅領巾', price: 180, emoji: '🧣', desc: '陽光貓 Leo 專屬：探險家紅領巾' },
+    { id: 'buddy_ollie_gradcap', slot: 'buddy_gear', buddyId: 'ollie', name: 'Ollie 博士方帽', price: 200, emoji: '🎓', desc: '博士鷹 Ollie 專屬：金色流蘇學士帽' },
+    { id: 'buddy_benny_bowtie', slot: 'buddy_gear', buddyId: 'benny', name: 'Benny 紳士領結', price: 170, emoji: '🎀', desc: '抱抱熊 Benny 專屬：天藍色紳士領結' },
+    { id: 'buddy_bella_ribbon', slot: 'buddy_gear', buddyId: 'bella', name: 'Bella 櫻花蝴蝶結', price: 190, emoji: '🌸', desc: '跳跳兔 Bella 專屬：粉嫩雙耳蝴蝶結' }
   ];
 
   const STICKER_CATALOG = [
@@ -105,13 +124,19 @@
   function renderPipSVG(appearance = {}, options = {}) {
     const size = options.size || 200;
     const isFrozenGag = Boolean(options.isFrozenGag);
-    const animateClass = isFrozenGag
-      ? 'pip-shiver'
-      : options.celebrate
-      ? 'pip-celebrate'
-      : options.idle
-      ? 'pip-idle'
-      : '';
+    const isSleepy = !isFrozenGag && Boolean(options.sleepy);
+    const isThinking = !isFrozenGag && !isSleepy && Boolean(options.thinking);
+    const isWave = !isFrozenGag && !isSleepy && Boolean(options.wave);
+    const isCelebrate = !isFrozenGag && !isSleepy && Boolean(options.celebrate);
+
+    const classes = [];
+    if (isFrozenGag) classes.push('pip-shiver');
+    else if (isCelebrate) classes.push('pip-celebrate');
+    else if (isSleepy) classes.push('pip-sleepy');
+    else if (isThinking) classes.push('pip-thinking');
+    else if (options.idle) classes.push('pip-idle');
+    if (isWave) classes.push('pip-wave');
+    const animateClass = classes.join(' ');
 
     const palette = getFurPalette(appearance.furColor);
     const fur = isFrozenGag ? '#9ED8F5' : palette.hex;
@@ -158,16 +183,26 @@
       outfitSvg = `
         <path d="M60 130 Q100 118 140 130 L141 165 Q100 178 59 165 Z" fill="#FBBF24" stroke="${outline}" stroke-width="3"/>
         <polygon points="91,144 109,144 102,158" fill="#FEF08A" stroke="${outline}" stroke-width="2"/>`;
+    } else if (eq.outfit === 'outfit_royal') {
+      outfitSvg = `
+        <path d="M58 126 Q100 114 142 126 L156 176 Q100 187 44 176 Z" fill="#6D28D9" stroke="#FBBF24" stroke-width="3.2"/>
+        <path d="M62 132 Q100 123 138 132" fill="none" stroke="#FDE047" stroke-width="3"/>
+        <circle cx="100" cy="130" r="6.5" fill="#FDE047" stroke="${outline}" stroke-width="2"/>
+        <text x="100" y="160" text-anchor="middle" font-size="14" fill="#FDE047">✦</text>`;
     }
     const layer3Outfit = `<g class="pip-layer-outfit" data-layer="3-outfit">${outfitSvg}</g>`;
 
-    // Layer 4: Head + Big Round Mouse Ears
+    // Layer 4: Head + Big Round Mouse Ears (with independent ear-twitch groups)
     const layer4Head = `
       <g class="pip-layer-head" data-layer="4-head">
-        <circle cx="60" cy="64" r="26" fill="${fur}" stroke="${outline}" stroke-width="3.5"/>
-        <circle cx="60" cy="64" r="16" fill="${earInner}"/>
-        <circle cx="140" cy="64" r="26" fill="${fur}" stroke="${outline}" stroke-width="3.5"/>
-        <circle cx="140" cy="64" r="16" fill="${earInner}"/>
+        <g class="pip-layer-ear-l">
+          <circle cx="60" cy="64" r="26" fill="${fur}" stroke="${outline}" stroke-width="3.5"/>
+          <circle cx="60" cy="64" r="16" fill="${earInner}"/>
+        </g>
+        <g class="pip-layer-ear-r">
+          <circle cx="140" cy="64" r="26" fill="${fur}" stroke="${outline}" stroke-width="3.5"/>
+          <circle cx="140" cy="64" r="16" fill="${earInner}"/>
+        </g>
         <ellipse cx="100" cy="92" rx="45" ry="37" fill="${fur}" stroke="${outline}" stroke-width="3.5"/>
       </g>`;
 
@@ -186,7 +221,7 @@
     }
     const layer5Cheeks = `<g data-layer="5-cheeks">${cheekSvg}</g>`;
 
-    // Layer 6: Eyes (+ Frozen Tears)
+    // Layer 6: Eyes (+ Frozen Tears / Sleepy Half-Closed)
     let eyeSvg = '';
     if (isFrozenGag) {
       eyeSvg = `
@@ -194,6 +229,10 @@
         <path d="M126 84 L112 89 L126 94" fill="none" stroke="${outline}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M74 95 Q68 106 75 111 Q81 106 74 95 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="1.5"/>
         <path d="M126 95 Q120 106 127 111 Q133 106 126 95 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="1.5"/>`;
+    } else if (isSleepy) {
+      eyeSvg = `
+        <path d="M74 87 Q82 93 90 87" fill="none" stroke="${outline}" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M110 87 Q118 93 126 87" fill="none" stroke="${outline}" stroke-width="3.2" stroke-linecap="round"/>`;
     } else if (appearance.eyeStyle === 'happy') {
       eyeSvg = `
         <path d="M74 88 Q82 79 90 88" fill="none" stroke="${outline}" stroke-width="3.5" stroke-linecap="round"/>
@@ -217,7 +256,6 @@
         <circle cx="84.5" cy="83.5" r="2.2" fill="#FFF"/>
         <circle cx="120.5" cy="83.5" r="2.2" fill="#FFF"/>`;
     } else {
-      // sparkle default
       eyeSvg = `
         <ellipse cx="82" cy="86" rx="8" ry="9" fill="#1F2937"/>
         <ellipse cx="118" cy="86" rx="8" ry="9" fill="#1F2937"/>
@@ -226,7 +264,7 @@
         <circle cx="79" cy="89" r="1.4" fill="#FFF"/>
         <circle cx="115" cy="89" r="1.4" fill="#FFF"/>`;
     }
-    const eyeStyleClass = isFrozenGag ? 'frozen' : (appearance.eyeStyle || 'sparkle');
+    const eyeStyleClass = isFrozenGag ? 'frozen' : isSleepy ? 'sleepy' : (appearance.eyeStyle || 'sparkle');
     const layer6Eyes = `<g class="pip-layer-eyes pip-eyes-${eyeStyleClass}" data-layer="6-eyes">${eyeSvg}</g>`;
 
     // Layer 7: Whiskers + Nose (+ Frozen Snot Bubble!)
@@ -265,6 +303,8 @@
     let mouthSvg = '';
     if (isFrozenGag) {
       mouthSvg = `<path d="M88 111 Q92 107 96 111 Q100 115 104 111 Q108 107 112 111" fill="none" stroke="${outline}" stroke-width="2.6" stroke-linecap="round"/>`;
+    } else if (isSleepy) {
+      mouthSvg = `<ellipse cx="100" cy="110" rx="5.5" ry="6.5" fill="#FB7185" stroke="${outline}" stroke-width="2.2"/>`;
     } else if (appearance.mouthStyle === 'grin') {
       mouthSvg = `<path d="M88 106 Q100 118 112 106 Z" fill="#FB7185" stroke="${outline}" stroke-width="2.3"/>
                   <path d="M92 106 H108" stroke="#FFF" stroke-width="2.5"/>`;
@@ -294,6 +334,12 @@
         <rect x="67" y="76" width="29" height="19" rx="6" fill="#0EA5E9" opacity="0.72" stroke="#1E293B" stroke-width="3"/>
         <rect x="104" y="76" width="29" height="19" rx="6" fill="#0EA5E9" opacity="0.72" stroke="#1E293B" stroke-width="3"/>
         <line x1="96" y1="84" x2="104" y2="84" stroke="#1E293B" stroke-width="3"/>`;
+    } else if (eq.glasses === 'glasses_gold') {
+      glassesSvg = `
+        <circle cx="82" cy="86" r="14" fill="rgba(254,240,138,0.25)" stroke="#D97706" stroke-width="3.2"/>
+        <circle cx="118" cy="86" r="14" fill="rgba(254,240,138,0.25)" stroke="#D97706" stroke-width="3.2"/>
+        <line x1="96" y1="86" x2="104" y2="86" stroke="#D97706" stroke-width="3.2"/>
+        <text x="64" y="75" font-size="9" fill="#F59E0B">✦</text>`;
     }
 
     let propSvg = '';
@@ -307,17 +353,21 @@
       propSvg = `<rect x="132" y="135" width="22" height="26" rx="3" fill="#3B82F6" stroke="${outline}" stroke-width="2.2"/>
                  <line x1="137" y1="142" x2="149" y2="142" stroke="#FFF" stroke-width="2"/>
                  <line x1="137" y1="148" x2="149" y2="148" stroke="#FFF" stroke-width="2"/>`;
+    } else if (eq.prop === 'prop_trophy') {
+      propSvg = `<path d="M136 130 H158 L154 146 Q147 152 140 146 Z" fill="#FBBF24" stroke="#92400E" stroke-width="2.2"/>
+                 <rect x="145" y="148" width="4" height="8" fill="#D97706"/>
+                 <rect x="139" y="156" width="16" height="5" rx="2" fill="#92400E"/>`;
     }
 
     const pawsSvg = `
-      <ellipse cx="64" cy="142" rx="10" ry="7" transform="rotate(-20 64 142)" fill="${fur}" stroke="${outline}" stroke-width="2.5"/>
-      <ellipse cx="136" cy="142" rx="10" ry="7" transform="rotate(20 136 142)" fill="${fur}" stroke="${outline}" stroke-width="2.5"/>`;
+      <ellipse class="pip-layer-paw-l" cx="64" cy="142" rx="10" ry="7" transform="rotate(-20 64 142)" fill="${fur}" stroke="${outline}" stroke-width="2.5"/>
+      <ellipse class="pip-layer-paw-r" cx="136" cy="142" rx="10" ry="7" transform="rotate(20 136 142)" fill="${fur}" stroke="${outline}" stroke-width="2.5"/>`;
 
     const layer9GlassesProps = `<g data-layer="9-glasses-props">${glassesSvg}${pawsSvg}${propSvg}</g>`;
 
-    // Layer 10: Hat / 850 Graduation Crown + Freeze Frost Overlay
+    // Layer 10: Hat / 850 Graduation Crown + Freeze/Celebrate/Thinking/Sleepy Overlays
     let hatSvg = '';
-    if (eq.crown850) {
+    if (eq.crown850 || eq.hat === 'hat_gold_crown') {
       hatSvg = `
         <path d="M74 58 L78 34 L91 46 L100 28 L109 46 L122 34 L126 58 Z" fill="#FBBF24" stroke="#92400E" stroke-width="2.8" stroke-linejoin="round"/>
         <circle cx="100" cy="48" r="4" fill="#EF4444"/><circle cx="85" cy="50" r="3" fill="#3B82F6"/><circle cx="115" cy="50" r="3" fill="#10B981"/>`;
@@ -334,17 +384,37 @@
     } else if (eq.hat === 'hat_cap') {
       hatSvg = `<path d="M74 58 Q100 35 126 58 Z" fill="#2563EB" stroke="${outline}" stroke-width="2.5"/>
                 <path d="M120 56 L142 59 Q132 64 118 60 Z" fill="#1D4ED8" stroke="${outline}" stroke-width="2.2"/>`;
+    } else if (eq.hat === 'hat_winter_beanie') {
+      hatSvg = `<path d="M72 58 Q100 28 128 58 Z" fill="#EF4444" stroke="${outline}" stroke-width="2.5"/>
+                <rect x="70" y="51" width="60" height="9" rx="4.5" fill="#FFFFFF" stroke="${outline}" stroke-width="2.2"/>
+                <circle cx="100" cy="28" r="7" fill="#FFFFFF" stroke="${outline}" stroke-width="2.2"/>`;
     }
 
-    const frostSvg = isFrozenGag
+    const moodOverlay = isFrozenGag
       ? `<g opacity="0.9">
            <text x="26" y="48" font-size="18">❄️</text>
            <text x="155" y="55" font-size="16">🥶</text>
            <path d="M36 90 L30 96 M32 104 L25 107 M164 88 L171 94 M167 102 L175 105" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
          </g>`
+      : isCelebrate
+      ? `<g class="pip-sparkle-burst">
+           <text x="24" y="42" font-size="18">⭐</text>
+           <text x="160" y="42" font-size="18">✨</text>
+           <text x="92" y="20" font-size="16">🌟</text>
+         </g>`
+      : isThinking
+      ? `<g class="pip-thinking-bubble">
+           <circle cx="158" cy="40" r="16" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2.5"/>
+           <text x="158" y="46" text-anchor="middle" font-size="18" font-weight="900" fill="#D97706">?</text>
+         </g>`
+      : isSleepy
+      ? `<g class="pip-zzz-float">
+           <text x="150" y="44" font-size="16" font-weight="900" fill="#6366F1">Z</text>
+           <text x="164" y="30" font-size="13" font-weight="900" fill="#818CF8">z</text>
+         </g>`
       : '';
 
-    const layer10Hat = `<g data-layer="10-hat-overlay">${hatSvg}${frostSvg}</g>`;
+    const layer10Hat = `<g data-layer="10-hat-overlay">${hatSvg}${moodOverlay}</g>`;
 
     return `
       <svg class="pip-svg ${animateClass}" width="${size}" height="${size}" viewBox="0 0 200 195" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="小老鼠 Pip">
@@ -364,9 +434,15 @@
   /**
    * Animal Learning Buddies: Leo (cat), Ollie (owl), Benny (bear), Bella (rabbit)
    */
-  function renderBuddySVG(buddyId = 'leo', size = 110) {
+  function renderBuddySVG(buddyId = 'leo', size = 110, options = {}) {
     const outline = '#4A3525';
+    const gear = options.gear || (options.buddyEquipped && options.buddyEquipped[buddyId]) || null;
     if (buddyId === 'ollie') {
+      const gradCap = gear === 'buddy_ollie_gradcap'
+        ? `<polygon points="60,12 88,22 60,32 32,22" fill="#1E293B" stroke="${outline}" stroke-width="2"/>
+           <rect x="46" y="26" width="28" height="8" rx="2" fill="#334155" stroke="${outline}" stroke-width="1.8"/>
+           <line x1="84" y1="23" x2="86" y2="39" stroke="#FBBF24" stroke-width="2.5"/>`
+        : '';
       return `<svg class="buddy-idle" width="${size}" height="${size}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="貓頭鷹 Ollie">
         <ellipse cx="60" cy="70" rx="34" ry="38" fill="#8B5CF6" stroke="${outline}" stroke-width="3"/>
         <ellipse cx="60" cy="78" rx="22" ry="24" fill="#EDE9FE"/>
@@ -374,25 +450,37 @@
         <polygon points="88,36 76,24 72,40" fill="#7C3AED" stroke="${outline}" stroke-width="2.5"/>
         <circle cx="46" cy="54" r="12" fill="#FFF" stroke="${outline}" stroke-width="2.5"/>
         <circle cx="74" cy="54" r="12" fill="#FFF" stroke="${outline}" stroke-width="2.5"/>
-        <circle cx="46" cy="54" r="5" fill="#1F2937"/><circle cx="74" cy="54" r="5" fill="#1F2937"/>
+        <g class="buddy-eyes"><circle cx="46" cy="54" r="5" fill="#1F2937"/><circle cx="74" cy="54" r="5" fill="#1F2937"/></g>
         <polygon points="55,61 65,61 60,70" fill="#F59E0B" stroke="${outline}" stroke-width="2"/>
         <rect x="33" y="42" width="26" height="23" rx="12" fill="none" stroke="#F59E0B" stroke-width="2.5"/>
         <rect x="61" y="42" width="26" height="23" rx="12" fill="none" stroke="#F59E0B" stroke-width="2.5"/>
+        ${gradCap}
       </svg>`;
     }
     if (buddyId === 'benny') {
+      const bowtie = gear === 'buddy_benny_bowtie'
+        ? `<polygon points="44,76 60,82 44,88" fill="#0EA5E9" stroke="${outline}" stroke-width="2"/>
+           <polygon points="76,76 60,82 76,88" fill="#0EA5E9" stroke="${outline}" stroke-width="2"/>
+           <circle cx="60" cy="82" r="4" fill="#38BDF8" stroke="${outline}" stroke-width="1.8"/>`
+        : '';
       return `<svg class="buddy-idle" width="${size}" height="${size}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="小熊 Benny">
         <circle cx="34" cy="34" r="14" fill="#B47B4E" stroke="${outline}" stroke-width="3"/>
         <circle cx="86" cy="34" r="14" fill="#B47B4E" stroke="${outline}" stroke-width="3"/>
         <ellipse cx="60" cy="84" rx="30" ry="26" fill="#B47B4E" stroke="${outline}" stroke-width="3"/>
         <circle cx="60" cy="54" r="29" fill="#C68B59" stroke="${outline}" stroke-width="3"/>
         <ellipse cx="60" cy="61" rx="13" ry="10" fill="#FDE6C4"/>
-        <circle cx="48" cy="48" r="4" fill="#1F2937"/><circle cx="72" cy="48" r="4" fill="#1F2937"/>
+        <g class="buddy-eyes"><circle cx="48" cy="48" r="4" fill="#1F2937"/><circle cx="72" cy="48" r="4" fill="#1F2937"/></g>
         <ellipse cx="60" cy="57" rx="5" ry="3.5" fill="#4A3525"/>
         <path d="M54 63 Q60 68 66 63" fill="none" stroke="#4A3525" stroke-width="2.5" stroke-linecap="round"/>
+        ${bowtie}
       </svg>`;
     }
     if (buddyId === 'bella') {
+      const ribbon = gear === 'buddy_bella_ribbon'
+        ? `<polygon points="62,36 74,30 72,42" fill="#EC4899" stroke="${outline}" stroke-width="1.8"/>
+           <polygon points="86,32 74,36 86,42" fill="#EC4899" stroke="${outline}" stroke-width="1.8"/>
+           <circle cx="74" cy="36" r="3.5" fill="#F9A8D4" stroke="${outline}" stroke-width="1.5"/>`
+        : '';
       return `<svg class="buddy-idle" width="${size}" height="${size}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="兔子 Bella">
         <ellipse cx="44" cy="28" rx="9" ry="22" transform="rotate(-10 44 28)" fill="#FFF" stroke="${outline}" stroke-width="3"/>
         <ellipse cx="76" cy="28" rx="9" ry="22" transform="rotate(10 76 28)" fill="#FFF" stroke="${outline}" stroke-width="3"/>
@@ -400,22 +488,28 @@
         <ellipse cx="76" cy="29" rx="4.5" ry="14" transform="rotate(10 76 29)" fill="#F9A8D4"/>
         <ellipse cx="60" cy="88" rx="25" ry="22" fill="#FFF" stroke="${outline}" stroke-width="3"/>
         <circle cx="60" cy="60" r="25" fill="#FFF" stroke="${outline}" stroke-width="3"/>
-        <circle cx="50" cy="57" r="4" fill="#1F2937"/><circle cx="70" cy="57" r="4" fill="#1F2937"/>
+        <g class="buddy-eyes"><circle cx="50" cy="57" r="4" fill="#1F2937"/><circle cx="70" cy="57" r="4" fill="#1F2937"/></g>
         <ellipse cx="42" cy="64" rx="5" ry="3" fill="#F9A8D4"/><ellipse cx="78" cy="64" rx="5" ry="3" fill="#F9A8D4"/>
         <polygon points="57,63 63,63 60,67" fill="#FB7185"/>
+        ${ribbon}
       </svg>`;
     }
     // Leo (cat) default
+    const scarf = gear === 'buddy_leo_scarf'
+      ? `<path d="M40 77 Q60 85 80 77 L78 86 Q60 93 42 86 Z" fill="#EF4444" stroke="${outline}" stroke-width="2"/>
+         <polygon points="62,84 72,83 70,96 63,94" fill="#DC2626" stroke="${outline}" stroke-width="1.8"/>`
+      : '';
     return `<svg class="buddy-idle" width="${size}" height="${size}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="貓咪 Leo">
       <polygon points="32,48 36,20 53,37" fill="#FB923C" stroke="${outline}" stroke-width="3"/>
       <polygon points="88,48 84,20 67,37" fill="#FB923C" stroke="${outline}" stroke-width="3"/>
       <ellipse cx="60" cy="86" rx="26" ry="24" fill="#FB923C" stroke="${outline}" stroke-width="3"/>
       <circle cx="60" cy="56" r="26" fill="#FDBA74" stroke="${outline}" stroke-width="3"/>
-      <circle cx="49" cy="52" r="4" fill="#1F2937"/><circle cx="71" cy="52" r="4" fill="#1F2937"/>
+      <g class="buddy-eyes"><circle cx="49" cy="52" r="4" fill="#1F2937"/><circle cx="71" cy="52" r="4" fill="#1F2937"/></g>
       <polygon points="56,58 64,58 60,63" fill="#FB7185"/>
       <path d="M52 65 Q56 69 60 64 Q64 69 68 65" fill="none" stroke="${outline}" stroke-width="2.2" stroke-linecap="round"/>
       <line x1="28" y1="56" x2="42" y2="58" stroke="${outline}" stroke-width="2"/>
       <line x1="92" y1="56" x2="78" y2="58" stroke="${outline}" stroke-width="2"/>
+      ${scarf}
     </svg>`;
   }
 

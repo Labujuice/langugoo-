@@ -199,9 +199,9 @@ def main():
             # Wait for 10 shards + 5 builtin packs = 1000 / 7000
             page.wait_for_function("() => document.querySelector('.stage-footer')?.textContent.includes('1000 / 7000')")
 
-            # 1. Onboarding: v0.7 badge, age mode toggle (junior/senior), BUG-05, zero-scroll + mobile 390x844
+            # 1. Onboarding: v0.9.0 badge, age mode toggle (junior/senior), BUG-05, zero-scroll + mobile 390x844
             header_text = page.locator(".top-bar").inner_text()
-            assert "v0.8" in header_text, f"Expected v0.8 badge in Onboarding header, got: {header_text}"
+            assert "v0.9.0" in header_text, f"Expected v0.9.0 badge in Onboarding header, got: {header_text}"
             assert_all_buttons_accessible(page, "onboarding")
 
             for w, h, label in [(1280, 720, "1280x720"), (1920, 1080, "1920x1080"), (1024, 768, "1024x768")]:
@@ -260,11 +260,11 @@ def main():
             page.click('[data-action="placement-finish"]')
             page.wait_for_selector('[data-action="go-stage2"]')
 
-            # Verify Lobby: 8 Daily Quests (0/8), 1000 / 7000 shards, Langugoo v0.8, v0.7 localStorage fields
+            # Verify Lobby: 8 Daily Quests (0/8), 1000 / 7000 shards, Langugoo v0.9.0, v0.7 localStorage fields
             assert page.locator(".daily-quests-card").is_visible()
             assert page.locator(".quest-chip").count() == 8, "Lobby Daily Quests must show all 8 activities"
             assert "今日領獎進度 (0/8)" in page.content()
-            assert "Langugoo v0.8" in page.locator(".brand-chip").inner_text()
+            assert "Langugoo v0.9.0" in page.locator(".brand-chip").inner_text()
             assert "1000 / 7000" in page.locator(".stage-footer").inner_text()
             assert_all_buttons_accessible(page, "lobby")
 
@@ -288,7 +288,7 @@ def main():
             page.set_viewport_size({"width": 1280, "height": 720})
             page.evaluate("() => window.dispatchEvent(new Event('resize'))")
             page.wait_for_timeout(120)
-            print("  ✅ Onboarding (v0.8, age mode) -> 12-Q Adaptive Placement -> Lobby (1000/7000, 0/8 quests, Mobile 390) verified")
+            print("  ✅ Onboarding (v0.9.0, age mode) -> 12-Q Adaptive Placement -> Lobby (1000/7000, 0/8 quests, Mobile 390) verified")
 
             # 3. BUG-01, BUG-03, BUG-04, BUG-05 in Lobby & Modals
             # BUG-01: Clicking streak pill on 0-day profile opens Streak Info modal (NOT "斷簽了" gag)
@@ -665,7 +665,7 @@ def main():
     finally:
         server.shutdown()
 
-    print("\n🎉 All Playwright v0.8 E2E acceptance checks passed with 0 errors!")
+    print("\n🎉 All Playwright v0.9.0 E2E acceptance checks passed with 0 errors!")
 
 
 if __name__ == "__main__":

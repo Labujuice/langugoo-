@@ -507,8 +507,8 @@
           <header class="top-bar">
             <div class="row">
               <strong style="font-size:22px;">🐭 Langugoo</strong>
-              <span class="badge-tag blue">v0.8.2</span>
-              <span class="badge-tag">Play, Collect, Master English!</span>
+              <span class="badge-tag blue">v0.9.0</span>
+              <span class="badge-tag brand-tagline">Play, Collect, Master English!</span>
             </div>
             <button type="button" class="btn btn-soft btn-sm" data-action="toggle-bgm" aria-label="開啟或靜音背景音樂">${gs.bgmEnabled ? '🎵 BGM 開' : '🔇 BGM 關'}</button>
           </header>`;
@@ -521,7 +521,7 @@
             <div class="brand-chip-avatar">${miniPip}</div>
             <div>
               <div style="font-weight:900; font-size:15px;">${this.escapeHtml(profile.name)} ▾</div>
-              <div style="font-size:11px; color:#785D46;">Langugoo v0.8.2</div>
+              <div class="brand-version-sub" style="font-size:11px; color:#785D46;">Langugoo v0.9.0</div>
             </div>
           </button>
 
@@ -603,12 +603,16 @@
       const preserveScrollTop = (prevMain && this._lastRenderedViewKey === viewKey) ? prevMain.scrollTop : 0;
       this._lastRenderedViewKey = viewKey;
 
+      const footerVocabText = dbStats.visibleCount === dbStats.totalWords
+        ? `📚 詞彙資料庫：${dbStats.visibleCount} / ${dbStats.targetTotalWords} 字（真隨機出字引擎 · Schema v6）`
+        : `📚 詞彙資料庫：${dbStats.visibleCount} 字可查詢（含封存共 ${dbStats.totalWords} / ${dbStats.targetTotalWords} 字 · Schema v6）`;
+
       stage.innerHTML = `
         ${this.renderHeader(profile)}
         <main class="stage-main">${mainHtml}</main>
         <footer class="stage-footer">
           <span id="footer-screen-timer">${screenText}</span>
-          <span>📚 詞彙資料庫：${dbStats.totalWords} / ${dbStats.targetTotalWords} 字（真隨機出字引擎 · Schema v6）</span>
+          <span class="footer-db-summary">${footerVocabText}</span>
         </footer>
         ${this.lobby.renderActiveModal(profile)}
         ${screenLocked ? this._renderScreenLockOverlay() : ''}

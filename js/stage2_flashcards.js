@@ -817,17 +817,30 @@
            </div>`
         : '';
 
+      const rerollCount = global.LangugooStorage && global.LangugooStorage.getConsumableCount
+        ? global.LangugooStorage.getConsumableCount(profile, 'reroll_ticket')
+        : 0;
+      const rerollBtnHtml = !isWrongReview && (!recall || !recall.answered)
+        ? `<button type="button" class="btn btn-sm ${rerollCount > 0 ? 'btn-soft' : 'btn-soft btn-insufficient'}" data-action="s2-use-reroll" aria-label="使用換題魔術券換一張單字卡" style="font-size:12px; padding:4px 9px;">🔄 換題券 (${rerollCount})</button>`
+        : '';
+
       const frontModeControlHtml = boxNum === 1
-        ? `<button type="button"
-             class="btn btn-sm ${this.blindMode ? 'btn-sky' : 'btn-soft'}"
-             data-action="s2-toggle-blind"
-             aria-label="${this.blindMode ? '關閉盲聽圖猜字模式' : '開啟盲聽圖猜字模式'}"
-             style="font-size:12px; padding:4px 10px;">
-             ${this.blindMode ? '👁️ 盲聽圖猜字：開' : '👁️ 盲聽圖猜字模式'}
-           </button>`
-        : `<span class="badge-tag blue">${
-            boxNum === 2 ? '🎧 盲聽選字關卡' : (boxNum === 3 ? '🧩 聽音拼字關卡' : '✍️ 獨立拼寫關卡')
-          }</span>`;
+        ? `<div class="row" style="gap:4px;">
+             <button type="button"
+               class="btn btn-sm ${this.blindMode ? 'btn-sky' : 'btn-soft'}"
+               data-action="s2-toggle-blind"
+               aria-label="${this.blindMode ? '關閉盲聽圖猜字模式' : '開啟盲聽圖猜字模式'}"
+               style="font-size:12px; padding:4px 10px;">
+               ${this.blindMode ? '👁️ 盲聽圖猜字：開' : '👁️ 盲聽圖猜字模式'}
+             </button>
+             ${rerollBtnHtml}
+           </div>`
+        : `<div class="row" style="gap:4px;">
+             <span class="badge-tag blue">${
+               boxNum === 2 ? '🎧 盲聽選字關卡' : (boxNum === 3 ? '🧩 聽音拼字關卡' : '✍️ 獨立拼寫關卡')
+             }</span>
+             ${rerollBtnHtml}
+           </div>`;
 
       const recallPanelHtml = this._renderFrontRecallPanel(profile, currentWord, boxNum, recall);
 
@@ -846,13 +859,19 @@
              </div>`
           : '';
 
+        const miniReactionPip = isWrongReview
+          ? global.LangugooAvatar.renderPipSVG(profile.appearance, { size: 42, thinking: true })
+          : (recall.answered && recall.correct)
+          ? global.LangugooAvatar.renderPipSVG(profile.appearance, { size: 42, celebrate: true })
+          : '';
+
         const backBannerHtml = isWrongReview
-          ? `<div style="background:#FFE4E6; border:2px solid #FB7185; color:#9F1239; border-radius:12px; padding:6px 12px; font-size:13px; font-weight:800; width:100%; text-align:center;">
-               ❌ 回想答錯囉！已標記「再練一下」並排到最後再複習，先看看正確例句吧！
+          ? `<div class="row" style="background:#FFE4E6; border:2px solid #FB7185; color:#9F1239; border-radius:12px; padding:4px 10px; font-size:13px; font-weight:800; width:100%; justify-content:center;">
+               ${miniReactionPip}<span>❌ 回想答錯囉！已標記「再練一下」並排到最後再複習，先看看正確例句吧！</span>
              </div>`
           : (recall.answered && recall.correct
-            ? `<div style="background:#DCFCE7; border:2px solid #4ADE80; color:#166534; border-radius:12px; padding:5px 12px; font-size:13px; font-weight:800; width:100%; text-align:center;">
-                 ✅ 回想答對！連擊 Combo ×${this.combo} — 請確認例句後完成下方評估
+            ? `<div class="row" style="background:#DCFCE7; border:2px solid #4ADE80; color:#166534; border-radius:12px; padding:4px 10px; font-size:13px; font-weight:800; width:100%; justify-content:center;">
+                 ${miniReactionPip}<span>✅ 回想答對！連擊 Combo ×${this.combo} — 請確認例句後完成下方評估</span>
                </div>`
             : '');
 
@@ -1027,6 +1046,43 @@
           this.recallState = null;
         }
         global.LangugooAudio.audioSynth.playClick();
+        this.app.render();
+        return true;
+      }
+
+      if (action === 's2-use-reroll') {
+        if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
+        const sess = fp.todaySession;
+        if (!sess || !Array.isArray(sess.cardIds)) return true;
+        const doneSet = new Set(sess.completedIds || []);
+        const curIdx = sess.cardIds.findIndex((id) => !doneSet.has(id));
+        if (curIdx < 0) return true;
+
+        const VocabDB = global.LangugooVocabDB.vocabDB;
+        const tier5Unlocked = Boolean(profile.parentSettings && profile.parentSettings.tier5Unlocked);
+        const candidates = VocabDB.drawRandomWords({
+          tier: fp.currentScoreTier || 450,
+          count: 1,
+          excludeIds: sess.cardIds,
+          tier5Unlocked
+        });
+        if (!candidates || candidates.length === 0) {
+          this.app.showToast('目前這個分級沒有其他可替換的新單字囉！');
+          return true;
+        }
+        const used = Storage.useConsumable ? Storage.useConsumable(profile, 'reroll_ticket') : { ok: false };
+        if (!used.ok) {
+          global.LangugooAudio.audioSynth.playWrong();
+          this.app.showToast('🔄 沒有換題魔術券了，可到起司商店用 20 金幣購買！');
+          return true;
+        }
+        sess.cardIds[curIdx] = candidates[0].id;
+        this.isFlipped = false;
+        this.hasFlipped = false;
+        this.recallState = null;
+        global.LangugooAudio.audioSynth.playClick();
+        this.app.storage.save();
+        this.app.showToast(`🔄 已使用換題券！換成「${candidates[0].word}」（剩 ${used.count} 張）`);
         this.app.render();
         return true;
       }

@@ -104,16 +104,143 @@
           <line x1="50" y1="50" x2="74" y2="74" stroke="#78350F" stroke-width="7" stroke-linecap="round"/>
           <text x="22" y="42" font-size="26" font-weight="bold" fill="#0369A1">?</text>
         </g>`;
-      default: {
-        // Fallback compositional badge using the word's primary visual emoji + scene frame
-        const emoji = (wordObj.illustrationSpec && wordObj.illustrationSpec.emoji) || '✨';
-        const subEmoji = (wordObj.illustrationSpec && wordObj.illustrationSpec.subEmoji) || '';
-        return `<g transform="translate(106,18)">
-          <rect x="0" y="0" width="96" height="78" rx="18" fill="rgba(255,255,255,0.92)" stroke="#F59E0B" stroke-width="3" stroke-dasharray="6 4"/>
-          <text x="48" y="50" text-anchor="middle" font-size="40">${emoji}</text>
-          ${subEmoji ? `<text x="80" y="24" text-anchor="middle" font-size="20">${subEmoji}</text>` : ''}
+      default:
+        return drawThematicTemplate(wordObj || {});
+    }
+  }
+
+  function resolveSceneTemplate(wordObj) {
+    const tags = new Set(Array.isArray(wordObj.tags) ? wordObj.tags : []);
+    const theme = String(wordObj.theme || '');
+    const pos = String(wordObj.pos || 'noun');
+
+    if (tags.has('food') || tags.has('fruit') || tags.has('drink') || theme === 'food_kitchen') return 'food_table';
+    if (tags.has('weather')) return 'weather_stage';
+    if (tags.has('space') || tags.has('science') || tags.has('tech') || theme === 'science_space') return 'science_lab';
+    if (tags.has('school') || tags.has('math') || tags.has('language') || tags.has('thinking') || theme === 'school_study') return 'school_board';
+    if (tags.has('travel') || tags.has('transport') || tags.has('city') || tags.has('place') || theme === 'travel_city') return 'travel_signpost';
+    if (tags.has('art') || tags.has('music') || tags.has('sport') || theme === 'arts_sports') return 'arts_podium';
+    if (tags.has('animal') || tags.has('nature') || tags.has('ocean') || tags.has('geography') || theme === 'animals_nature') return 'nature_meadow';
+    if (tags.has('home') || tags.has('clothes') || tags.has('toy') || theme === 'daily_life') return 'cozy_home';
+    if (pos === 'verb' || tags.has('action')) return 'verb_action';
+    if (pos === 'adj' || pos === 'adv' || tags.has('feeling') || tags.has('color') || tags.has('size') || tags.has('quality')) return 'adj_showcase';
+    if (['pron', 'prep', 'modal', 'det', 'conj'].includes(pos) || tags.has('function') || theme === 'function_grammar') return 'grammar_bridge';
+    return 'cozy_home';
+  }
+
+  function drawThematicTemplate(wordObj) {
+    const o = '#3B2818';
+    const spec = wordObj.illustrationSpec || {};
+    const emoji = spec.emoji || '🌟';
+    const subEmoji = spec.subEmoji || '';
+    const tpl = resolveSceneTemplate(wordObj);
+
+    switch (tpl) {
+      case 'food_table':
+        return `<g transform="translate(118,36)">
+          <rect x="6" y="78" width="138" height="16" rx="6" fill="#D97706" stroke="${o}" stroke-width="2.5"/>
+          <rect x="22" y="94" width="10" height="24" rx="3" fill="#B45309" stroke="${o}" stroke-width="2"/>
+          <rect x="118" y="94" width="10" height="24" rx="3" fill="#B45309" stroke="${o}" stroke-width="2"/>
+          <ellipse cx="75" cy="74" rx="48" ry="12" fill="#FFFDF9" stroke="${o}" stroke-width="2.5"/>
+          <ellipse cx="75" cy="72" rx="34" ry="7" fill="#FEF3C7"/>
+          <circle cx="75" cy="44" r="28" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2.8"/>
+          <text x="75" y="57" text-anchor="middle" font-size="38">${emoji}</text>
+          ${subEmoji ? `<circle cx="118" cy="24" r="16" fill="#FFFFFF" stroke="${o}" stroke-width="2"/><text x="118" y="30" text-anchor="middle" font-size="18">${subEmoji}</text>` : ''}
         </g>`;
-      }
+
+      case 'weather_stage':
+        return `<g transform="translate(120,26)">
+          <ellipse cx="75" cy="54" rx="52" ry="30" fill="#FFFFFF" stroke="${o}" stroke-width="2.8"/>
+          <ellipse cx="46" cy="58" rx="28" ry="20" fill="#F8FAFC"/>
+          <ellipse cx="104" cy="58" rx="28" ry="20" fill="#F8FAFC"/>
+          <text x="75" y="64" text-anchor="middle" font-size="40">${emoji}</text>
+          ${subEmoji ? `<circle cx="122" cy="26" r="15" fill="#FEF9C3" stroke="${o}" stroke-width="2"/><text x="122" y="32" text-anchor="middle" font-size="17">${subEmoji}</text>` : ''}
+        </g>`;
+
+      case 'science_lab':
+        return `<g transform="translate(122,28)">
+          <rect x="8" y="6" width="128" height="92" rx="18" fill="#0F172A" stroke="#38BDF8" stroke-width="3"/>
+          <circle cx="24" cy="20" r="2.2" fill="#FDE047"/>
+          <circle cx="118" cy="24" r="2" fill="#BAE6FD"/>
+          <circle cx="72" cy="52" r="32" fill="#1E293B" stroke="#7DD3FC" stroke-width="2.5"/>
+          <text x="72" y="65" text-anchor="middle" font-size="40">${emoji}</text>
+          ${subEmoji ? `<circle cx="118" cy="78" r="16" fill="#E0F2FE" stroke="${o}" stroke-width="2"/><text x="118" y="84" text-anchor="middle" font-size="18">${subEmoji}</text>` : ''}
+        </g>`;
+
+      case 'school_board':
+        return `<g transform="translate(116,28)">
+          <rect x="6" y="4" width="136" height="92" rx="12" fill="#166534" stroke="#92400E" stroke-width="4.5"/>
+          <rect x="18" y="96" width="112" height="8" rx="4" fill="#B45309" stroke="${o}" stroke-width="2"/>
+          <circle cx="74" cy="50" r="30" fill="#FEFCE8" stroke="#FACC15" stroke-width="2.5"/>
+          <text x="74" y="63" text-anchor="middle" font-size="38">${emoji}</text>
+          ${subEmoji ? `<circle cx="122" cy="24" r="15" fill="#FFF" stroke="${o}" stroke-width="2"/><text x="122" y="30" text-anchor="middle" font-size="18">${subEmoji}</text>` : ''}
+        </g>`;
+
+      case 'travel_signpost':
+        return `<g transform="translate(118,28)">
+          <rect x="68" y="64" width="12" height="58" rx="4" fill="#92400E" stroke="${o}" stroke-width="2.5"/>
+          <path d="M14 14 H122 L138 40 L122 66 H14 Z" fill="#FEF3C7" stroke="${o}" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="72" cy="40" r="24" fill="#FFFFFF" stroke="#F59E0B" stroke-width="2.2"/>
+          <text x="72" y="52" text-anchor="middle" font-size="34">${emoji}</text>
+          ${subEmoji ? `<text x="114" y="47" text-anchor="middle" font-size="22">${subEmoji}</text>` : ''}
+        </g>`;
+
+      case 'arts_podium':
+        return `<g transform="translate(120,30)">
+          <rect x="26" y="76" width="96" height="26" rx="8" fill="#F59E0B" stroke="${o}" stroke-width="2.5"/>
+          <rect x="44" y="66" width="60" height="14" rx="5" fill="#FDE047" stroke="${o}" stroke-width="2"/>
+          <circle cx="74" cy="38" r="30" fill="#FFF1F2" stroke="#FB7185" stroke-width="3"/>
+          <text x="74" y="51" text-anchor="middle" font-size="38">${emoji}</text>
+          ${subEmoji ? `<circle cx="118" cy="24" r="15" fill="#FFF" stroke="${o}" stroke-width="2"/><text x="118" y="30" text-anchor="middle" font-size="18">${subEmoji}</text>` : ''}
+        </g>`;
+
+      case 'nature_meadow':
+        return `<g transform="translate(118,30)">
+          <ellipse cx="74" cy="96" rx="56" ry="14" fill="#4ADE80" stroke="${o}" stroke-width="2.2"/>
+          <circle cx="42" cy="78" r="16" fill="#22C55E" stroke="${o}" stroke-width="2"/>
+          <circle cx="106" cy="78" r="16" fill="#22C55E" stroke="${o}" stroke-width="2"/>
+          <circle cx="74" cy="48" r="32" fill="#ECFDF5" stroke="#10B981" stroke-width="3"/>
+          <text x="74" y="61" text-anchor="middle" font-size="40">${emoji}</text>
+          ${subEmoji ? `<circle cx="118" cy="26" r="15" fill="#FFF" stroke="${o}" stroke-width="2"/><text x="118" y="32" text-anchor="middle" font-size="18">${subEmoji}</text>` : ''}
+        </g>`;
+
+      case 'verb_action':
+        return `<g transform="translate(118,26)">
+          <path d="M12 52 Q36 22 68 34" fill="none" stroke="#0EA5E9" stroke-width="3.5" stroke-linecap="round"/>
+          <polygon points="64,26 76,36 62,40" fill="#0EA5E9"/>
+          <polygon points="78,10 90,26 110,20 104,40 122,52 104,64 110,84 90,78 78,94 66,78 46,84 52,64 34,52 52,40 46,20 66,26"
+            fill="#FEF08A" stroke="#F59E0B" stroke-width="2.5" stroke-linejoin="round"/>
+          <text x="78" y="65" text-anchor="middle" font-size="38">${emoji}</text>
+          ${subEmoji ? `<circle cx="122" cy="24" r="15" fill="#FFF" stroke="${o}" stroke-width="2"/><text x="122" y="30" text-anchor="middle" font-size="18">${subEmoji}</text>` : ''}
+        </g>`;
+
+      case 'adj_showcase':
+        return `<g transform="translate(118,28)">
+          <rect x="14" y="10" width="120" height="82" rx="22" fill="#FFF7ED" stroke="#FB923C" stroke-width="3"/>
+          <circle cx="74" cy="51" r="30" fill="#FFFFFF" stroke="#FDBA74" stroke-width="2.5"/>
+          <text x="74" y="63" text-anchor="middle" font-size="38">${emoji}</text>
+          ${subEmoji ? `<circle cx="120" cy="24" r="16" fill="#FEF3C7" stroke="${o}" stroke-width="2"/><text x="120" y="30" text-anchor="middle" font-size="18">${subEmoji}</text>` : ''}
+        </g>`;
+
+      case 'grammar_bridge':
+        return `<g transform="translate(114,32)">
+          <rect x="8" y="62" width="46" height="28" rx="8" fill="#93C5FD" stroke="${o}" stroke-width="2.5"/>
+          <rect x="94" y="62" width="46" height="28" rx="8" fill="#FDE68A" stroke="${o}" stroke-width="2.5"/>
+          <path d="M36 62 Q74 30 112 62" fill="none" stroke="#8B5CF6" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="74" cy="40" r="28" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="2.8"/>
+          <text x="74" y="52" text-anchor="middle" font-size="34">${emoji}</text>
+          ${subEmoji ? `<circle cx="122" cy="24" r="15" fill="#FFF" stroke="${o}" stroke-width="2"/><text x="122" y="30" text-anchor="middle" font-size="17">${subEmoji}</text>` : ''}
+        </g>`;
+
+      case 'cozy_home':
+      default:
+        return `<g transform="translate(118,28)">
+          <polygon points="74,4 134,38 14,38" fill="#FCA5A5" stroke="${o}" stroke-width="2.8" stroke-linejoin="round"/>
+          <rect x="22" y="38" width="104" height="68" rx="10" fill="#FFFBEB" stroke="${o}" stroke-width="2.8"/>
+          <circle cx="74" cy="70" r="26" fill="#FFFFFF" stroke="#F59E0B" stroke-width="2.4"/>
+          <text x="74" y="82" text-anchor="middle" font-size="36">${emoji}</text>
+          ${subEmoji ? `<circle cx="120" cy="30" r="15" fill="#FFF" stroke="${o}" stroke-width="2"/><text x="120" y="36" text-anchor="middle" font-size="17">${subEmoji}</text>` : ''}
+        </g>`;
     }
   }
 
@@ -126,9 +253,12 @@
     const pipScale = spec.pipScale || 0.54;
     const pipX = spec.pipX !== undefined ? spec.pipX : 8;
     const pipY = spec.pipY !== undefined ? spec.pipY : 68;
+    const isActionWord = wordObj && (wordObj.pos === 'verb' || (Array.isArray(wordObj.tags) && wordObj.tags.includes('action')));
+    const pipOpts = { size: 170 };
+    if (isActionWord) pipOpts.wave = true;
 
     const pipMarkup = global.LangugooAvatar
-      ? global.LangugooAvatar.renderPipSVG(pipAppearance, { size: 170 })
+      ? global.LangugooAvatar.renderPipSVG(pipAppearance, pipOpts)
       : '';
 
     const buddyMarkup = buddyId && global.LangugooAvatar
@@ -175,6 +305,7 @@
 
   const exported = {
     renderWordScene,
+    resolveSceneTemplate,
     BACKDROPS
   };
 
