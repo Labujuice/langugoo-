@@ -12,6 +12,9 @@
       this.toastMessage = '';
       this.toastTimer = null;
       this.screenTimer = null;
+      this.screenLockGate = null;
+      this.screenLockSuspended = false;
+      this._screenLockShown = false;
     }
 
     async boot() {
@@ -137,27 +140,160 @@
       }
     }
 
+    _isTimedView() {
+      return this.currentView !== 'onboarding' && this.currentView !== 'family';
+    }
+
+    _formatScreenTimeText(profile) {
+      const status = global.LangugooStorage.getScreenTimeStatus(profile);
+      const mins = String(Math.floor(status.usedSeconds / 60)).padStart(2, '0');
+      const secs = String(status.usedSeconds % 60).padStart(2, '0');
+      const limitMins = Math.floor(status.limitSeconds / 60);
+      const limitSecs = String(status.limitSeconds % 60).padStart(2, '0');
+      return `⏱️ 今日螢幕時間 ${mins}:${secs} / ${limitMins}:${limitSecs}`;
+    }
+
+    /**
+     * Accumulate screen time using real elapsed wall-clock time (not "+1 per interval"),
+     * pause while the tab is hidden, and stop counting once the daily limit is reached.
+     */
     startScreenTimeTicker() {
       if (this.screenTimer) clearInterval(this.screenTimer);
-      this.screenTimer = setInterval(() => {
-        const profile = this.getActiveProfile();
-        if (!profile || this.currentView === 'onboarding' || this.currentView === 'family') return;
-        const today = global.LangugooStorage.getTodayDateStr();
-        if (profile.screenTime.date !== today) {
-          profile.screenTime.date = today;
-          profile.screenTime.usedSecondsToday = 0;
+      this._lastTickAt = Date.now();
+      this._tickRemainderMs = 0;
+
+      if (!this._visibilityBound && typeof document !== 'undefined') {
+        this._visibilityBound = true;
+        document.addEventListener('visibilitychange', () => {
+          // Reset the reference point either way so hidden time is never counted.
+          this._lastTickAt = Date.now();
+          if (document.hidden) this.storage.save();
+        });
+        global.addEventListener('pagehide', () => this.storage.save());
+      }
+
+      this.screenTimer = setInterval(() => this._screenTimeTick(), 1000);
+    }
+
+    _screenTimeTick() {
+      const now = Date.now();
+      // Cap a single step so a suspended/sleeping device can't dump a huge delta into the counter.
+      const elapsed = Math.min(Math.max(0, now - (this._lastTickAt || now)), 5000);
+      this._lastTickAt = now;
+      if (typeof document !== 'undefined' && document.hidden) return;
+
+      const profile = this.getActiveProfile();
+      if (!profile || !this._isTimedView()) return;
+
+      const Storage = global.LangugooStorage;
+      const today = Storage.getTodayDateStr();
+      if (profile.screenTime.date !== today) {
+        profile.screenTime.date = today;
+        profile.screenTime.usedSecondsToday = 0;
+        profile.screenTime.bonusSecondsToday = 0;
+        this._tickRemainderMs = 0;
+      }
+
+      if (Storage.getScreenTimeStatus(profile).locked) {
+        // Already locked: never accumulate beyond the limit. Make sure the overlay is up.
+        if (!this._screenLockShown && !this.screenLockSuspended) this.render();
+        return;
+      }
+
+      this._tickRemainderMs += elapsed;
+      const wholeSeconds = Math.floor(this._tickRemainderMs / 1000);
+      if (wholeSeconds <= 0) return;
+      this._tickRemainderMs -= wholeSeconds * 1000;
+
+      const before = Storage.getScreenTimeStatus(profile);
+      const add = Math.min(wholeSeconds, before.remainingSeconds);
+      profile.screenTime.usedSecondsToday = before.usedSeconds + add;
+
+      const after = Storage.getScreenTimeStatus(profile);
+      if (after.locked) {
+        this.storage.save();
+        this.render();
+        return;
+      }
+      if (profile.screenTime.usedSecondsToday % 15 === 0) {
+        this.storage.save();
+      }
+      const timerEl = document.getElementById('footer-screen-timer');
+      if (timerEl) timerEl.textContent = this._formatScreenTimeText(profile);
+    }
+
+    _isScreenLocked(profile) {
+      if (!profile || !this._isTimedView()) return false;
+      if (this.screenLockSuspended && this.lobby && this.lobby.activeModal === 'parent_dash') return false;
+      this.screenLockSuspended = false;
+      return global.LangugooStorage.getScreenTimeStatus(profile).locked;
+    }
+
+    _renderScreenLockOverlay() {
+      if (!this.screenLockGate) {
+        const a = 6 + Math.floor(Math.random() * 4);
+        const b = 7 + Math.floor(Math.random() * 3);
+        this.screenLockGate = { a, b, ans: a * b, error: '', verified: false };
+      }
+      const g = this.screenLockGate;
+      const body = g.verified
+        ? `
+            <p class="muted" style="margin:0;">家長已驗證，請選擇：</p>
+            <button type="button" class="btn btn-primary" data-action="screenlock-extend" data-min="15" aria-label="今日延長 15 分鐘">➕ 今日延長 15 分鐘</button>
+            <button type="button" class="btn btn-soft" data-action="screenlock-open-dash" aria-label="進入家長專區調整每日上限">⚙️ 進入家長專區（調整每日上限）</button>`
+        : `
+            <p class="muted" style="margin:0;">家長可回答乘法問題來延長時間或調整上限：</p>
+            <div style="font-size:30px; font-weight:900; color:#B45309;">${g.a} × ${g.b} = ?</div>
+            <input id="screenlock-input" type="number" placeholder="輸入答案" aria-label="輸入家長乘法答案以解除鎖定"
+              style="padding:10px; font-size:20px; text-align:center; border-radius:14px; border:2.5px solid #F59E0B;" />
+            ${g.error ? `<div style="color:#E11D48; font-weight:800;">${this.escapeHtml(g.error)}</div>` : ''}
+            <button type="button" class="btn btn-primary" data-action="screenlock-verify" aria-label="驗證家長答案">🔓 家長解鎖</button>`;
+      return `
+        <div class="modal-backdrop screen-lock-overlay" role="dialog" aria-modal="true" aria-label="今日螢幕時間已用完" style="z-index:100; background:rgba(15,23,42,0.88);">
+          <div class="modal-card" style="max-width:480px;">
+            <div class="modal-header"><h3 style="margin:0;">🌙 今天玩夠囉！</h3></div>
+            <div class="modal-body col text-center">
+              <div style="font-size:56px;">😴🐭</div>
+              <p style="margin:0; font-weight:800;">今日螢幕時間已用完，Pip 要休息囉，明天再一起學英文吧！</p>
+              ${body}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    _handleScreenLockAction(action, el) {
+      const profile = this.getActiveProfile();
+      if (action === 'screenlock-verify') {
+        const input = document.getElementById('screenlock-input');
+        const val = Number(input && input.value);
+        const g = this.screenLockGate;
+        if (g && input && input.value !== '' && val === g.ans) {
+          global.LangugooAudio.audioSynth.playCorrect();
+          g.verified = true;
+        } else {
+          global.LangugooAudio.audioSynth.playWrong();
+          if (g) g.error = '算錯囉，請再試一次！';
         }
-        profile.screenTime.usedSecondsToday += 1;
-        if (profile.screenTime.usedSecondsToday % 15 === 0) {
-          this.storage.save();
-        }
-        const timerEl = document.getElementById('footer-screen-timer');
-        if (timerEl) {
-          const mins = String(Math.floor(profile.screenTime.usedSecondsToday / 60)).padStart(2, '0');
-          const secs = String(profile.screenTime.usedSecondsToday % 60).padStart(2, '0');
-          timerEl.textContent = `⏱️ 今日螢幕時間 ${mins}:${secs} / ${profile.screenTime.dailyLimitMinutes}:00`;
-        }
-      }, 1000);
+        this.render();
+        return true;
+      }
+      if (action === 'screenlock-extend' && profile && this.screenLockGate && this.screenLockGate.verified) {
+        const mins = Number(el && el.dataset.min) || 15;
+        profile.screenTime.bonusSecondsToday = (Number(profile.screenTime.bonusSecondsToday) || 0) + mins * 60;
+        this.screenLockGate = null;
+        this._lastTickAt = Date.now();
+        this.storage.save();
+        this.showToast(`⏱️ 已延長 ${mins} 分鐘，祝學習愉快！`);
+        return true;
+      }
+      if (action === 'screenlock-open-dash' && this.screenLockGate && this.screenLockGate.verified) {
+        this.screenLockGate = null;
+        this.screenLockSuspended = true;
+        this.lobby.activeModal = 'parent_dash';
+        this.render();
+        return true;
+      }
+      return false;
     }
 
     bindGlobalEvents() {
@@ -176,6 +312,12 @@
       document.addEventListener('pointerdown', unlockAudio);
 
       document.addEventListener('keydown', (event) => {
+        if (this._screenLockShown) {
+          if (event.key === 'Enter' && this.screenLockGate && !this.screenLockGate.verified) {
+            this._handleScreenLockAction('screenlock-verify', null);
+          }
+          return;
+        }
         if (this.lobby && this.lobby.activeModal === 'parent_gate' && event.key === 'Enter') {
           this.lobby.handleAction('verify-parent-gate', null, event);
           return;
@@ -190,6 +332,10 @@
         const actionEl = event.target.closest('[data-action]');
         if (!actionEl) return;
         const action = actionEl.dataset.action;
+
+        if (action.startsWith('screenlock-') && this._handleScreenLockAction(action, actionEl)) return;
+        // While the daily limit lock is up, ignore every other action behind the overlay.
+        if (this._screenLockShown) return;
 
         // Avoid flipping flashcard when clicking inner Speak button
         if (action === 's2-speak-word' || action === 's2-speak-sentence') {
@@ -361,7 +507,7 @@
           <header class="top-bar">
             <div class="row">
               <strong style="font-size:22px;">🐭 Langugoo</strong>
-              <span class="badge-tag blue">v0.8</span>
+              <span class="badge-tag blue">v0.8.1</span>
               <span class="badge-tag">Play, Collect, Master English!</span>
             </div>
             <button type="button" class="btn btn-soft btn-sm" data-action="toggle-bgm" aria-label="開啟或靜音背景音樂">${gs.bgmEnabled ? '🎵 BGM 開' : '🔇 BGM 關'}</button>
@@ -375,7 +521,7 @@
             <div class="brand-chip-avatar">${miniPip}</div>
             <div>
               <div style="font-weight:900; font-size:15px;">${this.escapeHtml(profile.name)} ▾</div>
-              <div style="font-size:11px; color:#785D46;">Langugoo v0.8</div>
+              <div style="font-size:11px; color:#785D46;">Langugoo v0.8.1</div>
             </div>
           </button>
 
@@ -430,8 +576,20 @@
         tier5Unlocked: profile ? profile.parentSettings.tier5Unlocked : false
       });
       const screenText = profile
-        ? `⏱️ 今日螢幕時間 ${String(Math.floor(profile.screenTime.usedSecondsToday / 60)).padStart(2, '0')}:${String(profile.screenTime.usedSecondsToday % 60).padStart(2, '0')} / ${profile.screenTime.dailyLimitMinutes}:00`
+        ? this._formatScreenTimeText(profile)
         : '⏱️ 等待建立小老鼠檔案';
+      const screenLocked = this._isScreenLocked(profile);
+      if (screenLocked && !this._screenLockShown) {
+        global.LangugooAudio.audioSynth.stopBgm();
+        if (global.speechSynthesis) global.speechSynthesis.cancel();
+      } else if (!screenLocked && this._screenLockShown) {
+        const gs = this.storage.getState().globalSettings;
+        if (gs.bgmEnabled && !global.LangugooAudio.audioSynth.bgmTimer) {
+          global.LangugooAudio.audioSynth.setBgmEnabled(true);
+        }
+      }
+      this._screenLockShown = screenLocked;
+      if (!screenLocked) this.screenLockGate = null;
 
       stage.innerHTML = `
         ${this.renderHeader(profile)}
@@ -441,6 +599,7 @@
           <span>📚 詞彙資料庫：${dbStats.totalWords} / ${dbStats.targetTotalWords} 字（真隨機出字引擎 · Schema v6）</span>
         </footer>
         ${this.lobby.renderActiveModal(profile)}
+        ${screenLocked ? this._renderScreenLockOverlay() : ''}
         ${this.toastMessage ? `<div class="toast-banner">${this.escapeHtml(this.toastMessage)}</div>` : ''}
       `;
 

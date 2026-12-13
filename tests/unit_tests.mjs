@@ -818,6 +818,29 @@ async function runTests() {
   assert.ok(totalBytes < 1.5 * 1024 * 1024, `Runtime size ${totalBytes} exceeds 1.5 MB`);
   console.log(`  ✅ 12. Runtime bundle size check passed: ${kb} KB (< 1536 KB)`);
 
+  // 13. Screen-time status helper (daily limit + parent-granted bonus)
+  {
+    const p = Storage.createDefaultProfile({ name: 'TimeKid' });
+    p.screenTime.dailyLimitMinutes = 15;
+    p.screenTime.usedSecondsToday = 899;
+    let st = Storage.getScreenTimeStatus(p);
+    assert.equal(st.locked, false);
+    assert.equal(st.remainingSeconds, 1);
+    p.screenTime.usedSecondsToday = 900;
+    st = Storage.getScreenTimeStatus(p);
+    assert.equal(st.locked, true);
+    assert.equal(st.limitSeconds, 900);
+    p.screenTime.bonusSecondsToday = 15 * 60;
+    st = Storage.getScreenTimeStatus(p);
+    assert.equal(st.locked, false);
+    assert.equal(st.limitSeconds, 1800);
+    assert.equal(st.remainingSeconds, 900);
+    assert.equal(p.screenTime.bonusSecondsToday, 900);
+    const fresh = Storage.createDefaultProfile({ name: 'Fresh' });
+    assert.equal(fresh.screenTime.bonusSecondsToday, 0);
+    console.log('  ✅ 13. Screen-time status / bonus helper passed');
+  }
+
   console.log('\n🎉 All v0.8 unit tests passed!');
 }
 

@@ -193,7 +193,8 @@
       screenTime: {
         dailyLimitMinutes: 30,
         date: todayStr,
-        usedSecondsToday: 0
+        usedSecondsToday: 0,
+        bonusSecondsToday: 0
       },
       parentSettings: {
         tier5Unlocked: false,
@@ -338,6 +339,7 @@
     ensureDailyRewards(hydrated, todayStr);
     if (hydrated.screenTime.date !== todayStr) {
       hydrated.screenTime.usedSecondsToday = 0;
+      hydrated.screenTime.bonusSecondsToday = 0;
       hydrated.screenTime.date = todayStr;
     }
 
@@ -573,6 +575,24 @@
       learning,
       masteredPct: total > 0 ? Math.round((mastered / total) * 100) : 0,
       learningPct: total > 0 ? Math.round((learning / total) * 100) : 0
+    };
+  }
+
+  /**
+   * Daily screen-time status. Limit = parent daily limit + any parent-granted bonus for today.
+   * Pure helper (no side effects) so UI ticker, lock overlay and tests share one definition.
+   */
+  function getScreenTimeStatus(profile) {
+    const st = (profile && profile.screenTime) || {};
+    const used = Math.max(0, Math.floor(Number(st.usedSecondsToday) || 0));
+    const limitMin = Number(st.dailyLimitMinutes) > 0 ? Number(st.dailyLimitMinutes) : 30;
+    const bonus = Math.max(0, Math.floor(Number(st.bonusSecondsToday) || 0));
+    const limitSeconds = limitMin * 60 + bonus;
+    return {
+      usedSeconds: used,
+      limitSeconds,
+      remainingSeconds: Math.max(0, limitSeconds - used),
+      locked: used >= limitSeconds
     };
   }
 
@@ -911,6 +931,7 @@
       }
       if (prof.screenTime && prof.screenTime.date !== todayStr) {
         prof.screenTime.usedSecondsToday = 0;
+        prof.screenTime.bonusSecondsToday = 0;
         prof.screenTime.date = todayStr;
       }
       const streakStatus = reconcileStreakOnOpen(prof, todayStr);
@@ -1115,6 +1136,7 @@
     isTierUnlocked,
     getMasteryBreakdown,
     getUnlockedTensesForProfile,
+    getScreenTimeStatus,
     ensureAnalytics,
     recordAnalyticsEvent,
     getWeeklyAnalyticsSummary,
