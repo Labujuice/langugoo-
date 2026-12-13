@@ -1,0 +1,3017 @@
+{
+  "packId": "shard_750_explorer_v1",
+  "title": "750 分探索進階擴充包 (Builder Explorer Shard)",
+  "tier": 750,
+  "version": "1.0.0",
+  "words": [
+    {
+      "id": "w_750_actor",
+      "word": "actor",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈæk.tər/",
+      "meaningZh": "演員",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "leo",
+        "emoji": "🎭",
+        "subEmoji": "🌟",
+        "sceneDesc": "站在溫暖聚光燈下鞠躬謝幕的舞台主角"
+      },
+      "exampleEn": "The young actor smiled warmly under the bright stage lights.",
+      "exampleZh": "年輕的演員在明亮的舞台燈光下親切地微笑。",
+      "tags": [
+        "art",
+        "people"
+      ]
+    },
+    {
+      "id": "w_750_chef",
+      "word": "chef",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ʃef/",
+      "meaningZh": "主廚；廚師",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "benny",
+        "emoji": "🧑‍🍳",
+        "subEmoji": "🍲",
+        "sceneDesc": "戴著白色高帽在廚房裡攪拌濃湯的廚師"
+      },
+      "exampleEn": "The chef cooked a hot bowl of vegetable soup for lunch.",
+      "exampleZh": "主廚為午餐煮了一碗熱騰騰的蔬菜湯。",
+      "tags": [
+        "food",
+        "people"
+      ]
+    },
+    {
+      "id": "w_750_coach",
+      "word": "coach",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/koʊtʃ/",
+      "meaningZh": "教練",
+      "secondaryMeaningZh": "（名詞）長途巴士；（動詞）指導",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "ollie",
+        "emoji": "🧢",
+        "subEmoji": "⚽",
+        "sceneDesc": "吹著哨子在草地指導小隊員練習傳球"
+      },
+      "exampleEn": "Our coach taught us a smart trick during soccer practice.",
+      "exampleZh": "我們的教練在足球練習時教了一個聰明的技巧。",
+      "tags": [
+        "sport",
+        "people"
+      ]
+    },
+    {
+      "id": "w_750_guest",
+      "word": "guest",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ɡest/",
+      "meaningZh": "客人；賓客",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "bella",
+        "emoji": "🛎️",
+        "subEmoji": "🍵",
+        "sceneDesc": "微笑端上熱茶與點心迎接來訪的朋友"
+      },
+      "exampleEn": "Mom poured warm tea for every guest at our home.",
+      "exampleZh": "媽媽為我們家的每位客人都倒了溫熱的茶。",
+      "tags": [
+        "social",
+        "people"
+      ]
+    },
+    {
+      "id": "w_750_guide",
+      "word": "guide",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ɡaɪd/",
+      "meaningZh": "導遊；嚮導",
+      "secondaryMeaningZh": "（名詞）指南；（動詞）引導",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "mountain",
+        "buddy": null,
+        "emoji": "🚩",
+        "subEmoji": "🗺️",
+        "sceneDesc": "舉著小旗子在山林步道前講解自然生態"
+      },
+      "exampleEn": "A friendly guide showed us the old temple on the hill.",
+      "exampleZh": "親切的導遊帶我們參觀山丘上的古老廟宇。",
+      "tags": [
+        "travel",
+        "people"
+      ]
+    },
+    {
+      "id": "w_750_scientist",
+      "word": "scientist",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈsaɪ.ən.tɪst/",
+      "meaningZh": "科學家",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "🧑‍🔬",
+        "subEmoji": "🔬",
+        "sceneDesc": "穿著白袍透過顯微鏡觀察葉片紋理的人"
+      },
+      "exampleEn": "The scientist studied clean river water inside a bright lab.",
+      "exampleZh": "那位科學家在明亮的實驗室裡研究乾淨的河水。",
+      "tags": [
+        "science",
+        "people"
+      ]
+    },
+    {
+      "id": "w_750_band",
+      "word": "band",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/bænd/",
+      "meaningZh": "樂團",
+      "secondaryMeaningZh": "（名詞）髮帶；條帶",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "leo",
+        "emoji": "🎸",
+        "subEmoji": "🥁",
+        "sceneDesc": "三名同學合奏吉他與鼓的校園演奏組合"
+      },
+      "exampleEn": "Our school band played a happy song after the game.",
+      "exampleZh": "我們學校的樂團在比賽後演奏了輕快的歌曲。",
+      "tags": [
+        "music",
+        "school"
+      ]
+    },
+    {
+      "id": "w_750_club",
+      "word": "club",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/klʌb/",
+      "meaningZh": "社團；俱樂部",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "bella",
+        "emoji": "🧩",
+        "subEmoji": "🤝",
+        "sceneDesc": "下課後大家圍坐教室桌面一起下棋聊天"
+      },
+      "exampleEn": "Bella joined the chess club because she loves smart games.",
+      "exampleZh": "Bella 參加了西洋棋社團，因為她喜歡動腦遊戲。",
+      "tags": [
+        "hobby",
+        "school"
+      ]
+    },
+    {
+      "id": "w_750_contest",
+      "word": "contest",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈkɑːn.test/",
+      "meaningZh": "比賽；競賽",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "benny",
+        "emoji": "🏅",
+        "subEmoji": "🎨",
+        "sceneDesc": "牆上掛滿小朋友繪畫作品的校園比賽現場"
+      },
+      "exampleEn": "Pip won second place in the school drawing contest.",
+      "exampleZh": "Pip 在學校的繪畫比賽中贏得了第二名。",
+      "tags": [
+        "achievement",
+        "school"
+      ]
+    },
+    {
+      "id": "w_750_exam",
+      "word": "exam",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ɪɡˈzæm/",
+      "meaningZh": "考試；測驗",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": null,
+        "emoji": "📝",
+        "subEmoji": "⏰",
+        "sceneDesc": "書桌上整齊放著試卷、鉛筆與橡皮擦"
+      },
+      "exampleEn": "Ollie studied quietly for the math exam all afternoon.",
+      "exampleZh": "Ollie 整個下午都在安靜地準備數學考試。",
+      "tags": [
+        "school",
+        "achievement"
+      ]
+    },
+    {
+      "id": "w_750_grade",
+      "word": "grade",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ɡreɪd/",
+      "meaningZh": "年級",
+      "secondaryMeaningZh": "（名詞）成績；等級",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "leo",
+        "emoji": "🎓",
+        "subEmoji": "📚",
+        "sceneDesc": "背著書包走進五年級明亮教室的小朋友"
+      },
+      "exampleEn": "My older sister is in fifth grade at this school.",
+      "exampleZh": "我姊姊在這所學校讀五年級。",
+      "tags": [
+        "school",
+        "achievement"
+      ]
+    },
+    {
+      "id": "w_750_history",
+      "word": "history",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈhɪs.tə.ri/",
+      "meaningZh": "歷史",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "📜",
+        "subEmoji": "🏛️",
+        "sceneDesc": "攤開在木桌上畫著古老建築的泛黃卷軸"
+      },
+      "exampleEn": "We read a fascinating story about island history today.",
+      "exampleZh": "我們今天讀了一段關於海島歷史的有趣故事。",
+      "tags": [
+        "school",
+        "culture"
+      ]
+    },
+    {
+      "id": "w_750_poem",
+      "word": "poem",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈpoʊ.əm/",
+      "meaningZh": "詩；詩歌",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "bella",
+        "emoji": "📖",
+        "subEmoji": "🌸",
+        "sceneDesc": "在微風吹拂的草地上寫滿押韻短句的本子"
+      },
+      "exampleEn": "Bella wrote a sweet poem about spring rain and flowers.",
+      "exampleZh": "Bella 寫了一首關於春雨與花朵的優美小詩。",
+      "tags": [
+        "art",
+        "language"
+      ]
+    },
+    {
+      "id": "w_750_stage",
+      "word": "stage",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/steɪdʒ/",
+      "meaningZh": "舞台",
+      "secondaryMeaningZh": "（名詞）階段",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": null,
+        "emoji": "🎪",
+        "subEmoji": "💡",
+        "sceneDesc": "拉開紅色布幕並點亮腳燈的木頭表演台"
+      },
+      "exampleEn": "The little dancers walked onto the wooden stage together.",
+      "exampleZh": "小舞者們一起走上了木頭舞台。",
+      "tags": [
+        "art",
+        "music"
+      ]
+    },
+    {
+      "id": "w_750_alarm",
+      "word": "alarm",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/əˈlɑːrm/",
+      "meaningZh": "警報器；警報",
+      "secondaryMeaningZh": "（名詞）鬧鐘",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "benny",
+        "emoji": "🚨",
+        "subEmoji": "🔔",
+        "sceneDesc": "牆上亮起紅燈並發出提醒聲響的消防警報器"
+      },
+      "exampleEn": "The fire alarm rang loudly during our school drill.",
+      "exampleZh": "學校演習時，火災警報器大聲響起。",
+      "tags": [
+        "safety",
+        "time"
+      ]
+    },
+    {
+      "id": "w_750_computer",
+      "word": "computer",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/kəmˈpjuː.tər/",
+      "meaningZh": "電腦",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "💻",
+        "subEmoji": "🖱️",
+        "sceneDesc": "教室書桌上打開簡報畫面的銀色筆電"
+      },
+      "exampleEn": "Pip uses the school computer to look up animal facts.",
+      "exampleZh": "Pip 使用學校的電腦查詢動物資料。",
+      "tags": [
+        "tech",
+        "school"
+      ]
+    },
+    {
+      "id": "w_750_email",
+      "word": "email",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈiː.meɪl/",
+      "meaningZh": "電子郵件",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "leo",
+        "emoji": "📧",
+        "subEmoji": "✉️",
+        "sceneDesc": "信封圖示從螢幕飛向遠方朋友的連線畫面"
+      },
+      "exampleEn": "Dad sent an email with photos to Grandma last night.",
+      "exampleZh": "爸爸昨晚寄了一封附有照片的電子郵件給奶奶。",
+      "tags": [
+        "tech",
+        "social"
+      ]
+    },
+    {
+      "id": "w_750_engine",
+      "word": "engine",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈen.dʒɪn/",
+      "meaningZh": "引擎；發動機",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": null,
+        "emoji": "⚙️",
+        "subEmoji": "🚂",
+        "sceneDesc": "火車頭裡整齊運轉的金屬齒輪與動力裝置"
+      },
+      "exampleEn": "The silver train engine hummed softly at the station.",
+      "exampleZh": "銀色火車的引擎在車站裡輕聲運轉著。",
+      "tags": [
+        "tech",
+        "transport"
+      ]
+    },
+    {
+      "id": "w_750_internet",
+      "word": "internet",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈɪn.tər.net/",
+      "meaningZh": "網際網路；網路",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "night",
+        "buddy": "bella",
+        "emoji": "🌐",
+        "subEmoji": "📶",
+        "sceneDesc": "地球周圍閃爍藍色光點與無線訊號波紋"
+      },
+      "exampleEn": "The internet connects schools across many different countries.",
+      "exampleZh": "網際網路將許多不同國家的學校連結在一起。",
+      "tags": [
+        "tech",
+        "social"
+      ]
+    },
+    {
+      "id": "w_750_keyboard",
+      "word": "keyboard",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈkiː.bɔːrd/",
+      "meaningZh": "鍵盤",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "benny",
+        "emoji": "⌨️",
+        "subEmoji": "🔤",
+        "sceneDesc": "整齊排列英文字母按鍵的白色電腦輸入板"
+      },
+      "exampleEn": "Leo types slowly on the clean white keyboard.",
+      "exampleZh": "Leo 在乾淨的白色鍵盤上慢慢打字。",
+      "tags": [
+        "tech",
+        "school"
+      ]
+    },
+    {
+      "id": "w_750_robot",
+      "word": "robot",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈroʊ.bɑːt/",
+      "meaningZh": "機器人",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "leo",
+        "emoji": "🤖",
+        "subEmoji": "🔧",
+        "sceneDesc": "會揮手打招呼的圓頭銀色小小科技夥伴"
+      },
+      "exampleEn": "Our small robot can pick up paper cups by itself.",
+      "exampleZh": "我們的小機器人能自己撿起紙杯。",
+      "tags": [
+        "tech",
+        "science"
+      ]
+    },
+    {
+      "id": "w_750_screen",
+      "word": "screen",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/skriːn/",
+      "meaningZh": "螢幕",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "night",
+        "buddy": null,
+        "emoji": "🖥️",
+        "subEmoji": "🎬",
+        "sceneDesc": "顯示彩色星空動畫的平整發光顯示面板"
+      },
+      "exampleEn": "The colorful map appeared clearly on the bright screen.",
+      "exampleZh": "彩色的地圖清楚地出現在明亮的螢幕上。",
+      "tags": [
+        "tech",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_750_brain",
+      "word": "brain",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/breɪn/",
+      "meaningZh": "大腦；頭腦",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "🧠",
+        "subEmoji": "📚",
+        "sceneDesc": "發出一顆金色小燈泡思考靈感的智慧圖示"
+      },
+      "exampleEn": "Your brain needs good sleep to learn new things well.",
+      "exampleZh": "你的大腦需要充足睡眠才能學好新事物。",
+      "tags": [
+        "body",
+        "health"
+      ]
+    },
+    {
+      "id": "w_750_fever",
+      "word": "fever",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈfiː.vər/",
+      "meaningZh": "發燒",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "benny",
+        "emoji": "🤒",
+        "subEmoji": "🌡️",
+        "sceneDesc": "額頭貼著冰涼退熱貼並拿著體溫計休息"
+      },
+      "exampleEn": "Benny stayed in bed because he had a mild fever.",
+      "exampleZh": "Benny 待在床上休息，因為他有點輕微發燒。",
+      "tags": [
+        "health",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_750_headache",
+      "word": "headache",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈhed.eɪk/",
+      "meaningZh": "頭痛",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "night",
+        "buddy": "bella",
+        "emoji": "🤕",
+        "subEmoji": "💧",
+        "sceneDesc": "輕扶額頭並喝溫水在安靜房間裡放鬆"
+      },
+      "exampleEn": "A quiet nap helped Mom recover from her headache.",
+      "exampleZh": "安靜的小睡幫助媽媽從頭痛中恢復。",
+      "tags": [
+        "health",
+        "body"
+      ]
+    },
+    {
+      "id": "w_750_heart",
+      "word": "heart",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/hɑːrt/",
+      "meaningZh": "心臟；愛心",
+      "secondaryMeaningZh": "（名詞）核心；心意",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": null,
+        "emoji": "❤️",
+        "subEmoji": "🏃",
+        "sceneDesc": "跑步後噗通噗通跳動充滿活力的紅色愛心"
+      },
+      "exampleEn": "Running makes your heart beat faster and stay strong.",
+      "exampleZh": "跑步會讓你的心臟跳得更快並保持強壯。",
+      "tags": [
+        "body",
+        "health"
+      ]
+    },
+    {
+      "id": "w_750_medicine",
+      "word": "medicine",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈmed.ə.sən/",
+      "meaningZh": "藥物；藥水",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "leo",
+        "emoji": "💊",
+        "subEmoji": "🥤",
+        "sceneDesc": "桌邊擺著溫開水與量好刻度的棕色藥水杯"
+      },
+      "exampleEn": "The doctor gave Leo some medicine after the checkup.",
+      "exampleZh": "醫生在檢查後給了 Leo 一些藥物。",
+      "tags": [
+        "health",
+        "safety"
+      ]
+    },
+    {
+      "id": "w_750_cave",
+      "word": "cave",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/keɪv/",
+      "meaningZh": "洞穴；山洞",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "mountain",
+        "buddy": "benny",
+        "emoji": "🦇",
+        "subEmoji": "🪨",
+        "sceneDesc": "岩石山壁下被藤蔓遮住入口的涼爽石洞"
+      },
+      "exampleEn": "Two tiny bats slept inside the cool dark cave.",
+      "exampleZh": "兩隻小蝙蝠在涼爽陰暗的洞穴裡睡覺。",
+      "tags": [
+        "geography",
+        "nature"
+      ]
+    },
+    {
+      "id": "w_750_coast",
+      "word": "coast",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/koʊst/",
+      "meaningZh": "海岸；沿岸",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "ocean",
+        "buddy": "bella",
+        "emoji": "🏖️",
+        "subEmoji": "🌊",
+        "sceneDesc": "白色浪花輕輕拍打彎曲沙岸的藍天海邊"
+      },
+      "exampleEn": "We rode our bikes along the sunny eastern coast.",
+      "exampleZh": "我們沿著陽光灑落的東海岸騎腳踏車。",
+      "tags": [
+        "geography",
+        "ocean"
+      ]
+    },
+    {
+      "id": "w_750_earth",
+      "word": "earth",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ɜːrθ/",
+      "meaningZh": "地球",
+      "secondaryMeaningZh": "（名詞）泥土",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "night",
+        "buddy": "ollie",
+        "emoji": "🌍",
+        "subEmoji": "✨",
+        "sceneDesc": "在深藍太空中緩緩自轉的蔚藍綠色星球"
+      },
+      "exampleEn": "Every living thing on earth needs clean air and water.",
+      "exampleZh": "地球上的每個生物都需要乾淨的空氣和水。",
+      "tags": [
+        "nature",
+        "science"
+      ]
+    },
+    {
+      "id": "w_750_field",
+      "word": "field",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/fiːld/",
+      "meaningZh": "田野；草場",
+      "secondaryMeaningZh": "（名詞）領域；運動場",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "benny",
+        "emoji": "🌾",
+        "subEmoji": "☀️",
+        "sceneDesc": "金黃稻穗與青翠小草隨風起伏的寬廣原野"
+      },
+      "exampleEn": "Bright sunflowers grew across the wide green field.",
+      "exampleZh": "明亮的向日葵長滿了寬闊的綠色田野。",
+      "tags": [
+        "nature",
+        "geography"
+      ]
+    },
+    {
+      "id": "w_750_flood",
+      "word": "flood",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/flʌd/",
+      "meaningZh": "洪水；水災",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "ocean",
+        "buddy": null,
+        "emoji": "🌊",
+        "subEmoji": "🌧️",
+        "sceneDesc": "大雨過後河水滿出堤防的警示氣象畫面"
+      },
+      "exampleEn": "Strong walls help protect the village from a flood.",
+      "exampleZh": "堅固的堤防能保護村莊免於洪水侵襲。",
+      "tags": [
+        "weather",
+        "safety"
+      ]
+    },
+    {
+      "id": "w_750_hill",
+      "word": "hill",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/hɪl/",
+      "meaningZh": "小山；山丘",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "leo",
+        "emoji": "⛰️",
+        "subEmoji": "🪁",
+        "sceneDesc": "鋪滿柔軟綠草緩緩升起的圓滾滾矮坡"
+      },
+      "exampleEn": "We flew a red kite on top of the breezy hill.",
+      "exampleZh": "我們在微風吹拂的小山頂上放紅色風箏。",
+      "tags": [
+        "geography",
+        "nature"
+      ]
+    },
+    {
+      "id": "w_750_jungle",
+      "word": "jungle",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈdʒʌŋ.ɡəl/",
+      "meaningZh": "叢林；熱帶雨林",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "forest",
+        "buddy": "ollie",
+        "emoji": "🌴",
+        "subEmoji": "🦜",
+        "sceneDesc": "茂密藤蔓、蕨類與彩色鸚鵡交織的雨林"
+      },
+      "exampleEn": "Colorful parrots fly high through the warm green jungle.",
+      "exampleZh": "色彩繽紛的鸚鵡在溫暖翠綠的叢林裡高飛。",
+      "tags": [
+        "nature",
+        "animal"
+      ]
+    },
+    {
+      "id": "w_750_seed",
+      "word": "seed",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/siːd/",
+      "meaningZh": "種子",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "bella",
+        "emoji": "🌱",
+        "subEmoji": "🫘",
+        "sceneDesc": "埋進濕潤棕色花盆泥土裡準備發芽的小豆粒"
+      },
+      "exampleEn": "Pip planted a tiny bean seed in the sunny garden.",
+      "exampleZh": "Pip 在陽光灑落的花園裡種下一顆小豆種子。",
+      "tags": [
+        "nature",
+        "science"
+      ]
+    },
+    {
+      "id": "w_750_thunder",
+      "word": "thunder",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈθʌn.dər/",
+      "meaningZh": "雷聲",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "night",
+        "buddy": null,
+        "emoji": "⛈️",
+        "subEmoji": "⚡",
+        "sceneDesc": "烏雲密布的夜空中發出隆隆聲響的閃電雲"
+      },
+      "exampleEn": "We heard distant thunder before the summer rain started.",
+      "exampleZh": "在夏雨開始之前，我們聽見了遠方的雷聲。",
+      "tags": [
+        "weather",
+        "sound"
+      ]
+    },
+    {
+      "id": "w_750_accident",
+      "word": "accident",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈæk.sə.dənt/",
+      "meaningZh": "意外；事故",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "benny",
+        "emoji": "⚠️",
+        "subEmoji": "⛑️",
+        "sceneDesc": "斑馬線旁提醒行人放慢腳步的安全標誌"
+      },
+      "exampleEn": "Slowing down at corners helps prevent a bike accident.",
+      "exampleZh": "轉彎時減速有助於預防騎腳踏車發生意外。",
+      "tags": [
+        "safety",
+        "city"
+      ]
+    },
+    {
+      "id": "w_750_advice",
+      "word": "advice",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ədˈvaɪs/",
+      "meaningZh": "建議；忠告",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "💬",
+        "subEmoji": "🌟",
+        "sceneDesc": "老師微笑傾聽並給予實用學習方向的對話泡"
+      },
+      "exampleEn": "My teacher gave me helpful advice before my speech.",
+      "exampleZh": "老師在我的演講前給了我很有幫助的建議。",
+      "tags": [
+        "social",
+        "thinking"
+      ]
+    },
+    {
+      "id": "w_750_chore",
+      "word": "chore",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/tʃɔːr/",
+      "meaningZh": "家事；雜務",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "bella",
+        "emoji": "🧹",
+        "subEmoji": "🧺",
+        "sceneDesc": "拿著抹布與小掃把把家裡整理得亮晶晶"
+      },
+      "exampleEn": "Setting the dinner table is my favorite daily chore.",
+      "exampleZh": "擺放晚餐餐具是我最喜歡的日常家事。",
+      "tags": [
+        "home",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_750_diary",
+      "word": "diary",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈdaɪ.ə.ri/",
+      "meaningZh": "日記；記事本",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "night",
+        "buddy": "bella",
+        "emoji": "📔",
+        "subEmoji": "🖊️",
+        "sceneDesc": "睡前在暖黃檯燈下用粉紅筆寫下今天的心情"
+      },
+      "exampleEn": "Leo writes three happy lines in his diary every night.",
+      "exampleZh": "Leo 每晚都會在他的日記裡寫下三行開心事。",
+      "tags": [
+        "school",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_750_dream",
+      "word": "dream",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/driːm/",
+      "meaningZh": "夢；夢境",
+      "secondaryMeaningZh": "（名詞）夢想；（動詞）作夢",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "night",
+        "buddy": null,
+        "emoji": "💭",
+        "subEmoji": "🌙",
+        "sceneDesc": "彎月雲朵上漂浮著閃亮星星與飛翔氣球"
+      },
+      "exampleEn": "I had a funny dream about a flying whale last night.",
+      "exampleZh": "我昨晚做了一個關於會飛鯨魚的有趣夢。",
+      "tags": [
+        "thinking",
+        "feeling"
+      ]
+    },
+    {
+      "id": "w_750_habit",
+      "word": "habit",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈhæb.ɪt/",
+      "meaningZh": "習慣",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "leo",
+        "emoji": "🪥",
+        "subEmoji": "✅",
+        "sceneDesc": "在打卡表上每天勾選刷牙與喝水的整齊紀錄"
+      },
+      "exampleEn": "Brushing teeth after dinner is a very healthy habit.",
+      "exampleZh": "晚餐後刷牙是一個非常健康的習慣。",
+      "tags": [
+        "daily",
+        "health"
+      ]
+    },
+    {
+      "id": "w_750_hour",
+      "word": "hour",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈaʊ.ər/",
+      "meaningZh": "小時",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": null,
+        "emoji": "🕐",
+        "subEmoji": "⏳",
+        "sceneDesc": "長針剛好繞完一圈整整六十分鐘的掛鐘"
+      },
+      "exampleEn": "The train ride to the coast takes about one hour.",
+      "exampleZh": "搭火車到海岸大約需要一個小時。",
+      "tags": [
+        "time",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_750_menu",
+      "word": "menu",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈmen.juː/",
+      "meaningZh": "菜單",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "benny",
+        "emoji": "📋",
+        "subEmoji": "🍝",
+        "sceneDesc": "印著麵食、水果茶與甜點圖片的折頁點餐單"
+      },
+      "exampleEn": "We checked the menu carefully before ordering our lunch.",
+      "exampleZh": "我們在點午餐前仔細地看了菜單。",
+      "tags": [
+        "food",
+        "city"
+      ]
+    },
+    {
+      "id": "w_750_minute",
+      "word": "minute",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈmɪn.ɪt/",
+      "meaningZh": "分鐘",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "ollie",
+        "emoji": "⏱️",
+        "subEmoji": "⌛",
+        "sceneDesc": "秒針快速走完六十格的圓形運動計時碼錶"
+      },
+      "exampleEn": "The bus arrives in one minute, so let us hurry.",
+      "exampleZh": "公車再過一分鐘就到了，我們快點吧。",
+      "tags": [
+        "time",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_750_mistake",
+      "word": "mistake",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/mɪˈsteɪk/",
+      "meaningZh": "錯誤",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "leo",
+        "emoji": "🧽",
+        "subEmoji": "✏️",
+        "sceneDesc": "用橡皮擦溫柔擦去算錯數字準備重算的作業本"
+      },
+      "exampleEn": "Every mistake helps us learn something new and grow.",
+      "exampleZh": "每一個錯誤都能幫助我們學到新事物並成長。",
+      "tags": [
+        "school",
+        "thinking"
+      ]
+    },
+    {
+      "id": "w_750_note",
+      "word": "note",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/noʊt/",
+      "meaningZh": "便條；筆記",
+      "secondaryMeaningZh": "（名詞）音符；紙鈔",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "bella",
+        "emoji": "🗒️",
+        "subEmoji": "📌",
+        "sceneDesc": "用可愛磁鐵貼在冰箱門上的黃色提醒紙條"
+      },
+      "exampleEn": "Mom left a short note on the kitchen table for Pip.",
+      "exampleZh": "媽媽在廚房桌子上留了一張短便條給 Pip。",
+      "tags": [
+        "school",
+        "home"
+      ]
+    },
+    {
+      "id": "w_750_passport",
+      "word": "passport",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈpæs.pɔːrt/",
+      "meaningZh": "護照",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": null,
+        "emoji": "🛂",
+        "subEmoji": "✈️",
+        "sceneDesc": "蓋滿可愛各國出入境圓章的小巧旅行證件"
+      },
+      "exampleEn": "Always keep your passport safe when you fly abroad.",
+      "exampleZh": "出國搭飛機時，一定要把護照收好。",
+      "tags": [
+        "travel",
+        "safety"
+      ]
+    },
+    {
+      "id": "w_750_recipe",
+      "word": "recipe",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ˈres.ə.pi/",
+      "meaningZh": "食譜",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "benny",
+        "emoji": "📖",
+        "subEmoji": "🧁",
+        "sceneDesc": "寫著麵粉與牛奶比例步驟的彩色烘焙卡片"
+      },
+      "exampleEn": "Grandma shared her secret cookie recipe with Bella.",
+      "exampleZh": "奶奶把她的秘密餅乾食譜分享給 Bella。",
+      "tags": [
+        "food",
+        "home"
+      ]
+    },
+    {
+      "id": "w_750_rule",
+      "word": "rule",
+      "scoreTier": 750,
+      "pos": "noun",
+      "phonetic": "/ruːl/",
+      "meaningZh": "規則；規定",
+      "secondaryMeaningZh": "（動詞）統治",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "📏",
+        "subEmoji": "✋",
+        "sceneDesc": "貼在教室門口寫著互相尊重與排隊的公約"
+      },
+      "exampleEn": "Everyone follows the safety rule near the swimming pool.",
+      "exampleZh": "大家在游泳池旁邊都遵守安全規則。",
+      "tags": [
+        "school",
+        "safety"
+      ]
+    },
+    {
+      "id": "w_750_act",
+      "word": "act",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/ækt/",
+      "meaningZh": "表演；演戲",
+      "secondaryMeaningZh": "（動詞）行動；表現",
+      "forms": {
+        "base": "act",
+        "past": "acted",
+        "pastParticiple": "acted",
+        "presentParticiple": "acting",
+        "thirdPerson": "acts"
+      },
+      "objects": [
+        "in the school play",
+        "on the bright stage",
+        "with the drama club"
+      ],
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "leo",
+        "emoji": "🎬",
+        "subEmoji": "🎭",
+        "sceneDesc": "戴著可愛帽子在聚光燈下開心演出話劇"
+      },
+      "exampleEn": "Leo will act as a brave explorer in the play.",
+      "exampleZh": "Leo 將在話劇裡扮演一位勇敢的探險家。",
+      "tags": [
+        "art",
+        "hobby"
+      ]
+    },
+    {
+      "id": "w_750_add",
+      "word": "add",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/æd/",
+      "meaningZh": "增加；相加",
+      "secondaryMeaningZh": "（動詞）補充說",
+      "forms": {
+        "base": "add",
+        "past": "added",
+        "pastParticiple": "added",
+        "presentParticiple": "adding",
+        "thirdPerson": "adds"
+      },
+      "objects": [
+        "the two small numbers",
+        "a pinch of salt",
+        "a spoon of honey"
+      ],
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": null,
+        "emoji": "➕",
+        "subEmoji": "🔢",
+        "sceneDesc": "在黑板上把兩組蘋果數量合在一起計算"
+      },
+      "exampleEn": "Please add two spoons of sugar to the lemon tea.",
+      "exampleZh": "請在檸檬茶裡加兩匙糖。",
+      "tags": [
+        "math",
+        "school"
+      ]
+    },
+    {
+      "id": "w_750_allow",
+      "word": "allow",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/əˈlaʊ/",
+      "meaningZh": "允許；准許",
+      "forms": {
+        "base": "allow",
+        "past": "allowed",
+        "pastParticiple": "allowed",
+        "presentParticiple": "allowing",
+        "thirdPerson": "allows"
+      },
+      "objects": [
+        "a short water break",
+        "five extra minutes",
+        "a quick snack break"
+      ],
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "bella",
+        "emoji": "✅",
+        "subEmoji": "🚪",
+        "sceneDesc": "微笑點頭打開小門歡迎夥伴進入花園玩耍"
+      },
+      "exampleEn": "The library does not allow loud shouting inside.",
+      "exampleZh": "圖書館裡不允許大聲喊叫。",
+      "tags": [
+        "social",
+        "school"
+      ]
+    },
+    {
+      "id": "w_750_record",
+      "word": "record",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/rɪˈkɔːrd/",
+      "meaningZh": "錄製；記錄",
+      "secondaryMeaningZh": "（名詞）紀錄；唱片",
+      "forms": {
+        "base": "record",
+        "past": "recorded",
+        "pastParticiple": "recorded",
+        "presentParticiple": "recording",
+        "thirdPerson": "records"
+      },
+      "objects": [
+        "a funny piano song",
+        "the science lesson",
+        "a short video clip"
+      ],
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "🎙️",
+        "subEmoji": "🔴",
+        "sceneDesc": "按下紅點錄音鍵收錄清脆烏克麗麗琴聲"
+      },
+      "exampleEn": "Pip recorded a short video of the singing birds.",
+      "exampleZh": "Pip 錄製了一段小鳥唱歌的短影片。",
+      "tags": [
+        "tech",
+        "music"
+      ]
+    },
+    {
+      "id": "w_750_repeat",
+      "word": "repeat",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/rɪˈpiːt/",
+      "meaningZh": "重複；再說一次",
+      "forms": {
+        "base": "repeat",
+        "past": "repeated",
+        "pastParticiple": "repeated",
+        "presentParticiple": "repeating",
+        "thirdPerson": "repeats"
+      },
+      "objects": [
+        "the new English word",
+        "the simple dance step",
+        "the clear phone number"
+      ],
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "benny",
+        "emoji": "🔁",
+        "subEmoji": "🗣️",
+        "sceneDesc": "循環箭頭旁跟著老師再朗讀一遍單字"
+      },
+      "exampleEn": "Could you please repeat that new word slowly?",
+      "exampleZh": "你可以慢慢重複一次那個新單字嗎？",
+      "tags": [
+        "language",
+        "school"
+      ]
+    },
+    {
+      "id": "w_750_charge",
+      "word": "charge",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/tʃɑːrdʒ/",
+      "meaningZh": "充電",
+      "secondaryMeaningZh": "（動詞）收費；（名詞）費用",
+      "forms": {
+        "base": "charge",
+        "past": "charged",
+        "pastParticiple": "charged",
+        "presentParticiple": "charging",
+        "thirdPerson": "charges"
+      },
+      "objects": [
+        "the blue tablet",
+        "the small camera battery",
+        "the red toy robot"
+      ],
+      "illustrationSpec": {
+        "backdrop": "night",
+        "buddy": "leo",
+        "emoji": "🔌",
+        "subEmoji": "🔋",
+        "sceneDesc": "插上電源線後亮起綠色滿格符號的平板電腦"
+      },
+      "exampleEn": "Dad remembered to charge the camera before our trip.",
+      "exampleZh": "爸爸記得在我們旅行前替相機充電。",
+      "tags": [
+        "tech",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_750_complain",
+      "word": "complain",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/kəmˈpleɪn/",
+      "meaningZh": "抱怨；反映",
+      "forms": {
+        "base": "complain",
+        "past": "complained",
+        "pastParticiple": "complained",
+        "presentParticiple": "complaining",
+        "thirdPerson": "complains"
+      },
+      "objects": [
+        "about the cold soup",
+        "about the loud music",
+        "to the shop manager"
+      ],
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": null,
+        "emoji": "😣",
+        "subEmoji": "💬",
+        "sceneDesc": "皺眉指著涼掉的湯碗表達不太滿意的表情"
+      },
+      "exampleEn": "Benny did not complain even when the rain fell.",
+      "exampleZh": "即使下起雨來，Benny 也沒有抱怨。",
+      "tags": [
+        "social",
+        "feeling"
+      ]
+    },
+    {
+      "id": "w_750_control",
+      "word": "control",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/kənˈtroʊl/",
+      "meaningZh": "控制；操控",
+      "secondaryMeaningZh": "（名詞）控制權",
+      "forms": {
+        "base": "control",
+        "past": "controlled",
+        "pastParticiple": "controlled",
+        "presentParticiple": "controlling",
+        "thirdPerson": "controls"
+      },
+      "objects": [
+        "the remote toy car",
+        "the small toy drone",
+        "the bright stage lights"
+      ],
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "benny",
+        "emoji": "🎮",
+        "subEmoji": "🚗",
+        "sceneDesc": "拿著手把穩穩操控紅色玩具車繞過錐筒"
+      },
+      "exampleEn": "Leo used a small remote to control his boat.",
+      "exampleZh": "Leo 用一個小遙控器操控他的船。",
+      "tags": [
+        "tech",
+        "hobby"
+      ]
+    },
+    {
+      "id": "w_750_correct",
+      "word": "correct",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/kəˈrekt/",
+      "meaningZh": "更正；批改",
+      "secondaryMeaningZh": "（形容詞）正確的",
+      "forms": {
+        "base": "correct",
+        "past": "corrected",
+        "pastParticiple": "corrected",
+        "presentParticiple": "correcting",
+        "thirdPerson": "corrects"
+      },
+      "objects": [
+        "the math worksheet",
+        "the wrong spelling word",
+        "the messy homework page"
+      ],
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "✔️",
+        "subEmoji": "🖊️",
+        "sceneDesc": "拿著紅筆圈出錯誤字母並寫上正確拼法"
+      },
+      "exampleEn": "Our teacher helped us correct the spelling mistake.",
+      "exampleZh": "我們的老師幫我們更正了拼字錯誤。",
+      "tags": [
+        "school",
+        "language"
+      ]
+    },
+    {
+      "id": "w_750_earn",
+      "word": "earn",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/ɜːrn/",
+      "meaningZh": "賺取；獲得",
+      "secondaryMeaningZh": "（動詞）贏得（信任）",
+      "forms": {
+        "base": "earn",
+        "past": "earned",
+        "pastParticiple": "earned",
+        "presentParticiple": "earning",
+        "thirdPerson": "earns"
+      },
+      "objects": [
+        "three shiny gold stars",
+        "a new reading badge",
+        "some extra pocket money"
+      ],
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "bella",
+        "emoji": "🪙",
+        "subEmoji": "⭐",
+        "sceneDesc": "幫忙澆花整理房間後開心獲得閃亮金星貼紙"
+      },
+      "exampleEn": "Bella helped wash dishes to earn a shiny star.",
+      "exampleZh": "Bella 幫忙洗碗來獲得一顆閃亮的星星。",
+      "tags": [
+        "shopping",
+        "achievement"
+      ]
+    },
+    {
+      "id": "w_750_exercise",
+      "word": "exercise",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/ˈek.sər.saɪz/",
+      "meaningZh": "運動；鍛鍊",
+      "secondaryMeaningZh": "（名詞）運動；練習題",
+      "forms": {
+        "base": "exercise",
+        "past": "exercised",
+        "pastParticiple": "exercised",
+        "presentParticiple": "exercising",
+        "thirdPerson": "exercises"
+      },
+      "objects": [
+        "in the sunny park",
+        "at the school gym",
+        "with a jump rope"
+      ],
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "leo",
+        "emoji": "🤸",
+        "subEmoji": "💪",
+        "sceneDesc": "清晨在青草地上做伸展體操保持滿滿活力"
+      },
+      "exampleEn": "We exercise in the sunny park every Saturday morning.",
+      "exampleZh": "我們每個星期六早上都在陽光灑落的公園運動。",
+      "tags": [
+        "health",
+        "sport"
+      ]
+    },
+    {
+      "id": "w_750_review",
+      "word": "review",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/rɪˈvjuː/",
+      "meaningZh": "複習；檢視",
+      "secondaryMeaningZh": "（名詞）評論；複習",
+      "forms": {
+        "base": "review",
+        "past": "reviewed",
+        "pastParticiple": "reviewed",
+        "presentParticiple": "reviewing",
+        "thirdPerson": "reviews"
+      },
+      "objects": [
+        "the history notes",
+        "the spelling flash cards",
+        "the science chapter"
+      ],
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "📑",
+        "subEmoji": "🔍",
+        "sceneDesc": "考前翻開整齊筆記再把重點仔細看一遍"
+      },
+      "exampleEn": "Students review their notes together before the history quiz.",
+      "exampleZh": "學生們在歷史小考前一起複習筆記。",
+      "tags": [
+        "school",
+        "thinking"
+      ]
+    },
+    {
+      "id": "w_750_float",
+      "word": "float",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/floʊt/",
+      "meaningZh": "漂浮；浮起",
+      "forms": {
+        "base": "float",
+        "past": "floated",
+        "pastParticiple": "floated",
+        "presentParticiple": "floating",
+        "thirdPerson": "floats"
+      },
+      "objects": [
+        "in the calm pool",
+        "on the gentle river",
+        "across the blue lake"
+      ],
+      "illustrationSpec": {
+        "backdrop": "ocean",
+        "buddy": "bella",
+        "emoji": "🛟",
+        "subEmoji": "🦆",
+        "sceneDesc": "黃色小鴨與泳圈輕輕漂在平靜藍色水面上"
+      },
+      "exampleEn": "A green leaf boat floats gently across the pond.",
+      "exampleZh": "一艘綠色樹葉小船輕輕漂過池塘。",
+      "tags": [
+        "science",
+        "ocean"
+      ]
+    },
+    {
+      "id": "w_750_suggest",
+      "word": "suggest",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/səɡˈdʒest/",
+      "meaningZh": "建議；提議",
+      "forms": {
+        "base": "suggest",
+        "past": "suggested",
+        "pastParticiple": "suggested",
+        "presentParticiple": "suggesting",
+        "thirdPerson": "suggests"
+      },
+      "objects": [
+        "a fun board game",
+        "a quiet picnic spot",
+        "a healthy fruit snack"
+      ],
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "bella",
+        "emoji": "💡",
+        "subEmoji": "🙋",
+        "sceneDesc": "舉手說出有趣班遊點子獲得同學點頭贊成"
+      },
+      "exampleEn": "Ollie suggested a sunny picnic near the tall bridge.",
+      "exampleZh": "Ollie 建議在大橋附近進行陽光野餐。",
+      "tags": [
+        "social",
+        "thinking"
+      ]
+    },
+    {
+      "id": "w_750_freeze",
+      "word": "freeze",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/friːz/",
+      "meaningZh": "結冰；冷凍",
+      "forms": {
+        "base": "freeze",
+        "past": "froze",
+        "pastParticiple": "frozen",
+        "presentParticiple": "freezing",
+        "thirdPerson": "freezes"
+      },
+      "objects": [
+        "the sweet berries",
+        "the orange juice",
+        "the fresh soup"
+      ],
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": null,
+        "emoji": "🧊",
+        "subEmoji": "❄️",
+        "sceneDesc": "透明冰格裡的水在低溫下慢慢結成晶亮方塊"
+      },
+      "exampleEn": "Water freezes into hard clear ice below zero degrees.",
+      "exampleZh": "水在零度以下會結成堅硬透明的冰。",
+      "tags": [
+        "science",
+        "weather"
+      ]
+    },
+    {
+      "id": "w_750_greet",
+      "word": "greet",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/ɡriːt/",
+      "meaningZh": "問候；迎接",
+      "forms": {
+        "base": "greet",
+        "past": "greeted",
+        "pastParticiple": "greeted",
+        "presentParticiple": "greeting",
+        "thirdPerson": "greets"
+      },
+      "objects": [
+        "the new exchange student",
+        "the friendly bus driver",
+        "every smiling guest"
+      ],
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "leo",
+        "emoji": "👋",
+        "subEmoji": "😊",
+        "sceneDesc": "站在門口熱情揮手微笑迎接遠道而來的夥伴"
+      },
+      "exampleEn": "We greet our neighbors politely every morning outside.",
+      "exampleZh": "我們每天早上都在門外有禮貌地問候鄰居。",
+      "tags": [
+        "social",
+        "people"
+      ]
+    },
+    {
+      "id": "w_750_hang",
+      "word": "hang",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/hæŋ/",
+      "meaningZh": "懸掛；吊掛",
+      "forms": {
+        "base": "hang",
+        "past": "hung",
+        "pastParticiple": "hung",
+        "presentParticiple": "hanging",
+        "thirdPerson": "hangs"
+      },
+      "objects": [
+        "the clean towel",
+        "the bright lantern",
+        "the wet jacket"
+      ],
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "benny",
+        "emoji": "🪝",
+        "subEmoji": "🧥",
+        "sceneDesc": "把洗好曬乾的外套整齊掛在木頭衣帽架上"
+      },
+      "exampleEn": "Please hang your wet raincoat on the wooden hook.",
+      "exampleZh": "請把你的濕雨衣掛在木頭掛鉤上。",
+      "tags": [
+        "home",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_750_introduce",
+      "word": "introduce",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/ˌɪn.trəˈduːs/",
+      "meaningZh": "介紹",
+      "forms": {
+        "base": "introduce",
+        "past": "introduced",
+        "pastParticiple": "introduced",
+        "presentParticiple": "introducing",
+        "thirdPerson": "introduces"
+      },
+      "objects": [
+        "the new science teacher",
+        "a shy new classmate",
+        "the clever puppet show"
+      ],
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "🤝",
+        "subEmoji": "🧑‍🤝‍🧑",
+        "sceneDesc": "站在台前微笑向全班介紹新加入的轉學生"
+      },
+      "exampleEn": "Benny introduced his cousin to everyone at the party.",
+      "exampleZh": "Benny 在派對上把他的表弟介紹給大家。",
+      "tags": [
+        "social",
+        "language"
+      ]
+    },
+    {
+      "id": "w_750_match",
+      "word": "match",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/mætʃ/",
+      "meaningZh": "配對；相配",
+      "secondaryMeaningZh": "（名詞）比賽；火柴",
+      "forms": {
+        "base": "match",
+        "past": "matched",
+        "pastParticiple": "matched",
+        "presentParticiple": "matching",
+        "thirdPerson": "matches"
+      },
+      "objects": [
+        "the striped blue socks",
+        "the two puzzle pieces",
+        "the right color cards"
+      ],
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "bella",
+        "emoji": "🔗",
+        "subEmoji": "🧦",
+        "sceneDesc": "把顏色相同的兩隻襪子配成整齊的一雙"
+      },
+      "exampleEn": "These bright yellow gloves match your warm winter scarf.",
+      "exampleZh": "這雙亮黃色手套和你的保暖圍巾很配。",
+      "tags": [
+        "sport",
+        "clothes"
+      ]
+    },
+    {
+      "id": "w_750_melt",
+      "word": "melt",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/melt/",
+      "meaningZh": "融化；熔化",
+      "forms": {
+        "base": "melt",
+        "past": "melted",
+        "pastParticiple": "melted",
+        "presentParticiple": "melting",
+        "thirdPerson": "melts"
+      },
+      "objects": [
+        "the yellow butter",
+        "the soft cheese",
+        "the dark chocolate"
+      ],
+      "illustrationSpec": {
+        "backdrop": "mountain",
+        "buddy": null,
+        "emoji": "🫠",
+        "subEmoji": "☀️",
+        "sceneDesc": "暖暖春陽照著山頂白雪慢慢化成清澈小水滴"
+      },
+      "exampleEn": "Warm spring sunlight melted the snow on the hill.",
+      "exampleZh": "溫暖的春陽融化了小山上的積雪。",
+      "tags": [
+        "science",
+        "weather"
+      ]
+    },
+    {
+      "id": "w_750_miss",
+      "word": "miss",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/mɪs/",
+      "meaningZh": "錯過；未趕上",
+      "secondaryMeaningZh": "（動詞）想念；思念",
+      "forms": {
+        "base": "miss",
+        "past": "missed",
+        "pastParticiple": "missed",
+        "presentParticiple": "missing",
+        "thirdPerson": "misses"
+      },
+      "objects": [
+        "the early morning bus",
+        "the final train ride",
+        "the easy basketball shot"
+      ],
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "leo",
+        "emoji": "🚌",
+        "subEmoji": "💨",
+        "sceneDesc": "背著書包跑到站牌旁剛好錯過清晨早班公車"
+      },
+      "exampleEn": "Hurry up, or we will miss the early train.",
+      "exampleZh": "快點，不然我們會錯過早班火車。",
+      "tags": [
+        "transport",
+        "feeling"
+      ]
+    },
+    {
+      "id": "w_750_offer",
+      "word": "offer",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/ˈɔː.fər/",
+      "meaningZh": "提供；主動給予",
+      "secondaryMeaningZh": "（名詞）提議",
+      "forms": {
+        "base": "offer",
+        "past": "offered",
+        "pastParticiple": "offered",
+        "presentParticiple": "offering",
+        "thirdPerson": "offers"
+      },
+      "objects": [
+        "a warm cup of tea",
+        "a fresh lemon cookie",
+        "a helping hand"
+      ],
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "benny",
+        "emoji": "🤲",
+        "subEmoji": "🍪",
+        "sceneDesc": "雙手端著烤好的檸檬餅乾分享給來訪同學"
+      },
+      "exampleEn": "Bella offered her yellow umbrella to a younger classmate.",
+      "exampleZh": "Bella 主動把黃色雨傘借給年紀較小的同學。",
+      "tags": [
+        "social",
+        "character"
+      ]
+    },
+    {
+      "id": "w_750_perform",
+      "word": "perform",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/pərˈfɔːrm/",
+      "meaningZh": "演出；表演",
+      "secondaryMeaningZh": "（動詞）執行；表現",
+      "forms": {
+        "base": "perform",
+        "past": "performed",
+        "pastParticiple": "performed",
+        "presentParticiple": "performing",
+        "thirdPerson": "performs"
+      },
+      "objects": [
+        "a lively violin song",
+        "a funny magic trick",
+        "a short stage dance"
+      ],
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "ollie",
+        "emoji": "🎻",
+        "subEmoji": "🎶",
+        "sceneDesc": "在觀眾掌聲中自信地拉奏小提琴獨奏曲"
+      },
+      "exampleEn": "The children will perform a joyful dance on Friday.",
+      "exampleZh": "孩子們星期五將會演出一段歡樂的舞蹈。",
+      "tags": [
+        "art",
+        "music"
+      ]
+    },
+    {
+      "id": "w_750_press",
+      "word": "press",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/pres/",
+      "meaningZh": "按；壓",
+      "secondaryMeaningZh": "（名詞）新聞界",
+      "forms": {
+        "base": "press",
+        "past": "pressed",
+        "pastParticiple": "pressed",
+        "presentParticiple": "pressing",
+        "thirdPerson": "presses"
+      },
+      "objects": [
+        "the green start button",
+        "the flat white key",
+        "the shiny elevator button"
+      ],
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": null,
+        "emoji": "🔘",
+        "subEmoji": "👆",
+        "sceneDesc": "伸出手指輕輕按下電梯旁邊發亮的向上圓鈕"
+      },
+      "exampleEn": "Press the green button to start the washing machine.",
+      "exampleZh": "按下綠色按鈕就能啟動洗衣機。",
+      "tags": [
+        "tech",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_750_pretend",
+      "word": "pretend",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/prɪˈtend/",
+      "meaningZh": "假裝；佯裝",
+      "forms": {
+        "base": "pretend",
+        "past": "pretended",
+        "pastParticiple": "pretended",
+        "presentParticiple": "pretending",
+        "thirdPerson": "pretends"
+      },
+      "objects": [
+        "to be a pirate",
+        "to fly a plane",
+        "to sleep on Mars"
+      ],
+      "illustrationSpec": {
+        "backdrop": "forest",
+        "buddy": "leo",
+        "emoji": "👑",
+        "subEmoji": "🪄",
+        "sceneDesc": "戴著紙皇冠披上床單開心扮演勇敢的小國王"
+      },
+      "exampleEn": "Leo loves to pretend that he is a ship captain.",
+      "exampleZh": "Leo 很喜歡假裝自己是一位船長。",
+      "tags": [
+        "hobby",
+        "art"
+      ]
+    },
+    {
+      "id": "w_750_raise",
+      "word": "raise",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/reɪz/",
+      "meaningZh": "舉起；提高",
+      "secondaryMeaningZh": "（動詞）飼養；籌募",
+      "forms": {
+        "base": "raise",
+        "past": "raised",
+        "pastParticiple": "raised",
+        "presentParticiple": "raising",
+        "thirdPerson": "raises"
+      },
+      "objects": [
+        "both hands",
+        "the bright school flag",
+        "a colorful wooden sign"
+      ],
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "bella",
+        "emoji": "🙋",
+        "subEmoji": "✨",
+        "sceneDesc": "在課堂上高高舉起右手準備回答老師問題"
+      },
+      "exampleEn": "Please raise your hand before you speak in class.",
+      "exampleZh": "在課堂上發言之前，請先舉起手。",
+      "tags": [
+        "social",
+        "school"
+      ]
+    },
+    {
+      "id": "w_750_receive",
+      "word": "receive",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/rɪˈsiːv/",
+      "meaningZh": "收到；接受",
+      "forms": {
+        "base": "receive",
+        "past": "received",
+        "pastParticiple": "received",
+        "presentParticiple": "receiving",
+        "thirdPerson": "receives"
+      },
+      "objects": [
+        "a colorful birthday card",
+        "a shiny silver medal",
+        "a neat parcel box"
+      ],
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "benny",
+        "emoji": "📬",
+        "subEmoji": "💌",
+        "sceneDesc": "從郵差手上開心接過綁著緞帶的生日包裹"
+      },
+      "exampleEn": "Pip was glad to receive a letter from Ollie.",
+      "exampleZh": "Pip 很開心收到 Ollie 寄來的信。",
+      "tags": [
+        "social",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_750_relax",
+      "word": "relax",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/rɪˈlæks/",
+      "meaningZh": "放鬆；休息",
+      "forms": {
+        "base": "relax",
+        "past": "relaxed",
+        "pastParticiple": "relaxed",
+        "presentParticiple": "relaxing",
+        "thirdPerson": "relaxes"
+      },
+      "objects": [
+        "on the warm sofa",
+        "under the oak tree",
+        "by the quiet lake"
+      ],
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "ollie",
+        "emoji": "🧘",
+        "subEmoji": "🌿",
+        "sceneDesc": "在涼爽樹蔭下深呼吸閉眼享受安靜微風"
+      },
+      "exampleEn": "Grandpa likes to relax under the big green tree.",
+      "exampleZh": "爺爺喜歡在大大的綠樹下放鬆。",
+      "tags": [
+        "health",
+        "feeling"
+      ]
+    },
+    {
+      "id": "w_750_remind",
+      "word": "remind",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/rɪˈmaɪnd/",
+      "meaningZh": "提醒",
+      "forms": {
+        "base": "remind",
+        "past": "reminded",
+        "pastParticiple": "reminded",
+        "presentParticiple": "reminding",
+        "thirdPerson": "reminds"
+      },
+      "objects": [
+        "the sleepy little brother",
+        "every busy club member",
+        "the tired team captain"
+      ],
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": null,
+        "emoji": "🔔",
+        "subEmoji": "📝",
+        "sceneDesc": "指著門口掛著的雨傘提醒家人記得帶出門"
+      },
+      "exampleEn": "Please remind me to bring my library book tomorrow.",
+      "exampleZh": "請提醒我明天要帶圖書館借的書。",
+      "tags": [
+        "thinking",
+        "social"
+      ]
+    },
+    {
+      "id": "w_750_rescue",
+      "word": "rescue",
+      "scoreTier": 750,
+      "pos": "verb",
+      "phonetic": "/ˈres.kjuː/",
+      "meaningZh": "拯救；救援",
+      "forms": {
+        "base": "rescue",
+        "past": "rescued",
+        "pastParticiple": "rescued",
+        "presentParticiple": "rescuing",
+        "thirdPerson": "rescues"
+      },
+      "objects": [
+        "the tiny lost kitten",
+        "the stuck paper kite",
+        "the wet baby bird"
+      ],
+      "illustrationSpec": {
+        "backdrop": "forest",
+        "buddy": "leo",
+        "emoji": "🆘",
+        "subEmoji": "🐱",
+        "sceneDesc": "消防員溫柔抱下受困在高大樹枝上的小貓咪"
+      },
+      "exampleEn": "The brave team worked fast to rescue the kitten.",
+      "exampleZh": "勇敢的隊伍迅速行動去拯救那隻小貓。",
+      "tags": [
+        "safety",
+        "animal"
+      ]
+    },
+    {
+      "id": "w_750_able",
+      "word": "able",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/ˈeɪ.bəl/",
+      "meaningZh": "能夠的；有能力的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "bella",
+        "emoji": "🦾",
+        "subEmoji": "🚲",
+        "sceneDesc": "靠自己練習後穩穩騎上腳踏車自信微笑"
+      },
+      "exampleEn": "Bella is now able to swim across the pool.",
+      "exampleZh": "Bella 現在已經能夠游過整座泳池了。",
+      "tags": [
+        "character",
+        "achievement"
+      ]
+    },
+    {
+      "id": "w_750_alive",
+      "word": "alive",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/əˈlaɪv/",
+      "meaningZh": "活著的；有生氣的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "forest",
+        "buddy": "ollie",
+        "emoji": "🦋",
+        "subEmoji": "🌸",
+        "sceneDesc": "陽光下的花園裡飛舞著充滿生機的彩色蝴蝶"
+      },
+      "exampleEn": "The bright forest feels alive with singing birds.",
+      "exampleZh": "明亮的森林裡有鳥兒歌唱，顯得生機盎然。",
+      "tags": [
+        "nature",
+        "science"
+      ]
+    },
+    {
+      "id": "w_750_bitter",
+      "word": "bitter",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/ˈbɪt.ər/",
+      "meaningZh": "苦的；苦澀的",
+      "secondaryMeaningZh": "（形容詞）刺骨的；痛苦的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "benny",
+        "emoji": "☕",
+        "subEmoji": "😖",
+        "sceneDesc": "喝了一口沒加糖的黑咖啡後忍不住皺起眉頭"
+      },
+      "exampleEn": "Dark chocolate tastes slightly bitter without extra sugar.",
+      "exampleZh": "不加額外糖分的黑巧克力吃起來有點微苦。",
+      "tags": [
+        "food",
+        "quality"
+      ]
+    },
+    {
+      "id": "w_750_boring",
+      "word": "boring",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/ˈbɔːr.ɪŋ/",
+      "meaningZh": "無聊的；乏味的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": null,
+        "emoji": "🥱",
+        "subEmoji": "🕰️",
+        "sceneDesc": "托著下巴望著時鐘慢慢走而忍不住打了哈欠"
+      },
+      "exampleEn": "Waiting inside during a long rainstorm felt boring.",
+      "exampleZh": "在漫長的大雨中待在室內覺得好無聊。",
+      "tags": [
+        "feeling",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_750_common",
+      "word": "common",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/ˈkɑː.mən/",
+      "meaningZh": "常見的；普遍的",
+      "secondaryMeaningZh": "（形容詞）共同的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "leo",
+        "emoji": "🐦",
+        "subEmoji": "🌳",
+        "sceneDesc": "公園大樹上到處都能看見成群飛舞的小麻雀"
+      },
+      "exampleEn": "Sparrows are very common birds in our city park.",
+      "exampleZh": "麻雀在我們城市的公園裡是非常常見的鳥。",
+      "tags": [
+        "thinking",
+        "nature"
+      ]
+    },
+    {
+      "id": "w_750_convenient",
+      "word": "convenient",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/kənˈviː.ni.ənt/",
+      "meaningZh": "方便的；便利的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "bella",
+        "emoji": "🚇",
+        "subEmoji": "🛍️",
+        "sceneDesc": "捷運站出口就在家旁邊走路兩分鐘就能抵達"
+      },
+      "exampleEn": "Living near the subway station is very convenient.",
+      "exampleZh": "住在捷運站附近非常方便。",
+      "tags": [
+        "city",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_750_difficult",
+      "word": "difficult",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/ˈdɪf.ɪ.kəlt/",
+      "meaningZh": "困難的；費力的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "🧩",
+        "subEmoji": "🤔",
+        "sceneDesc": "面對複雜拼圖托著下巴仔細尋找關鍵角落"
+      },
+      "exampleEn": "That math puzzle was difficult, yet we solved it.",
+      "exampleZh": "那道數學難題很困難，不過我們解開了。",
+      "tags": [
+        "school",
+        "thinking"
+      ]
+    },
+    {
+      "id": "w_750_digital",
+      "word": "digital",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/ˈdɪdʒ.ə.təl/",
+      "meaningZh": "數位的；電子顯示的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "night",
+        "buddy": null,
+        "emoji": "🔢",
+        "subEmoji": "⌚",
+        "sceneDesc": "發著藍色光芒顯示整點數字的電子手錶"
+      },
+      "exampleEn": "Benny wears a digital watch to check the time.",
+      "exampleZh": "Benny 戴著一只數位手錶來看時間。",
+      "tags": [
+        "tech",
+        "time"
+      ]
+    },
+    {
+      "id": "w_750_electric",
+      "word": "electric",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/ɪˈlek.trɪk/",
+      "meaningZh": "電動的；電力的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "benny",
+        "emoji": "⚡",
+        "subEmoji": "🛴",
+        "sceneDesc": "插著綠色閃電充電線的安靜環保電動車"
+      },
+      "exampleEn": "Our city now uses quiet electric buses every day.",
+      "exampleZh": "我們的城市現在每天都行駛安靜的電動公車。",
+      "tags": [
+        "tech",
+        "transport"
+      ]
+    },
+    {
+      "id": "w_750_excellent",
+      "word": "excellent",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/ˈek.sə.lənt/",
+      "meaningZh": "優秀的；極佳的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "leo",
+        "emoji": "🌟",
+        "subEmoji": "💯",
+        "sceneDesc": "考卷右上角蓋著大大的金色星星與優秀印章"
+      },
+      "exampleEn": "You did an excellent job on your science poster.",
+      "exampleZh": "你的科學海報做得非常優秀。",
+      "tags": [
+        "achievement",
+        "school"
+      ]
+    },
+    {
+      "id": "w_750_foreign",
+      "word": "foreign",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/ˈfɔːr.ən/",
+      "meaningZh": "外國的；異國的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "city",
+        "buddy": "bella",
+        "emoji": "🌍",
+        "subEmoji": "🗣️",
+        "sceneDesc": "掛滿各國繽紛小旗幟的國際文化交流廣場"
+      },
+      "exampleEn": "Learning a foreign language opens doors to new friends.",
+      "exampleZh": "學習外國語言能開啟結交新朋友的大門。",
+      "tags": [
+        "culture",
+        "language"
+      ]
+    },
+    {
+      "id": "w_750_giant",
+      "word": "giant",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/ˈdʒaɪ.ənt/",
+      "meaningZh": "巨大的；龐大的",
+      "secondaryMeaningZh": "（名詞）巨人",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "ocean",
+        "buddy": "leo",
+        "emoji": "🐋",
+        "subEmoji": "🌊",
+        "sceneDesc": "在深藍海面躍起噴出高高水柱的超巨大鯨魚"
+      },
+      "exampleEn": "We saw a giant blue whale near the boat.",
+      "exampleZh": "我們在船旁邊看見一隻巨大的藍鯨。",
+      "tags": [
+        "size",
+        "animal"
+      ]
+    },
+    {
+      "id": "w_750_golden",
+      "word": "golden",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/ˈɡoʊl.dən/",
+      "meaningZh": "金色的；金黃的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "ollie",
+        "emoji": "🍂",
+        "subEmoji": "☀️",
+        "sceneDesc": "夕陽把整片稻穗與落葉染成閃閃發亮的金黃"
+      },
+      "exampleEn": "Golden leaves floated down slowly along the park path.",
+      "exampleZh": "金黃色的落葉沿著公園小徑緩緩飄下。",
+      "tags": [
+        "color",
+        "nature"
+      ]
+    },
+    {
+      "id": "w_750_narrow",
+      "word": "narrow",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/ˈnær.oʊ/",
+      "meaningZh": "狹窄的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "mountain",
+        "buddy": null,
+        "emoji": "↔️",
+        "subEmoji": "🛤️",
+        "sceneDesc": "兩側岩石緊靠只能容納一人通過的山間細徑"
+      },
+      "exampleEn": "Walk carefully along the narrow stone bridge together.",
+      "exampleZh": "請小心一起走過這座狹窄的石頭小橋。",
+      "tags": [
+        "size",
+        "place"
+      ]
+    },
+    {
+      "id": "w_750_nervous",
+      "word": "nervous",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/ˈnɜːr.vəs/",
+      "meaningZh": "緊張的；不安的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "benny",
+        "emoji": "😬",
+        "subEmoji": "🎤",
+        "sceneDesc": "上台演講前握著小卡片輕輕深呼吸放鬆"
+      },
+      "exampleEn": "Pip felt slightly nervous before his first piano solo.",
+      "exampleZh": "Pip 在第一次鋼琴獨奏前覺得有點緊張。",
+      "tags": [
+        "feeling",
+        "people"
+      ]
+    },
+    {
+      "id": "w_750_ordinary",
+      "word": "ordinary",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/ˈɔːr.dən.er.i/",
+      "meaningZh": "普通的；平常的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": null,
+        "emoji": "🥣",
+        "subEmoji": "☕",
+        "sceneDesc": "平凡又溫馨的週二早晨桌上的吐司與溫牛奶"
+      },
+      "exampleEn": "It was an ordinary Tuesday until the surprise arrived.",
+      "exampleZh": "在驚喜到來之前，這只是個普通的星期二。",
+      "tags": [
+        "daily",
+        "quality"
+      ]
+    },
+    {
+      "id": "w_750_perfect",
+      "word": "perfect",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/ˈpɜːr.fɪkt/",
+      "meaningZh": "完美的；極好的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "bella",
+        "emoji": "👌",
+        "subEmoji": "🌈",
+        "sceneDesc": "藍天白雲加上微風徐徐最適合野餐的好天氣"
+      },
+      "exampleEn": "Sunny skies made today perfect for a family picnic.",
+      "exampleZh": "晴朗的天空讓今天成為家庭野餐的完美日子。",
+      "tags": [
+        "achievement",
+        "quality"
+      ]
+    },
+    {
+      "id": "w_750_possible",
+      "word": "possible",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/ˈpɑː.sə.bəl/",
+      "meaningZh": "可能的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "night",
+        "buddy": "ollie",
+        "emoji": "🚀",
+        "subEmoji": "🌟",
+        "sceneDesc": "滿天星光下望著望遠鏡想像未來飛向太空"
+      },
+      "exampleEn": "With steady practice, anything is possible for you.",
+      "exampleZh": "只要穩定練習，對你來說什麼都是可能的。",
+      "tags": [
+        "thinking",
+        "achievement"
+      ]
+    },
+    {
+      "id": "w_750_precious",
+      "word": "precious",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/ˈpreʃ.əs/",
+      "meaningZh": "珍貴的；寶貴的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "forest",
+        "buddy": "bella",
+        "emoji": "💎",
+        "subEmoji": "💖",
+        "sceneDesc": "雙手小心捧著閃亮寶石與家人的合照相框"
+      },
+      "exampleEn": "Clean drinking water is a precious gift for everyone.",
+      "exampleZh": "乾淨的飲用水是送給每個人的珍貴禮物。",
+      "tags": [
+        "quality",
+        "nature"
+      ]
+    },
+    {
+      "id": "w_750_silent",
+      "word": "silent",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/ˈsaɪ.lənt/",
+      "meaningZh": "寂靜的；安靜的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "night",
+        "buddy": null,
+        "emoji": "🤫",
+        "subEmoji": "🌙",
+        "sceneDesc": "月光灑落在一片無聲沉睡的安靜圖書館窗邊"
+      },
+      "exampleEn": "The reading room stayed completely silent during the test.",
+      "exampleZh": "閱覽室在測驗期間保持完全安靜。",
+      "tags": [
+        "sound",
+        "school"
+      ]
+    },
+    {
+      "id": "w_750_simple",
+      "word": "simple",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/ˈsɪm.pəl/",
+      "meaningZh": "簡單的；純樸的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "benny",
+        "emoji": "🍞",
+        "subEmoji": "✨",
+        "sceneDesc": "只要三步驟就能完成的清爽水果吐司早餐"
+      },
+      "exampleEn": "This simple recipe needs only milk, eggs, and flour.",
+      "exampleZh": "這個簡單的食譜只需要牛奶、雞蛋和麵粉。",
+      "tags": [
+        "school",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_750_strange",
+      "word": "strange",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/streɪndʒ/",
+      "meaningZh": "奇怪的；陌生的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "forest",
+        "buddy": "leo",
+        "emoji": "🤨",
+        "subEmoji": "❓",
+        "sceneDesc": "在草叢裡發現一顆發著紫光的奇特條紋石頭"
+      },
+      "exampleEn": "We heard a strange tapping noise near the window.",
+      "exampleZh": "我們在窗戶附近聽見一種奇怪的敲擊聲。",
+      "tags": [
+        "feeling",
+        "thinking"
+      ]
+    },
+    {
+      "id": "w_750_useful",
+      "word": "useful",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/ˈjuːs.fəl/",
+      "meaningZh": "有用的；實用的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "🧰",
+        "subEmoji": "👍",
+        "sceneDesc": "整齊收納剪刀、膠帶與尺規的多功能工具箱"
+      },
+      "exampleEn": "A pocket dictionary is very useful when you travel.",
+      "exampleZh": "旅行時帶一本口袋字典非常實用。",
+      "tags": [
+        "tech",
+        "quality"
+      ]
+    },
+    {
+      "id": "w_750_wild",
+      "word": "wild",
+      "scoreTier": 750,
+      "pos": "adj",
+      "phonetic": "/waɪld/",
+      "meaningZh": "野生的；狂野的",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "forest",
+        "buddy": "leo",
+        "emoji": "🦌",
+        "subEmoji": "🌲",
+        "sceneDesc": "自由奔跑在山林草原之間的可愛梅花鹿"
+      },
+      "exampleEn": "We spotted a wild deer drinking beside the stream.",
+      "exampleZh": "我們發現一隻野生小鹿在小溪旁喝水。",
+      "tags": [
+        "nature",
+        "animal"
+      ]
+    },
+    {
+      "id": "w_750_abroad",
+      "word": "abroad",
+      "scoreTier": 750,
+      "pos": "adv",
+      "phonetic": "/əˈbrɔːd/",
+      "meaningZh": "在國外；到國外",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "ocean",
+        "buddy": "bella",
+        "emoji": "🌍",
+        "subEmoji": "✈️",
+        "sceneDesc": "拖著行李箱搭上飛往遠方國家的白色班機"
+      },
+      "exampleEn": "My uncle plans to study art abroad next autumn.",
+      "exampleZh": "我叔叔計畫明年秋天到國外學藝術。",
+      "tags": [
+        "travel",
+        "place"
+      ]
+    },
+    {
+      "id": "w_750_ahead",
+      "word": "ahead",
+      "scoreTier": 750,
+      "pos": "adv",
+      "phonetic": "/əˈhed/",
+      "meaningZh": "在前面；向前",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "mountain",
+        "buddy": "ollie",
+        "emoji": "➡️",
+        "subEmoji": "🚩",
+        "sceneDesc": "順著指標望向步道前方閃閃發光的終點旗幟"
+      },
+      "exampleEn": "Look straight ahead and you will see the bridge.",
+      "exampleZh": "直直往前看，你就會看到那座橋了。",
+      "tags": [
+        "place",
+        "travel"
+      ]
+    },
+    {
+      "id": "w_750_easily",
+      "word": "easily",
+      "scoreTier": 750,
+      "pos": "adv",
+      "phonetic": "/ˈiː.zə.li/",
+      "meaningZh": "容易地；輕鬆地",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "benny",
+        "emoji": "😄",
+        "subEmoji": "🎯",
+        "sceneDesc": "不費力氣一投就讓小紙球精準掉進籃子裡"
+      },
+      "exampleEn": "Leo easily finished the short reading quiz on time.",
+      "exampleZh": "Leo 輕鬆準時地完成了短篇閱讀小考。",
+      "tags": [
+        "manner",
+        "school"
+      ]
+    },
+    {
+      "id": "w_750_everywhere",
+      "word": "everywhere",
+      "scoreTier": 750,
+      "pos": "adv",
+      "phonetic": "/ˈev.ri.wer/",
+      "meaningZh": "到處；處處",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": null,
+        "emoji": "🌼",
+        "subEmoji": "✨",
+        "sceneDesc": "春天一到草地上開滿白色小雛菊處處都是"
+      },
+      "exampleEn": "Colorful flowers bloomed everywhere in the spring garden.",
+      "exampleZh": "春天的花園裡到處都開滿了彩色花朵。",
+      "tags": [
+        "place",
+        "nature"
+      ]
+    },
+    {
+      "id": "w_750_instead",
+      "word": "instead",
+      "scoreTier": 750,
+      "pos": "adv",
+      "phonetic": "/ɪnˈsted/",
+      "meaningZh": "反而；改為",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "benny",
+        "emoji": "🔄",
+        "subEmoji": "🍎",
+        "sceneDesc": "放下糖果袋改拿桌上新鮮脆甜的紅蘋果"
+      },
+      "exampleEn": "It rained today, so we painted indoors instead.",
+      "exampleZh": "今天下雨了，所以我們改在室內畫畫。",
+      "tags": [
+        "thinking",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_750_perhaps",
+      "word": "perhaps",
+      "scoreTier": 750,
+      "pos": "adv",
+      "phonetic": "/pərˈhæps/",
+      "meaningZh": "也許；或許",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "ocean",
+        "buddy": "bella",
+        "emoji": "🤷",
+        "subEmoji": "🌤️",
+        "sceneDesc": "抬頭看著微亮雲層猜想等一下也許會放晴"
+      },
+      "exampleEn": "Perhaps we can visit the science museum this Sunday.",
+      "exampleZh": "也許我們這個星期天可以去參觀科學博物館。",
+      "tags": [
+        "thinking",
+        "degree"
+      ]
+    },
+    {
+      "id": "w_750_quite",
+      "word": "quite",
+      "scoreTier": 750,
+      "pos": "adv",
+      "phonetic": "/kwaɪt/",
+      "meaningZh": "相當；頗",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": "leo",
+        "emoji": "🌬️",
+        "subEmoji": "🍂",
+        "sceneDesc": "秋天傍晚微風吹起來感覺相當涼爽舒適"
+      },
+      "exampleEn": "The evening breeze near the river felt quite cool.",
+      "exampleZh": "河邊傍晚的微風感覺相當涼爽。",
+      "tags": [
+        "degree",
+        "manner"
+      ]
+    },
+    {
+      "id": "w_750_seldom",
+      "word": "seldom",
+      "scoreTier": 750,
+      "pos": "adv",
+      "phonetic": "/ˈsel.dəm/",
+      "meaningZh": "很少；難得",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": null,
+        "emoji": "🗓️",
+        "subEmoji": "❌",
+        "sceneDesc": "月曆上好幾個禮拜才偶爾出現一次的打叉記號"
+      },
+      "exampleEn": "Ollie seldom misses his morning reading time at school.",
+      "exampleZh": "Ollie 很少錯過他在學校的晨間閱讀時間。",
+      "tags": [
+        "time",
+        "daily"
+      ]
+    },
+    {
+      "id": "w_750_during",
+      "word": "during",
+      "scoreTier": 750,
+      "pos": "prep",
+      "phonetic": "/ˈdʊr.ɪŋ/",
+      "meaningZh": "在……期間",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "⏳",
+        "subEmoji": "📖",
+        "sceneDesc": "沙漏滴落的這段時間內大家都專心看書"
+      },
+      "exampleEn": "Everyone stayed quiet during the short piano concert.",
+      "exampleZh": "在簡短的鋼琴音樂會期間，大家都保持安靜。",
+      "tags": [
+        "function",
+        "preposition"
+      ],
+      "theme": "function_grammar"
+    },
+    {
+      "id": "w_750_through",
+      "word": "through",
+      "scoreTier": 750,
+      "pos": "prep",
+      "phonetic": "/θruː/",
+      "meaningZh": "穿過；通過",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "forest",
+        "buddy": "leo",
+        "emoji": "🚇",
+        "subEmoji": "🌲",
+        "sceneDesc": "小火車鳴笛穿過綠意盎然的長長石頭隧道"
+      },
+      "exampleEn": "The little train rolled through the green mountain tunnel.",
+      "exampleZh": "小火車駛過了翠綠的山中隧道。",
+      "tags": [
+        "function",
+        "preposition"
+      ],
+      "theme": "function_grammar"
+    },
+    {
+      "id": "w_750_toward",
+      "word": "toward",
+      "scoreTier": 750,
+      "pos": "prep",
+      "phonetic": "/tɔːrd/",
+      "meaningZh": "朝向；向",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "ocean",
+        "buddy": "bella",
+        "emoji": "⛵",
+        "subEmoji": "🌅",
+        "sceneDesc": "一艘白色帆船乘風朝著金色海島方向前進"
+      },
+      "exampleEn": "The tiny puppy ran happily toward its smiling owner.",
+      "exampleZh": "小狗開心地朝著微笑的主人跑過去。",
+      "tags": [
+        "function",
+        "preposition"
+      ],
+      "theme": "function_grammar"
+    },
+    {
+      "id": "w_750_without",
+      "word": "without",
+      "scoreTier": 750,
+      "pos": "prep",
+      "phonetic": "/wɪˈðaʊt/",
+      "meaningZh": "沒有；缺少",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "benny",
+        "emoji": "🚫",
+        "subEmoji": "🧂",
+        "sceneDesc": "畫上斜線的小糖罐表示一杯不加糖的清茶"
+      },
+      "exampleEn": "Benny drank warm green tea without any sugar.",
+      "exampleZh": "Benny 喝了一杯不加任何糖的溫綠茶。",
+      "tags": [
+        "function",
+        "preposition"
+      ],
+      "theme": "function_grammar"
+    },
+    {
+      "id": "w_750_although",
+      "word": "although",
+      "scoreTier": 750,
+      "pos": "conj",
+      "phonetic": "/ɔːlˈðoʊ/",
+      "meaningZh": "雖然；儘管",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "meadow",
+        "buddy": null,
+        "emoji": "☔",
+        "subEmoji": "😄",
+        "sceneDesc": "撐著小雨傘在微雨中依然開心地踩水花散步"
+      },
+      "exampleEn": "Although it was raining lightly, we still walked outside.",
+      "exampleZh": "雖然下著毛毛雨，我們還是去外面散步。",
+      "tags": [
+        "function",
+        "conjunction"
+      ],
+      "theme": "function_grammar"
+    },
+    {
+      "id": "w_750_since",
+      "word": "since",
+      "scoreTier": 750,
+      "pos": "conj",
+      "phonetic": "/sɪns/",
+      "meaningZh": "因為；既然",
+      "secondaryMeaningZh": "（介系詞）自從",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "classroom",
+        "buddy": "ollie",
+        "emoji": "🔗",
+        "subEmoji": "💡",
+        "sceneDesc": "用箭頭把下雨原因與帶傘結果清楚連在一起"
+      },
+      "exampleEn": "Since you finished early, you may read quietly.",
+      "exampleZh": "既然你提早完成了，你可以安靜地看書。",
+      "tags": [
+        "function",
+        "conjunction"
+      ],
+      "theme": "function_grammar"
+    },
+    {
+      "id": "w_750_unless",
+      "word": "unless",
+      "scoreTier": 750,
+      "pos": "conj",
+      "phonetic": "/ənˈles/",
+      "meaningZh": "除非；如果不",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "ocean",
+        "buddy": "leo",
+        "emoji": "🔀",
+        "subEmoji": "🌧️",
+        "sceneDesc": "兩條路徑分岔提醒除非下大雨否則照常野餐"
+      },
+      "exampleEn": "We will bike outside unless the rain starts soon.",
+      "exampleZh": "除非馬上開始下雨，否則我們會去戶外騎車。",
+      "tags": [
+        "function",
+        "conjunction"
+      ],
+      "theme": "function_grammar"
+    },
+    {
+      "id": "w_750_whether",
+      "word": "whether",
+      "scoreTier": 750,
+      "pos": "conj",
+      "phonetic": "/ˈweð.ər/",
+      "meaningZh": "是否；無論",
+      "forms": null,
+      "illustrationSpec": {
+        "backdrop": "kitchen",
+        "buddy": "bella",
+        "emoji": "⚖️",
+        "subEmoji": "❓",
+        "sceneDesc": "站在蘋果與香蕉之間猶豫要選擇哪一種點心"
+      },
+      "exampleEn": "Pip wondered whether the train would arrive on time.",
+      "exampleZh": "Pip 好奇火車是否會準時抵達。",
+      "tags": [
+        "function",
+        "conjunction"
+      ],
+      "theme": "function_grammar"
+    }
+  ]
+}

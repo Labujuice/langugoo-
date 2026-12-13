@@ -28,7 +28,7 @@ globalThis.LangugooStage2 = Stage2;
 globalThis.LangugooStage3 = Stage3;
 
 async function runTests() {
-  console.log('🧪 Running Langugoo v0.7 Unit Tests...');
+  console.log('🧪 Running Langugoo v0.8 Unit Tests...');
 
   // 1. Schema v1 / v5 / v6 -> v0.7 Fields Migration (Zero-Data-Loss)
   const todayStr = Storage.getTodayDateStr();
@@ -360,7 +360,7 @@ async function runTests() {
   assert.equal(mgr1.getProfiles().length, 3);
   console.log('  ✅ 5. Multi-profile export/import & conflict handling passed');
 
-  // 6. VocabDB: 588 total words across 12 packs, 6 shards, 9 VALID_POS, CEFR_TIER_STANDARDS,
+  // 6. VocabDB: 1025 total words across 16 packs, 10 shards, 9 VALID_POS, CEFR_TIER_STANDARDS,
   //    secondaryMeaningZh, getThematicNewWords, getStage3VerbPromptData, Tier 5 sealed, 10/10 distinct draws
   const expectedPos = ['noun', 'verb', 'adj', 'adv', 'pron', 'prep', 'modal', 'det', 'conj'];
   assert.deepEqual(VocabDBMod.VALID_POS, expectedPos);
@@ -375,7 +375,7 @@ async function runTests() {
   await db.init(VocabData.BUILTIN_PACKS);
 
   const shardFiles = VocabDBMod.SHARD_URLS;
-  assert.equal(shardFiles.length, 6);
+  assert.equal(shardFiles.length, 10);
   let shardWordCount = 0;
   const validationErrors = [];
 
@@ -395,12 +395,12 @@ async function runTests() {
     }
     await db.importWordPack(shardJson);
   }
-  assert.equal(shardWordCount, 427);
+  assert.equal(shardWordCount, 864);
 
   const baseStats = db.getDatabaseStats({ tier5Unlocked: false });
   assert.equal(baseStats.targetTotalWords, 7000);
-  assert.equal(baseStats.totalWords, 563); // 136 builtin + 427 shards
-  assert.equal(baseStats.visibleCount, 547); // 16 Tier 5 words sealed!
+  assert.equal(baseStats.totalWords, 1000); // 136 builtin + 864 shards
+  assert.equal(baseStats.visibleCount, 984); // 16 Tier 5 words sealed!
 
   assert.equal(db.queryWords({ tier: 900, tier5Unlocked: false }).length, 0);
   assert.equal(db.queryWords({ tier: 900, tier5Unlocked: true }).length, 16);
@@ -416,9 +416,9 @@ async function runTests() {
   assert.equal(impRes.added, 25);
 
   const fullStats = db.getDatabaseStats({ tier5Unlocked: false });
-  assert.equal(fullStats.totalWords, 588);
-  assert.equal(fullStats.visibleCount, 572);
-  assert.equal(fullStats.packs.length, 12);
+  assert.equal(fullStats.totalWords, 1025);
+  assert.equal(fullStats.visibleCount, 1009);
+  assert.equal(fullStats.packs.length, 16);
 
   // Verify all 9 POS are populated & secondaryMeaningZh exists
   for (const pos of expectedPos) {
@@ -446,7 +446,7 @@ async function runTests() {
   assert.equal(thematicDraw[0].id, duePick, 'getThematicNewWords must prioritize dueIds first');
   assert.ok(!thematicDraw.some((w) => w.id === exclPick), 'getThematicNewWords must respect excludeIds');
   assert.ok(
-    thematicDraw.every((w) => VocabDBMod.resolveWordTheme(w) === 'food_kitchen' || (w.tags || []).includes('food')),
+    thematicDraw.every((w) => foodWords.some((fw) => fw.id === w.id)),
     'getThematicNewWords must stay within requested theme'
   );
 
@@ -511,7 +511,7 @@ async function runTests() {
     sequences.add(drawn.map((w) => w.id).join(','));
   }
   assert.equal(sequences.size, 10, `Expected 10/10 distinct random draws, got ${sequences.size}/10`);
-  console.log(`  ✅ 6. VocabDB (588 words, 12 packs, 6 shards, 9 POS, CEFR, polysemy, thematic, Stage3 decoys, Tier 5 sealed, ${sequences.size}/10 distinct draws) passed`);
+  console.log(`  ✅ 6. VocabDB (1025 words, 16 packs, 10 shards, 9 POS, CEFR, polysemy, thematic, Stage3 decoys, Tier 5 sealed, ${sequences.size}/10 distinct draws) passed`);
 
   // 7. Stage 1 Math English Number Words toEnglishNumber(0..20)
   const expectedNumbers = [
@@ -818,7 +818,7 @@ async function runTests() {
   assert.ok(totalBytes < 1.5 * 1024 * 1024, `Runtime size ${totalBytes} exceeds 1.5 MB`);
   console.log(`  ✅ 12. Runtime bundle size check passed: ${kb} KB (< 1536 KB)`);
 
-  console.log('\n🎉 All v0.7 unit tests passed!');
+  console.log('\n🎉 All v0.8 unit tests passed!');
 }
 
 runTests().catch((err) => {
